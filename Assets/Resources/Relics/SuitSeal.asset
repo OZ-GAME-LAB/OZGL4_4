@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b321497bf2db43b5a6a04990300f1f9c, type: 3}
+  m_Name: SuitSeal
+  m_EditorClassIdentifier: Assembly-CSharp::BlackjackRoguelike.Relics.RelicDataSO
+  relicId: suit_seal
+  displayName: "\uBB38\uC591 \uC778\uC7A5"
+  rarity: 1
+  shopPrice: 20
+  effectDescription: "\uB371\uC5D0\uC11C \uCE74\uB4DC \uD55C \uC7A5\uC744 \uACE8\uB77C \uC6D0\uD558\uB294 \uBB38\uC591\uC73C\uB85C \uBC14\uAFBC\uB2E4."
+  effect: {fileID: 11400000, guid: b2e1a4f6b2784d6daa10a0666995b784, type: 2}
