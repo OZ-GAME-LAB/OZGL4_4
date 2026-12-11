@@ -1,0 +1,120 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+//원본 SO를 보유하며, 덱을 초기화한 다음, 관리하는 클래스
+//원본 SO 리스트는 보다 상위의 클래스로 옮겨 관리하는 것을 고려한다.
+
+//공통으로 사용하는 덱 클래스, 플레이어와 딜러의 패 클래스를 알고 있으며, 덱 클래스에서 카드를 뽑아와 핸드에 추가하는 기능까지 담당한다.
+
+//[12/11] 딜러와 플레이어는 같은 덱을 공유하게끔 변경함
+public class DeckManager : MonoBehaviour
+{
+    [Header("원본 카드 데이터")]
+    [SerializeField] private List<CardDataSO> originalCards = new List<CardDataSO>();
+
+    [SerializeField] private DeckBase deck;
+
+    [SerializeField] private Hand dealerHand;
+    [SerializeField] private Hand playerHand;
+    private bool isInitialized;
+
+
+
+    public DeckBase Deck => deck;
+    public Hand DealerHand => dealerHand;
+    public Hand PlayerHand => playerHand;
+    
+
+
+    private void Start()
+    {
+        InitializeDeck();        
+    }
+
+
+    //기본 카드 데이터로 신규 덱을 생성한다.
+    //세이브 & 로드 기능이 구현될 경우, 다른 메서드를 통해 저장해뒀던 덱을 불러오고, 이 메서드는 실행되지 않게끔 관리한다.
+    //예 ) 로드 메서드에서 덱을 복원하고, isInitialized = true;로 전환.
+    public void InitializeDeck()
+    {
+        if (originalCards == null || originalCards.Count == 0)
+        {
+            Debug.Log("[DeckManager] : 덱 초기화 실패 - 원본 없음");
+            return;
+        }
+
+        if (deck == null)
+        {
+            Debug.Log("[DeckManager] : 덱 초기화 실패 - Deck이 null");
+            return;
+        }
+
+        //TODO : 이미 초기화된 경우 초기화하지 않도록 할 방법 고려
+        if (isInitialized == true)
+        {
+            Debug.Log("[DeckManager] : 덱 초기화 실패 - 이미 초기화됨");
+            return;
+        }
+
+        for (int i = 0; i <originalCards.Count; i++)
+        {
+            CardInstance cardInstance = new CardInstance(originalCards[i]);
+            deck.AddCard(cardInstance);
+        }
+
+        isInitialized = true;
+        Debug.Log("[DeckManager] : 덱 초기화 완료");
+    }
+
+
+    //덱에서 카드 한장을 뽑아 해당되는 패에 추가하는 메서드.
+    //딜러와 플레이어 둘 다 공유할 수 있는 메서드로 쓰기 위해 매개변수를 받는다.
+    //매개변수는 DeckManager의 프로퍼티이다.
+    //BlackjackManager 등의 클래스에서 확인하기 위해 반환값을 갖는다.
+    public CardInstance Hit(Hand hand)
+    {
+        if (hand == null)
+        {
+            Debug.Log("[DeckManager] : 카드 히트 실패 - Hand가 null입니다.");
+            return null;
+        }
+
+        //1. 카드 인스턴스를 덱에서 추출
+        CardInstance drawnCard = deck.DrawCard();
+
+        if (drawnCard == null)
+        {
+            return null;
+        }
+
+        //2. 매개변수에 해당하는 패에 추가
+        hand.AddCardToHand(drawnCard);
+        return drawnCard;
+    }
+
+    //Hand 클래스가 보유한 카드를 덱으로 돌림
+    //패에서 카드를 반환할 때에는 어떤 카드를 반환했는지 BlackjackManager가 알 필요가 없으므로 반환값이 없다.
+    public void ReturnCardToDeck(Hand hand)
+    {
+        if (hand == null)
+        {
+            Debug.Log("[DeckManager] : 카드 반환 실패 - Hand가 null입니다.");
+            return;
+        }
+
+        CardInstance returningCard = hand.ReturnCard();
+
+        if (returningCard == null)
+        {
+            return;
+        }
+
+        deck.AddCard(returningCard);
+    }
+
+    public void ShuffleDeck()
+    {
+        deck.ShuffleDeck();
+    }
+
+}
