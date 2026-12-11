@@ -2,14 +2,14 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// 전투에 나오는 유닛 한 기의 ID와 전투 수치. 아군과 적이 함께 사용
-/// 아군은 코어가 계산한 값이 들어온다.
-/// [주의] 코어 담당자와 맞추기
+/// 전투에 나오는 유닛 한 기의 ID, 직업, 전투 수치. 아군과 적이 함께 사용
+/// 아군은 코어 유닛의 주스탯을 CombatValueCalculator로 바꿔서 만든다.
 /// </summary>
 [Serializable]
 public struct BattleUnitData
 {
-    [SerializeField] private int id;
+    [SerializeField] private string id;
+    [SerializeField] private string unitTypeId;
 
     [Header("전투 수치")]
     [SerializeField] private int maxHealth;
@@ -27,7 +27,23 @@ public struct BattleUnitData
     [Tooltip("단위: %")]
     [SerializeField] private float skillPower;
 
-    public readonly int Id { get { return id; } }
+    public BattleUnitData(string id, string unitTypeId, int maxHealth, int attack, int defense, int speed,
+        float critChance, float critDamage, int magicAttack, float skillPower)
+    {
+        this.id = id;
+        this.unitTypeId = unitTypeId;
+        this.maxHealth = maxHealth;
+        this.attack = attack;
+        this.defense = defense;
+        this.speed = speed;
+        this.critChance = critChance;
+        this.critDamage = critDamage;
+        this.magicAttack = magicAttack;
+        this.skillPower = skillPower;
+    }
+
+    public readonly string Id { get { return id; } }
+    public readonly string UnitTypeId { get { return unitTypeId; } }
     public readonly int MaxHealth { get { return maxHealth; } }
     public readonly int Attack { get { return attack; } }
     public readonly int Defense { get { return defense; } }
