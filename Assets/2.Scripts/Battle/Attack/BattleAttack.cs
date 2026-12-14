@@ -1,0 +1,80 @@
+public class BattleAttack
+{
+    private readonly DamageSettings settings;
+    private readonly UnitTraitTable traitTable;
+
+    public BattleAttack(DamageSettings settings, UnitTraitTable traitTable)
+    {
+        this.settings = settings;
+        this.traitTable = traitTable;
+    }
+
+    public bool TryGetTarget(BattleUnit attacker, BattleGrid attackerGrid, BattleGrid targetGrid, GridPosition targetPosition, out BattleUnit target)
+    {
+        target = null;
+        if (!traitTable.TryGetTraits(attacker.Data.UnitTypeId, out UnitTraits traits))
+        {
+            return false;
+        }
+
+        if (!CanAttack(attacker, attackerGrid, traits) || !BattleGrid.IsInside(targetPosition))
+        {
+            return false;
+        }
+
+        target = targetGrid.GetUnit(targetPosition);
+        if (target == null)
+        {
+            return false;
+        }
+
+        if (traits.IgnoresFrontUnit)
+        {
+            return true;
+        }
+
+        BattleUnit frontUnit = targetGrid.GetUnit(new GridPosition(GridLine.Front, targetPosition.Lane));
+        if (frontUnit != null)
+        {
+            target = frontUnit;
+        }
+
+        return true;
+    }
+
+    public AttackResult Attack(BattleUnit attacker, BattleUnit target)
+    {
+        bool isCritical = DamageCalculator.RollCritical(attacker);
+        int damage = DamageCalculator.Calculate(attacker, target, isCritical, settings);
+        target.TakeDamage(damage);
+        return new AttackResult(target, damage, isCritical);
+    }
+
+    private bool CanAttack(BattleUnit unit, BattleGrid grid, UnitTraits traits)
+    {
+        if (!grid.TryGetPosition(unit, out GridPosition position))
+        {
+            return false;
+        }
+
+        return position.Line == GridLine.Front || traits.CanAttackFromBack;
+    }
+}
+
+public readonly struct AttackResult
+{
+    private readonly BattleUnit target;
+    private readonly int damage;
+    private readonly bool isCritical;
+
+    public AttackResult(BattleUnit target, int damage, bool isCritical)
+    {
+        this.target = target;
+        this.damage = damage;
+        this.isCritical = isCritical;
+    }
+
+    public BattleUnit Target { get { return target; } }
+    public int Damage { get { return damage; } }
+    public bool IsCritical { get { return isCritical; } }
+}

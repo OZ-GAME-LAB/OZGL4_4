@@ -1,8 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// 코어 유닛의 주스탯을 설정표에 따라 전투 수치로 변환
-/// </summary>
 public static class CombatValueCalculator
 {
     public static bool TryCalculate(OwnedUnit unit, CombatValueTable table, out BattleUnitData data)
@@ -18,13 +15,12 @@ public static class CombatValueCalculator
         float intelligence = unit.Intelligence;
         float luck = unit.Luck;
 
-        // 체력, 공격력, 방어력, 속도는 정수로 사용
         int maxHealth = Round(baseValues.Health + strength * table.HealthPerStrength);
         int attack = Round(baseValues.Attack + strength * table.AttackPerStrength + agility * table.AttackPerAgility + luck * table.AttackPerLuck);
         int defense = Round(strength * table.DefensePerStrength);
         int speed = Round(baseValues.Speed + agility * table.SpeedPerAgility + intelligence * table.SpeedPerIntelligence + luck * table.SpeedPerLuck);
+        int shield = Round(baseValues.Shield + strength * baseValues.ShieldPerStrength + agility * baseValues.ShieldPerAgility);
 
-        // 최댓값을 넘는 치명타 확률은 버림
         float critChance = Mathf.Min(agility * table.CritChancePerAgility, table.MaxCritChance);
         float critDamage = table.BaseCritDamage + luck * table.CritDamagePerLuck;
 
@@ -41,7 +37,8 @@ public static class CombatValueCalculator
             critChance: critChance,
             critDamage: critDamage,
             magicAttack: magicAttack,
-            skillPower: skillPower);
+            skillPower: skillPower,
+            shield: shield);
         return true;
     }
 

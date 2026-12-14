@@ -1,10 +1,6 @@
 using System;
 using UnityEngine;
 
-/// <summary>
-/// 전투에 나오는 유닛 한 기의 ID, 직업, 전투 수치. 아군과 적이 함께 사용
-/// 아군은 코어 유닛의 주스탯을 CombatValueCalculator로 바꿔서 만든다.
-/// </summary>
 [Serializable]
 public struct BattleUnitData
 {
@@ -22,13 +18,16 @@ public struct BattleUnitData
     [Tooltip("단위: % (150이면 1.5배)")]
     [SerializeField] private float critDamage;
 
+    [Tooltip("라운드마다 새로 받는 쉴드")]
+    [SerializeField] private int shield;
+
     [Header("마법사만 사용")]
     [SerializeField] private int magicAttack;
     [Tooltip("단위: %")]
     [SerializeField] private float skillPower;
 
     public BattleUnitData(string id, string unitTypeId, int maxHealth, int attack, int defense, int speed,
-        float critChance, float critDamage, int magicAttack, float skillPower)
+        float critChance, float critDamage, int magicAttack, float skillPower, int shield)
     {
         this.id = id;
         this.unitTypeId = unitTypeId;
@@ -40,6 +39,7 @@ public struct BattleUnitData
         this.critDamage = critDamage;
         this.magicAttack = magicAttack;
         this.skillPower = skillPower;
+        this.shield = shield;
     }
 
     public readonly string Id { get { return id; } }
@@ -50,6 +50,7 @@ public struct BattleUnitData
     public readonly int Speed { get { return speed; } }
     public readonly float CritChance { get { return critChance; } }
     public readonly float CritDamage { get { return critDamage; } }
+    public readonly int Shield { get { return shield; } }
     public readonly int MagicAttack { get { return magicAttack; } }
     public readonly float SkillPower { get { return skillPower; } }
 }

@@ -17,18 +17,30 @@ MonoBehaviour:
     health: 100
     attack: 10
     speed: 10
+    shield: 3
+    shieldPerStrength: 0.3
+    shieldPerAgility: 0.1
   - unitTypeId: archer
     health: 70
     attack: 10
     speed: 10
+    shield: 0
+    shieldPerStrength: 0
+    shieldPerAgility: 0
   - unitTypeId: mage
     health: 60
     attack: 10
     speed: 10
+    shield: 0
+    shieldPerStrength: 0
+    shieldPerAgility: 0
   - unitTypeId: rogue
     health: 70
     attack: 10
     speed: 10
+    shield: 0
+    shieldPerStrength: 0
+    shieldPerAgility: 0
   healthPerStrength: 10
   attackPerStrength: 1
   defensePerStrength: 1

@@ -110,6 +110,29 @@ public class BattleGrid
         return isLineInside && isLaneInside;
     }
 
+    public bool CanMove(BattleUnit unit, GridPosition destination)
+    {
+        if (!IsInside(destination) || !TryGetPosition(unit, out GridPosition current))
+        {
+            return false;
+        }
+
+        return IsAdjacent(current, destination);
+    }
+
+    public bool Move(BattleUnit unit, GridPosition destination)
+    {
+        if (!CanMove(unit, destination))
+        {
+            Debug.LogError($"이동할 수 없음: {team} ID {unit?.Id}, {destination}");
+            return false;
+        }
+
+        TryGetPosition(unit, out GridPosition current);
+        SwapCells(current, destination);
+        return true;
+    }
+
     public bool Reposition(BattleUnit unit, GridPosition destination)
     {
         if (!IsInside(destination) || !TryGetPosition(unit, out GridPosition current))
@@ -137,5 +160,12 @@ public class BattleGrid
     private void SetCell(GridPosition position, BattleUnit unit)
     {
         cells[(int)position.Line, position.Lane] = unit;
+    }
+
+    private static bool IsAdjacent(GridPosition a, GridPosition b)
+    {
+        int lineDistance = Mathf.Abs((int)a.Line - (int)b.Line);
+        int laneDistance = Mathf.Abs(a.Lane - b.Lane);
+        return lineDistance + laneDistance == 1;
     }
 }

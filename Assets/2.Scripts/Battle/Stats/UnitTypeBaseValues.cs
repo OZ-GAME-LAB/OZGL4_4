@@ -1,9 +1,6 @@
 using System;
 using UnityEngine;
 
-/// <summary>
-/// 직업 하나의 기본 수치. 주스탯이 0이어도 갖는 값
-/// </summary>
 [Serializable]
 public struct UnitTypeBaseValues
 {
@@ -13,8 +10,16 @@ public struct UnitTypeBaseValues
     [SerializeField] private float attack;
     [SerializeField] private float speed;
 
+    [Header("쉴드 = 기본 + 힘 × 계수 + 민첩 × 계수")]
+    [SerializeField] private float shield;
+    [SerializeField] private float shieldPerStrength;
+    [SerializeField] private float shieldPerAgility;
+
     public readonly string UnitTypeId { get { return unitTypeId; } }
     public readonly float Health { get { return health; } }
     public readonly float Attack { get { return attack; } }
     public readonly float Speed { get { return speed; } }
+    public readonly float Shield { get { return shield; } }
+    public readonly float ShieldPerStrength { get { return shieldPerStrength; } }
+    public readonly float ShieldPerAgility { get { return shieldPerAgility; } }
 }

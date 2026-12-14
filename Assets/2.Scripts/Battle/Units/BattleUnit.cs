@@ -1,14 +1,11 @@
 using UnityEngine;
 
-/// <summary>
-/// 전투에 나와 있는 유닛 한 기. 아군과 적이 함께 사용
-/// 전투가 끝나면 버리고, 다음 전투 때 새로 만든다. (체력이 다시 가득 참)
-/// </summary>
 public class BattleUnit
 {
     private readonly BattleUnitData data;
     private readonly BattleTeam team;
     private int currentHealth;
+    private int shield;
 
     public BattleUnit(BattleUnitData data, BattleTeam team)
     {
@@ -26,6 +23,7 @@ public class BattleUnit
     public BattleTeam Team { get { return team; } }
     public BattleUnitData Data { get { return data; } }
     public int CurrentHealth { get { return currentHealth; } }
+    public int Shield { get { return shield; } }
     public bool IsDead { get { return currentHealth <= 0; } }
 
     public void TakeDamage(int damage)
@@ -36,6 +34,13 @@ public class BattleUnit
             return;
         }
 
-        currentHealth = Mathf.Max(currentHealth - damage, 0);
+        int absorbed = Mathf.Min(damage, shield);
+        shield -= absorbed;
+        currentHealth = Mathf.Max(currentHealth - (damage - absorbed), 0);
+    }
+
+    public void SetShield(int amount)
+    {
+        shield = Mathf.Max(amount, 0);
     }
 }
