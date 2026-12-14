@@ -7,6 +7,7 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private CombatValueTable combatValueTable;
     [SerializeField] private DamageSettings damageSettings;
     [SerializeField] private UnitTraitTable unitTraitTable;
+    [SerializeField] private DeploymentSettings deploymentSettings;
 
     private BattleDeployment deployment;
     private BattleFlow flow;
@@ -34,9 +35,10 @@ public class BattleManager : MonoBehaviour
         CheckSetting(combatValueTable, nameof(combatValueTable));
         CheckSetting(damageSettings, nameof(damageSettings));
         CheckSetting(unitTraitTable, nameof(unitTraitTable));
+        CheckSetting(deploymentSettings, nameof(deploymentSettings));
     }
 
-    public bool StartDeployment(IReadOnlyList<OwnedUnit> ownedUnits)
+    public bool StartDeployment(IReadOnlyList<OwnedUnit> ownedUnits, int extraMaxUnits)
     {
         if (!HasAllSettings())
         {
@@ -50,8 +52,37 @@ public class BattleManager : MonoBehaviour
             return false;
         }
 
-        deployment = new BattleDeployment(ConvertOwnedUnits(ownedUnits));
+        if (extraMaxUnits < 0)
+        {
+            Debug.LogError($"추가 배치 수가 음수라 배치를 시작할 수 없음: {extraMaxUnits}", this);
+            return false;
+        }
+
+        int maxUnits = deploymentSettings.BaseMaxUnits + extraMaxUnits;
+        deployment = new BattleDeployment(ConvertOwnedUnits(ownedUnits), maxUnits);
         return true;
+    }
+
+    public bool ApplyAbsorption(OwnedUnit updatedUnit, Guid materialId)
+    {
+        if (updatedUnit == null)
+        {
+            Debug.LogError("강화된 유닛이 없어서 흡수를 반영할 수 없음", this);
+            return false;
+        }
+
+        if (deployment == null || flow != null)
+        {
+            Debug.LogError("배치 중이 아니라 흡수를 반영할 수 없음", this);
+            return false;
+        }
+
+        if (!CombatValueCalculator.TryCalculate(updatedUnit, combatValueTable, out BattleUnitData updatedData))
+        {
+            return false;
+        }
+
+        return deployment.ApplyAbsorption(updatedData, materialId.ToString());
     }
 
     public bool StartBattle(BattleGrid enemyGrid, IReadOnlyList<BattleUnit> enemies)
@@ -173,8 +204,8 @@ public class BattleManager : MonoBehaviour
     private bool HasAllSettings()
     {
         bool hasTables = combatValueTable != null && unitTraitTable != null;
-        bool hasDamageSettings = damageSettings != null;
-        return hasTables && hasDamageSettings;
+        bool hasRuleSettings = damageSettings != null && deploymentSettings != null;
+        return hasTables && hasRuleSettings;
     }
 
     private void CheckSetting(ScriptableObject setting, string settingName)
