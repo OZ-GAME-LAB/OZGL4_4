@@ -20,7 +20,7 @@ public sealed class PreparationAbsorption : MonoBehaviour
         bool wasHeld = buttonHeld;
         buttonHeld = mouse != null && mouse.leftButton.isPressed;
         if (gameManager == null || inputCamera == null || mouse == null
-            || gameManager.CurrentPhase != RoundPhase.Preparation)
+            || !gameManager.CanAbsorbUnits)
         {
             CancelDrag();
             return;
