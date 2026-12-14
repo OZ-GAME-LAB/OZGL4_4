@@ -9,8 +9,19 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private UnitTraitTable unitTraitTable;
     [SerializeField] private DeploymentSettings deploymentSettings;
 
+    [Header("코어 연결")]
+    [Tooltip("배치 단계가 되면 배치를 시작하고, 흡수·전투 시작·결과를 주고받는다. 비우면 코어 없이 전투만 돈다")]
+    [SerializeField] private GameManager gameManager;
+    [Tooltip("유물·업그레이드로 늘어난 배치 수. 상점·유물과 연결하기 전까지 쓰는 임시 값")]
+    [Min(0)]
+    [SerializeField] private int bonusMaxUnits;
+    [Tooltip("이겼을 때 받는 골드. 보상 규칙이 정해지기 전까지 쓰는 임시 값")]
+    [Min(0)]
+    [SerializeField] private int victoryGold;
+
     private BattleDeployment deployment;
     private BattleFlow flow;
+    private Guid roundId; // 배치를 시작한 코어 라운드. 전투 시작·결과를 알릴 때 돌려준다.
 
     public event Action<BattleResult> BattleFinished;
 
@@ -36,6 +47,38 @@ public class BattleManager : MonoBehaviour
         CheckSetting(damageSettings, nameof(damageSettings));
         CheckSetting(unitTraitTable, nameof(unitTraitTable));
         CheckSetting(deploymentSettings, nameof(deploymentSettings));
+        if (gameManager == null)
+        {
+            Debug.LogWarning("GameManager가 연결되지 않아 코어 없이 전투만 돈다", this);
+        }
+    }
+
+    private void OnEnable()
+    {
+        if (gameManager == null)
+        {
+            return;
+        }
+
+        gameManager.PhaseChanged += OnPhaseChanged;
+        gameManager.UnitAbsorbed += OnUnitAbsorbed;
+
+        // 이미 배치 단계에 들어와 있으면 알림을 놓쳤으므로 바로 시작한다.
+        if (gameManager.CurrentPhase == RoundPhase.Deployment && deployment == null)
+        {
+            StartCoreDeployment();
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (gameManager == null)
+        {
+            return;
+        }
+
+        gameManager.PhaseChanged -= OnPhaseChanged;
+        gameManager.UnitAbsorbed -= OnUnitAbsorbed;
     }
 
     public bool StartDeployment(IReadOnlyList<OwnedUnit> ownedUnits, int extraMaxUnits)
@@ -115,6 +158,11 @@ public class BattleManager : MonoBehaviour
         BattleAttack attack = new BattleAttack(damageSettings, unitTraitTable);
         flow = new BattleFlow(deployment.Grid, deployment.DeployedUnits, enemyGrid, enemies, attack);
         flow.Finished += OnFlowFinished;
+        if (gameManager != null && !gameManager.TryStartBattle(roundId))
+        {
+            Debug.LogError("전투를 시작했지만 코어를 전투 단계로 넘기지 못함", this);
+        }
+
         return true;
     }
 
@@ -131,7 +179,39 @@ public class BattleManager : MonoBehaviour
 
     private void OnFlowFinished(BattleResult result)
     {
+        if (gameManager != null)
+        {
+            bool won = result == BattleResult.Victory;
+            if (!gameManager.TryCompleteBattle(roundId, won, won ? victoryGold : 0))
+            {
+                Debug.LogError($"전투 결과({result})를 코어에 알리지 못함", this);
+            }
+        }
+
         BattleFinished?.Invoke(result);
+    }
+
+    private void OnPhaseChanged(RoundPhase phase)
+    {
+        if (phase == RoundPhase.Deployment)
+        {
+            StartCoreDeployment();
+        }
+    }
+
+    private void StartCoreDeployment()
+    {
+        EndBattle(); // 지난 라운드의 배치·전투를 비운다.
+        roundId = gameManager.CurrentRoundId;
+        if (!StartDeployment(gameManager.State.OwnedUnits, bonusMaxUnits))
+        {
+            Debug.LogError("배치 단계가 됐지만 전투 배치를 시작하지 못함", this);
+        }
+    }
+
+    private void OnUnitAbsorbed(OwnedUnit updatedUnit, Guid materialId)
+    {
+        ApplyAbsorption(updatedUnit, materialId);
     }
 
     private List<BattleUnitData> ConvertOwnedUnits(IReadOnlyList<OwnedUnit> ownedUnits)
