@@ -1,59 +1,68 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 
 namespace BlackjackRoguelike.Relics
 {
-    // Keep one instance for the whole run, including stage retries.
-    public sealed class SuitSealRelic<TCard, TSuit>
-        where TCard : class
-        where TSuit : struct, Enum
+    // Share one instance across all four seals for the whole run, including stage retries.
+    public sealed class SuitSealRelic
     {
-        private readonly Func<TCard, TSuit> getBaseSuit;
+        public const int RequiredCardCount = 3;
+
         // Cards can share their base data, but each deck entry has its own identity.
-        private readonly ConditionalWeakTable<TCard, SuitChange> suitChanges = new();
+        private readonly ConditionalWeakTable<CardInstance, SuitChange> suitChanges = new();
 
-        public SuitSealRelic(Func<TCard, TSuit> getBaseSuit)
-        {
-            this.getBaseSuit = getBaseSuit ?? throw new ArgumentNullException(nameof(getBaseSuit));
-        }
-
-        public TSuit GetEffectiveSuit(TCard card)
+        public Suit GetEffectiveSuit(CardInstance card)
         {
             if (card == null)
                 throw new ArgumentNullException(nameof(card));
 
             return suitChanges.TryGetValue(card, out SuitChange change)
                 ? change.Suit
-                : getBaseSuit(card);
+                : card.Data.Suit;
         }
 
-        public bool TryApply(IEnumerable<TCard> playerDeck, TCard selectedCard, TSuit newSuit)
+        public bool TryApply(
+            IReadOnlyList<CardInstance> playerDeck,
+            IReadOnlyList<CardInstance> selectedCards,
+            SuitSealEffectSO effect)
         {
             if (playerDeck == null)
                 throw new ArgumentNullException(nameof(playerDeck));
 
-            if (selectedCard == null || !Enum.IsDefined(typeof(TSuit), newSuit))
+            if (effect == null || selectedCards == null || selectedCards.Count != RequiredCardCount)
                 return false;
 
-            foreach (TCard card in playerDeck)
+            Suit targetSuit = effect.TargetSuit;
+            if (!Enum.IsDefined(typeof(Suit), targetSuit))
+                return false;
+
+            var confirmedCards = new List<CardInstance>(RequiredCardCount);
+            foreach (CardInstance card in selectedCards)
             {
-                if (!ReferenceEquals(card, selectedCard))
-                    continue;
-
-                if (EqualityComparer<TSuit>.Default.Equals(GetEffectiveSuit(card), newSuit))
+                if (card?.Data == null
+                    || GetEffectiveSuit(card) == targetSuit
+                    || confirmedCards.Exists(confirmed => ReferenceEquals(confirmed, card))
+                    || !playerDeck.Any(deckCard => ReferenceEquals(deckCard, card)))
+                {
                     return false;
+                }
 
-                suitChanges.GetValue(card, _ => new SuitChange()).Suit = newSuit;
-                return true;
+                confirmedCards.Add(card);
             }
 
-            return false;
+            foreach (CardInstance card in confirmedCards)
+            {
+                suitChanges.GetValue(card, _ => new SuitChange()).Suit = targetSuit;
+            }
+
+            return true;
         }
 
         private sealed class SuitChange
         {
-            public TSuit Suit { get; set; }
+            public Suit Suit { get; set; }
         }
     }
 }

@@ -10,5 +10,6 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c8a37a9a51de4e0bb7f59918b78898d6, type: 3}
-  m_Name: SuitSealEffect
+  m_Name: SuitSealClubEffect
   m_EditorClassIdentifier: Assembly-CSharp::BlackjackRoguelike.Relics.SuitSealEffectSO
+  targetSuit: 3
