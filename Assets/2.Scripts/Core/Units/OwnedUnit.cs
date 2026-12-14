@@ -16,6 +16,11 @@ public sealed class OwnedUnit
     public int Agility { get; private set; }
     public int Intelligence { get; private set; }
     public int Luck { get; private set; }
+
+    // 주스탯 환산 후 한 번만 더하는 고정 보너스이며, 연쇄 흡수로 물려받은 값도 포함한다.
+    public int FixedAttackBonus => fixedAttackBonus;
+    public int FixedMaxHealthBonus => fixedMaxHealthBonus;
+
     public int BaseAttack { get; }
     public int BaseMaxHealth { get; }
     public int AttackBonus => BattleUnitStats.RoundAttack(ExactAttack) - BaseAttack;
@@ -66,8 +71,8 @@ public sealed class OwnedUnit
         long agility = (long)Agility + material.Agility;
         long intelligence = (long)Intelligence + material.Intelligence;
         long luck = (long)Luck + material.Luck;
-        long attackBonus = (long)fixedAttackBonus + material.absorptionAttackGrant;
-        long maxHealthBonus = (long)fixedMaxHealthBonus + material.absorptionMaxHealthGrant;
+        long attackBonus = (long)fixedAttackBonus + material.fixedAttackBonus + material.absorptionAttackGrant;
+        long maxHealthBonus = (long)fixedMaxHealthBonus + material.fixedMaxHealthBonus + material.absorptionMaxHealthGrant;
         if (CalculateAttack(strength, agility, luck, attackBonus) > int.MaxValue
             || CalculateMagicAttack(intelligence) > int.MaxValue
             || CalculateMaxHealth(strength, maxHealthBonus) > int.MaxValue)
