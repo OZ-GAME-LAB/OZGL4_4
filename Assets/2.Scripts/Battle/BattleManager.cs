@@ -63,8 +63,9 @@ public class BattleManager : MonoBehaviour
         gameManager.PhaseChanged += OnPhaseChanged;
         gameManager.UnitAbsorbed += OnUnitAbsorbed;
 
-        // 이미 배치 단계에 들어와 있으면 알림을 놓쳤으므로 바로 시작한다.
-        if (gameManager.CurrentPhase == RoundPhase.Deployment && deployment == null)
+        // 꺼져 있는 동안 이번 라운드의 배치 단계 알림을 놓쳤으면 바로 시작한다.
+        bool missedDeployment = gameManager.CurrentPhase == RoundPhase.Deployment && roundId != gameManager.CurrentRoundId;
+        if (missedDeployment)
         {
             StartCoreDeployment();
         }
@@ -154,15 +155,17 @@ public class BattleManager : MonoBehaviour
             return false;
         }
 
+        // 코어가 거절하면 전투와 코어 단계가 어긋나므로 시작하지 않는다.
+        if (gameManager != null && !gameManager.TryStartBattle(roundId))
+        {
+            Debug.LogError("코어를 전투 단계로 넘기지 못해 전투를 시작하지 않음. 배치 단계의 이번 라운드인지 확인", this);
+            return false;
+        }
+
         deployment.Lock();
         BattleAttack attack = new BattleAttack(damageSettings, unitTraitTable);
         flow = new BattleFlow(deployment.Grid, deployment.DeployedUnits, enemyGrid, enemies, attack);
         flow.Finished += OnFlowFinished;
-        if (gameManager != null && !gameManager.TryStartBattle(roundId))
-        {
-            Debug.LogError("전투를 시작했지만 코어를 전투 단계로 넘기지 못함", this);
-        }
-
         return true;
     }
 

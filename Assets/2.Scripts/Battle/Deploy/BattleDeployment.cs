@@ -82,17 +82,12 @@ public class BattleDeployment
 
     public bool Remove(BattleUnit unit)
     {
-        if (isLocked)
+        if (isLocked || !deployedUnits.Contains(unit))
         {
             return false;
         }
 
-        bool removed = grid.Remove(unit);
-        if (!removed)
-        {
-            return false;
-        }
-
+        grid.Remove(unit);
         deployedUnits.Remove(unit);
         Changed?.Invoke();
         return true;

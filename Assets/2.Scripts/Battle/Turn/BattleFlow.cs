@@ -7,7 +7,7 @@ public class BattleFlow
     private readonly BattleGrid allyGrid;
     private readonly BattleGrid enemyGrid;
     private readonly IReadOnlyList<BattleUnit> allies;
-    private readonly IReadOnlyList<BattleUnit> enemies;
+    private readonly List<BattleUnit> enemies; // 넘겨받은 목록을 복사해 둔다. 부른 쪽이 목록을 바꿔도 전투가 흔들리지 않게
     private readonly BattleAttack attack;
     private readonly TurnOrder turnOrder = new TurnOrder();
 
@@ -23,7 +23,7 @@ public class BattleFlow
         this.allyGrid = allyGrid;
         this.allies = allies;
         this.enemyGrid = enemyGrid;
-        this.enemies = enemies;
+        this.enemies = new List<BattleUnit>(enemies);
         this.attack = attack;
 
         StartNextTurn();
