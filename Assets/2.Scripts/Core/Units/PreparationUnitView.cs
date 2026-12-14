@@ -20,8 +20,10 @@ public sealed class PreparationUnitView : MonoBehaviour
         {
             if (unit.InstanceId == instanceId)
             {
+                Unbind();
                 Run = run;
                 Unit = unit;
+                Run.UnitAbsorbed += OnUnitAbsorbed;
                 RefreshStats();
                 return true;
             }
@@ -30,7 +32,35 @@ public sealed class PreparationUnitView : MonoBehaviour
         return false;
     }
 
-    internal void RefreshStats()
+    private void OnUnitAbsorbed(OwnedUnit target, Guid materialId)
+    {
+        if (Unit == target)
+        {
+            RefreshStats();
+        }
+        else if (Unit.InstanceId == materialId)
+        {
+            Unbind();
+            gameObject.SetActive(false);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        Unbind();
+    }
+
+    private void Unbind()
+    {
+        if (Run != null)
+        {
+            Run.UnitAbsorbed -= OnUnitAbsorbed;
+            Run = null;
+            Unit = null;
+        }
+    }
+
+    private void RefreshStats()
     {
         if (statsLabel != null)
         {
@@ -38,7 +68,8 @@ public sealed class PreparationUnitView : MonoBehaviour
             string unitName = Unit.SummonCard is UnitSummonCard card
                 ? $"{gameObject.name} [{FormatRank(card.Rank)}]"
                 : gameObject.name;
-            string attack = stats.ExactAttack > 0 || stats.MagicAttack == 0 ? $"ATK {stats.ExactAttack:0.##}  " : "";
+            int attackValue = stats.Attack;
+            string attack = attackValue > 0 || stats.MagicAttack == 0 ? $"ATK {attackValue}  " : "";
             string magic = stats.MagicAttack > 0 ? $"MATK {stats.MagicAttack}  " : "";
             statsLabel.text = $"{unitName}\n{attack}{magic}HP {stats.MaxHealth}";
             if (Unit.SummonCard.HasValue || (long)Unit.Strength + Unit.Agility + Unit.Intelligence + Unit.Luck > 0)

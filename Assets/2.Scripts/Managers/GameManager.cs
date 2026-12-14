@@ -13,10 +13,16 @@ public sealed class GameManager : MonoBehaviour
 
     public RoundPhase CurrentPhase { get; private set; } = RoundPhase.Inactive;
     public RunState State { get; private set; }
+    // Capture this ID when starting external work and pass it back with the result.
+    public Guid CurrentRoundId { get; private set; }
     public BlackjackResult? LastBlackjackResult { get; private set; }
     public bool? LastBattleWon { get; private set; }
 
+    public bool CanAbsorbUnits => CurrentPhase == RoundPhase.Deployment;
+
     public event Action<RoundPhase> PhaseChanged;
+    // 강화된 유닛과 보유 목록에서 제거된 재료의 InstanceId를 전달한다.
+    public event Action<OwnedUnit, Guid> UnitAbsorbed;
 
     public bool TryStartRun(int startingChips, int startingGold)
     {
@@ -49,7 +55,14 @@ public sealed class GameManager : MonoBehaviour
 
     public bool TryAbsorb(Guid targetId, Guid materialId)
     {
-        return CurrentPhase == RoundPhase.Preparation && State.TryAbsorb(targetId, materialId);
+        if (!CanAbsorbUnits || !State.TryAbsorb(targetId, materialId, out OwnedUnit target))
+        {
+            return false;
+        }
+
+        // 외부 구독자가 다음 흡수를 요청하기 전에 코어 화면 갱신을 마친다.
+        UnitAbsorbed?.Invoke(target, materialId);
+        return true;
     }
 
     public bool TryGetBattleUnitStats(Guid instanceId, out BattleUnitStats stats)
@@ -88,6 +101,11 @@ public sealed class GameManager : MonoBehaviour
         return true;
     }
 
+    public bool TryCompleteBlackjack(Guid roundId, BlackjackResult result, IReadOnlyList<UnitSummonCard> playerCards)
+    {
+        return roundId == CurrentRoundId && TryCompleteBlackjack(result, playerCards);
+    }
+
     public bool TryStartBattle()
     {
         if (CurrentPhase != RoundPhase.Deployment)
@@ -97,6 +115,11 @@ public sealed class GameManager : MonoBehaviour
 
         SetPhase(RoundPhase.Battle);
         return true;
+    }
+
+    public bool TryStartBattle(Guid roundId)
+    {
+        return roundId == CurrentRoundId && TryStartBattle();
     }
 
     public bool TryCompleteBattle(bool won, int goldReward)
@@ -109,6 +132,11 @@ public sealed class GameManager : MonoBehaviour
         LastBattleWon = won;
         SetPhase(RoundPhase.Result);
         return true;
+    }
+
+    public bool TryCompleteBattle(Guid roundId, bool won, int goldReward)
+    {
+        return roundId == CurrentRoundId && TryCompleteBattle(won, goldReward);
     }
 
     public bool TryStartNextRound(int chipsToGrant)
@@ -129,12 +157,14 @@ public sealed class GameManager : MonoBehaviour
             return false;
         }
 
+        CurrentRoundId = Guid.Empty;
         SetPhase(RoundPhase.Inactive);
         return true;
     }
 
     private void EnterPreparation()
     {
+        CurrentRoundId = Guid.NewGuid();
         LastBlackjackResult = null;
         LastBattleWon = null;
         SetPhase(RoundPhase.Preparation);

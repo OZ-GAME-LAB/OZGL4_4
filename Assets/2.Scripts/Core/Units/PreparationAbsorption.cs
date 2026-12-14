@@ -20,7 +20,7 @@ public sealed class PreparationAbsorption : MonoBehaviour
         bool wasHeld = buttonHeld;
         buttonHeld = mouse != null && mouse.leftButton.isPressed;
         if (gameManager == null || inputCamera == null || mouse == null
-            || gameManager.CurrentPhase != RoundPhase.Preparation)
+            || !gameManager.CanAbsorbUnits)
         {
             CancelDrag();
             return;
@@ -76,17 +76,15 @@ public sealed class PreparationAbsorption : MonoBehaviour
     private void Drop(Vector2 position)
     {
         PreparationUnitView target = FindUnit(position);
-        if (target == null || !gameManager.TryAbsorb(target.Unit.InstanceId, draggedUnit.Unit.InstanceId))
+        PreparationUnitView material = draggedUnit;
+        if (target == null || !gameManager.TryAbsorb(target.Unit.InstanceId, material.Unit.InstanceId))
         {
             CancelDrag();
             return;
         }
 
-        GameObject material = draggedUnit.gameObject;
         draggedUnit = null;
-        material.SetActive(false);
-        Destroy(material);
-        target.RefreshStats();
+        Destroy(material.gameObject);
     }
 
     private PreparationUnitView FindUnit(Vector2 position)

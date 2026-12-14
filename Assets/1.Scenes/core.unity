@@ -132,7 +132,7 @@ GameObject:
   - component: {fileID: 104588}
   - component: {fileID: 104587}
   m_Layer: 0
-  m_Name: Preparation Absorption
+  m_Name: Core Round Flow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -149,16 +149,21 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0f91387a27c64ee08f2aa2faf172f170, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PreparationAbsorptionDemo
+  m_EditorClassIdentifier: Assembly-CSharp::CoreRoundFlowDemo
   gameManager: {fileID: 104589}
-  startingUnits:
+  firstRoundUnits:
   - suit: 1
+    rank: 5
     view: {fileID: 765938608}
   - suit: 2
+    rank: 3
     view: {fileID: 858260204}
+  secondRoundUnits:
   - suit: 3
+    rank: 4
     view: {fileID: 1778613517}
   - suit: 4
+    rank: 6
     view: {fileID: 1660766384}
   instructionLabel: {fileID: 401363224}
 --- !u!114 &104588
@@ -218,7 +223,7 @@ GameObject:
   - component: {fileID: 401363225}
   - component: {fileID: 401363224}
   m_Layer: 0
-  m_Name: Drop instruction
+  m_Name: Round Status
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -247,7 +252,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 401363222}
-  m_Text: "Deployment\nSpace: test absorption"
+  m_Text: "Round 1 / Preparation\nSpace - Start blackjack"
   m_OffsetZ: 0
   m_CharacterSize: 0.062
   m_LineSpacing: 1

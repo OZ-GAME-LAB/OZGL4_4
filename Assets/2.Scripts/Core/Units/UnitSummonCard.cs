@@ -37,5 +37,10 @@ public readonly struct UnitSummonCard
     internal bool IsValid => (Suit is CardSuit.Hearts or CardSuit.Clubs or CardSuit.Spades or CardSuit.Diamonds)
         && (int)Rank >= (int)CardRank.Ace && (int)Rank <= (int)CardRank.King;
 
-    internal int SummonValue => Rank == CardRank.Ace ? 11 : (int)Rank;
+    internal int SummonValue => Rank switch
+    {
+        CardRank.Ace => 11,
+        CardRank.Jack or CardRank.Queen or CardRank.King => 10,
+        _ => (int)Rank
+    };
 }
