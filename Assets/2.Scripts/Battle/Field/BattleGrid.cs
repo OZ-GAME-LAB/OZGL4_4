@@ -2,8 +2,8 @@ using UnityEngine;
 
 public class BattleGrid
 {
-    public const int LineCount = 2; // 전열, 후열
-    public const int LaneCount = 3; // 위, 중간, 아래
+    public const int LineCount = 2;
+    public const int LaneCount = 3;
 
     private readonly BattleTeam team;
     private readonly BattleUnit[,] cells = new BattleUnit[LineCount, LaneCount];
@@ -80,11 +80,17 @@ public class BattleGrid
 
     public bool TryGetPosition(BattleUnit unit, out GridPosition position)
     {
+        if (unit == null)
+        {
+            position = default;
+            return false;
+        }
+
         for (int line = 0; line < LineCount; line++)
         {
             for (int lane = 0; lane < LaneCount; lane++)
             {
-                if (unit != null && cells[line, lane] == unit)
+                if (cells[line, lane] == unit)
                 {
                     position = new GridPosition((GridLine)line, lane);
                     return true;
@@ -96,6 +102,33 @@ public class BattleGrid
         return false;
     }
 
+    public static bool IsInside(GridPosition position)
+    {
+        int line = (int)position.Line;
+        bool isLineInside = line >= 0 && line < LineCount;
+        bool isLaneInside = position.Lane >= 0 && position.Lane < LaneCount;
+        return isLineInside && isLaneInside;
+    }
+
+    public bool Reposition(BattleUnit unit, GridPosition destination)
+    {
+        if (!IsInside(destination) || !TryGetPosition(unit, out GridPosition current))
+        {
+            Debug.LogError($"옮길 수 없음: {team} ID {unit?.Id}, {destination}");
+            return false;
+        }
+
+        SwapCells(current, destination);
+        return true;
+    }
+
+    private void SwapCells(GridPosition a, GridPosition b)
+    {
+        BattleUnit unit = GetCell(a);
+        SetCell(a, GetCell(b));
+        SetCell(b, unit);
+    }
+
     private BattleUnit GetCell(GridPosition position)
     {
         return cells[(int)position.Line, position.Lane];
@@ -104,11 +137,5 @@ public class BattleGrid
     private void SetCell(GridPosition position, BattleUnit unit)
     {
         cells[(int)position.Line, position.Lane] = unit;
-    }
-
-    public static bool IsInside(GridPosition position)
-    {
-        int line = (int)position.Line;
-        return line >= 0 && line < LineCount && position.Lane >= 0 && position.Lane < LaneCount;
     }
 }
