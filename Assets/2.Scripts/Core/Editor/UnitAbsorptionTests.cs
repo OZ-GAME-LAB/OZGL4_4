@@ -1,0 +1,108 @@
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+public sealed class UnitAbsorptionTests
+{
+    private GameManager game;
+    private OwnedUnit warrior;
+    private OwnedUnit rogue;
+
+    [SetUp]
+    public void SetUp()
+    {
+        game = new GameObject("Core").AddComponent<GameManager>();
+        Assert.IsTrue(game.TryStartRun(1, 0));
+        Assert.IsTrue(game.TryStartBlackjack());
+        Assert.IsTrue(game.TryCompleteBlackjack(GameManager.BlackjackResult.Win, new[]
+        {
+            new UnitSummonCard(UnitSummonCard.CardSuit.Hearts, UnitSummonCard.CardRank.Five),
+            new UnitSummonCard(UnitSummonCard.CardSuit.Clubs, UnitSummonCard.CardRank.Three),
+            new UnitSummonCard(UnitSummonCard.CardSuit.Spades, UnitSummonCard.CardRank.Four)
+        }));
+        warrior = game.State.OwnedUnits[0];
+        rogue = game.State.OwnedUnits[1];
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        Object.DestroyImmediate(game.gameObject);
+    }
+
+    [Test]
+    public void OnlySuccessfulAbsorptionsNotifyAfterTheRosterAndStatsChange()
+    {
+        var archer = game.State.OwnedUnits[2];
+        int notifications = 0;
+        game.UnitAbsorbed += (target, materialId) =>
+        {
+            notifications++;
+            Assert.AreSame(warrior, target);
+            Assert.AreEqual(notifications == 1 ? rogue.InstanceId : archer.InstanceId, materialId);
+            Assert.IsFalse(game.TryGetBattleUnitStats(materialId, out _));
+            Assert.AreEqual(3, target.Luck);
+            Assert.AreEqual(notifications == 1 ? 0 : 4, target.Agility);
+        };
+
+        Assert.IsFalse(game.TryAbsorb(warrior.InstanceId, warrior.InstanceId));
+        Assert.IsTrue(game.TryAbsorb(warrior.InstanceId, rogue.InstanceId));
+        Assert.AreEqual(1, notifications);
+        Assert.IsFalse(game.TryAbsorb(warrior.InstanceId, rogue.InstanceId));
+        Assert.IsTrue(game.TryAbsorb(warrior.InstanceId, archer.InstanceId));
+        Assert.AreEqual(2, notifications);
+    }
+
+    [Test]
+    public void BattleRejectsAbsorptionWithoutNotifying()
+    {
+        game.UnitAbsorbed += (_, _) => Assert.Fail("Absorption during battle");
+        Assert.IsTrue(game.TryStartBattle());
+        Assert.IsFalse(game.TryAbsorb(warrior.InstanceId, rogue.InstanceId));
+        Assert.AreEqual(0, warrior.Luck);
+        CollectionAssert.Contains(game.State.OwnedUnits, rogue);
+    }
+
+    [Test]
+    public void AbsorptionListenerCanUseTheUpdatedUnitAsMaterialImmediately()
+    {
+        var archer = game.State.OwnedUnits[2];
+        var view = new GameObject("Warrior").AddComponent<PreparationUnitView>();
+        view.transform.SetParent(game.transform);
+        Assert.IsTrue(view.TryBind(game.State, warrior.InstanceId));
+        game.UnitAbsorbed += (target, _) =>
+        {
+            if (target == warrior)
+            {
+                Assert.IsTrue(game.TryAbsorb(archer.InstanceId, warrior.InstanceId));
+            }
+        };
+
+        Assert.IsTrue(game.TryAbsorb(warrior.InstanceId, rogue.InstanceId));
+
+        Assert.IsFalse(view.gameObject.activeSelf);
+        Assert.AreEqual(1, game.State.OwnedUnits.Count);
+        Assert.AreEqual(5, archer.Strength);
+        Assert.AreEqual(3, archer.Luck);
+    }
+
+    [Test]
+    public void DirectAbsorptionRefreshesTheBoundLabelBeforeReturning()
+    {
+        var view = game.gameObject.AddComponent<PreparationUnitView>();
+        var label = game.gameObject.AddComponent<TextMesh>();
+        using var serialized = new SerializedObject(view);
+        serialized.FindProperty("statsLabel").objectReferenceValue = label;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+        Assert.IsTrue(view.TryBind(game.State, rogue.InstanceId));
+        Assert.IsTrue(view.TryBind(game.State, warrior.InstanceId));
+        StringAssert.Contains("LCK 0", label.text);
+        game.UnitAbsorbed += (_, _) => StringAssert.Contains("LCK 3", label.text);
+
+        Assert.IsTrue(game.TryAbsorb(warrior.InstanceId, rogue.InstanceId));
+
+        Assert.IsTrue(view.gameObject.activeSelf);
+        StringAssert.Contains("LCK 3", label.text);
+        StringAssert.Contains("ATK 13", label.text);
+    }
+}

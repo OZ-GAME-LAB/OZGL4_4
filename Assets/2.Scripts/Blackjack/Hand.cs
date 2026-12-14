@@ -1,0 +1,88 @@
+using System.Collections.Generic;
+
+
+//플레이어, 딜러의 패를 담당하는 클래스
+//합 계산은 이곳에서 진행한다.
+[System.Serializable]
+public class Hand
+{
+    private List<CardInstance> hands = new List<CardInstance>();
+    private int currentSum;
+
+    //현재 패값을 다른 클래스에서 읽을 수 있도록 하는 프로퍼티
+    public int CurrentSum => currentSum;
+    
+    //현재 패의 갯수를 반환하는 프로퍼티
+    public int CardCount => hands.Count;
+
+    //현재 패에 어떤 카드가 있는지를 조회할 수 있는 읽기 전용 프로퍼티
+    public IReadOnlyList<CardInstance> Hands => hands;
+
+    public void AddCardToHand(CardInstance cardInstance)
+    {
+        if(cardInstance != null && cardInstance.Data != null)
+        {
+            hands.Add(cardInstance);
+            RefreshCalculation();
+        }
+    }
+
+    public CardInstance ReturnCard()
+    {
+        if(hands.Count <= 0)
+        {
+            return null;
+        }
+
+        CardInstance cardInstance = hands[0];
+
+        hands.RemoveAt(0);
+
+        RefreshCalculation();
+
+        return cardInstance;
+    }
+
+    //패에 존재하는 카드의 합을 확인하는 메서드
+    public void RefreshCalculation()
+    {
+        int tempSum = 0;
+
+        for(int i = 0; i < hands.Count; i++)
+        {
+            tempSum = tempSum + hands[i].Data.GetBaseValue();
+
+        }
+
+        //A가 있을 때 숫자가 21을 넘었을 경우 검증
+        if(tempSum > 21)
+        {
+            tempSum = CheckAce(tempSum);
+        }
+
+        currentSum = tempSum;
+    }
+    
+    private int CheckAce(int tempSum)
+    {
+        //현재 패들을 모두 순회
+        for (int i = 0; i < hands.Count; i++)
+        {
+            //데이터 상 Rank가 Ace라면
+            if (hands[i].Data.Rank == Rank.Ace)
+            {
+                //합계에서 10을 뺀다.
+                tempSum = tempSum - 10;
+
+                //뺀 값이 21이하가 됐다면
+                if (tempSum <= 21)
+                {
+                    //더 차감하지 않고 종료
+                    break;
+                }
+            }
+        }
+
+        return tempSum;
+    }      
+}
