@@ -21,6 +21,8 @@ public sealed class GameManager : MonoBehaviour
     public bool CanAbsorbUnits => CurrentPhase == RoundPhase.Deployment;
 
     public event Action<RoundPhase> PhaseChanged;
+    // 강화된 유닛과 보유 목록에서 제거된 재료의 InstanceId를 전달한다.
+    public event Action<OwnedUnit, Guid> UnitAbsorbed;
 
     public bool TryStartRun(int startingChips, int startingGold)
     {
@@ -53,7 +55,14 @@ public sealed class GameManager : MonoBehaviour
 
     public bool TryAbsorb(Guid targetId, Guid materialId)
     {
-        return CanAbsorbUnits && State.TryAbsorb(targetId, materialId);
+        if (!CanAbsorbUnits || !State.TryAbsorb(targetId, materialId, out OwnedUnit target))
+        {
+            return false;
+        }
+
+        // 외부 구독자가 다음 흡수를 요청하기 전에 코어 화면 갱신을 마친다.
+        UnitAbsorbed?.Invoke(target, materialId);
+        return true;
     }
 
     public bool TryGetBattleUnitStats(Guid instanceId, out BattleUnitStats stats)

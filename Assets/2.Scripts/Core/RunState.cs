@@ -10,6 +10,8 @@ public sealed class RunState
     public int Gold { get; private set; }
     public IReadOnlyList<OwnedUnit> OwnedUnits { get; }
 
+    internal event Action<OwnedUnit, Guid> UnitAbsorbed;
+
     internal RunState(int startingChips, int startingGold)
     {
         Chips = startingChips;
@@ -51,8 +53,9 @@ public sealed class RunState
         return true;
     }
 
-    internal bool TryAbsorb(Guid targetId, Guid materialId)
+    internal bool TryAbsorb(Guid targetId, Guid materialId, out OwnedUnit updatedUnit)
     {
+        updatedUnit = null;
         if (targetId == materialId)
         {
             return false;
@@ -66,6 +69,8 @@ public sealed class RunState
         }
 
         ownedUnits.RemoveAt(materialIndex);
+        updatedUnit = target;
+        UnitAbsorbed?.Invoke(target, materialId);
         return true;
     }
 
