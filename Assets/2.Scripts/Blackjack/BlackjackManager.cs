@@ -1,17 +1,31 @@
+using System;
 using UnityEngine;
 
-//블랙잭을 관리하는 매니저
+//블랙잭 시작, 드로우, 승패판정을 담당하는 매니저
 //전역에서 접근 가능하게 설계됨
 //추후 GameManager 클래스를 경유하여 전역으로 접근하게 될 때는 해제할 것
+
+
+
+public enum BlackjackResult { PlayerWin, DealerWin, Draw}
+public enum BlackjackState { None, Preparation, PlayerTurn, DealerTurn, Showdown, Result }
+
 public class BlackjackManager : MonoBehaviour
 {
     public static BlackjackManager Instance {get; private set;}
 
+    [Header("딜러 AI")]
+    [SerializeField] private DealerAI dealerAI;
+   
     [SerializeField] private DeckManager deckManager;
 
+    [Header("현재 블랙잭 상태")]
+    [SerializeField] private BlackjackState currentState = BlackjackState.None;
 
+    public event Action<BlackjackState> BlackjackStateChanged;
+    public BlackjackState CurrentState => currentState;
 
-    //public Deck => deckManager;
+    public DeckManager DeckManager => deckManager;
 
     private void Awake()
     {
@@ -20,13 +34,228 @@ public class BlackjackManager : MonoBehaviour
 
     public void StartBlackjack()
     {
+        //이 조건문 어떻게 바꿔야 할지?
+        if(currentState == BlackjackState.Preparation || currentState == BlackjackState.PlayerTurn || currentState == BlackjackState.DealerTurn || currentState == BlackjackState.Showdown)
+        {
+            Debug.Log("[BlackjackManager] : 현재 플레이 중입니다.");
+            return;
+        }
+
+
+        //TODO : 칩 보유 수량 검증
         //if(Player.chip <= 0)
         //{
         //    Debug.Log("플레이어의 칩이 부족하여 실행 불가");
         //    return;
         //}
 
+        ChangeState(BlackjackState.Preparation);
 
+        ReturnAllCard();
+        deckManager.ShuffleDeck();
+
+        if(!InitialHit())
+        {
+            return;
+        }
+
+        CheckInitialBlackjack();
+
+        Debug.Log($"현재 플레이어의 패 : {deckManager.PlayerHand.CurrentSum}");
+        Debug.Log($"현재 딜러의 패 : {deckManager.DealerHand.CurrentSum}");
+    }
+
+    public void PlayerHit()
+    {
+        if (currentState != BlackjackState.PlayerTurn)
+        {
+            return;
+        }
+
+        CardInstance drawnCard = deckManager.Hit(deckManager.PlayerHand);
+
+        if (drawnCard == null)
+        {
+            Debug.Log("[BlackjackManager] : 카드 지급 실패");
+            return;
+        }
+
+
+        //히트했을 때 21이상이라면 자동으로 Stand.
+        if (deckManager.PlayerHand.CurrentSum >= 21)
+        {
+            PlayerStand();
+         
+        }
+    }
+
+    //스탠드가 진행되면, 딜러의 턴이 시작되고 딜러의 턴이 종료되면 쇼다운 상태로 변경되어야 한다.
+    public void PlayerStand()
+    {
+        if (currentState != BlackjackState.PlayerTurn)
+        {
+            return;
+        }
+
+        ChangeState(BlackjackState.DealerTurn);
+
+        dealerAI.DealerTurn(currentState);
+
+        ChangeState(BlackjackState.Showdown);
+
+        JudgeWinner();
+
+    }
+
+    //딜러의 행동이 완료된 뒤 실행되며, 플레이어의 패와 딜러의 패를 비교해서 승자를 가리는 메서드
+    private void JudgeWinner()
+    {
+        Hand playerHand = deckManager.PlayerHand;
+        Hand dealerHand = deckManager.DealerHand;
+
+        BlackjackResult result;
+
+        // 1. 양쪽 모두 버스트
+        if (playerHand.IsBust && dealerHand.IsBust)
+        {
+            result = BlackjackResult.Draw;
+        }
+        // 2. 플레이어만 버스트
+        else if (playerHand.IsBust)
+        {
+            result = BlackjackResult.DealerWin;
+        }
+        // 3. 딜러만 버스트
+        else if (dealerHand.IsBust)
+        {
+            result = BlackjackResult.PlayerWin;
+        }
+        // 4. 양쪽 모두 블랙잭
+        else if (playerHand.IsBlackjack && dealerHand.IsBlackjack)
+        {
+            result = BlackjackResult.Draw;
+        }
+        // 5. 플레이어만 블랙잭
+        else if (playerHand.IsBlackjack)
+        {
+            result = BlackjackResult.PlayerWin;
+        }
+        // 6. 딜러만 블랙잭
+        else if (dealerHand.IsBlackjack)
+        {
+            result = BlackjackResult.DealerWin;
+        }
+        // 7. 일반 합계 비교
+        else if (playerHand.CurrentSum > dealerHand.CurrentSum)
+        {
+            result = BlackjackResult.PlayerWin;
+        }
+        else if (playerHand.CurrentSum < dealerHand.CurrentSum)
+        {
+            result = BlackjackResult.DealerWin;
+        }
+        else
+        {
+            result = BlackjackResult.Draw;
+        }
+
+
+        FinishGame(result);
+    }
+
+    private void FinishGame(BlackjackResult result)
+    {
+        switch (result)
+        {
+            case BlackjackResult.PlayerWin:
+                Debug.Log("플레이어 승리");
+                break;
+            case BlackjackResult.DealerWin:
+                Debug.Log("플레이어 패배");
+                break;
+            case BlackjackResult.Draw:
+                Debug.Log("무승부");
+                break;
+            default:
+                break;
+        }
+
+        ChangeState(BlackjackState.None);
+    }
+
+
+    //TODO : 덱에 카드가 부족할 경우 어떻게 처리할 것인지?
+    //최소 10장 이상은 카드를 남길 수 있도록?
+    //딜러에게 추가되는 패 중 하나는 false로 하여, 가려진 상태로 추가된다.
+    private bool InitialHit()
+    {
+        if (deckManager.Deck.CardCount < 4)
+        {
+            Debug.Log("[BlackjackManager] : 카드가 부족하여 시작할 수 없습니다.");
+            ChangeState(BlackjackState.None);
+            return false;
+        }
+
+        deckManager.Hit(deckManager.PlayerHand);
+        deckManager.Hit(deckManager.DealerHand);
+        deckManager.Hit(deckManager.PlayerHand);
+        deckManager.Hit(deckManager.DealerHand, false);
+        return true;
+
+    }
+
+    //양쪽 패의 카드를 전부 덱으로 반환함.
+    //블랙잭을 시작할 때, 종료할 때 모두 호출하여 반환처리되지 않는 카드가 없도록 할 것
+    //순차적으로 반환하는 효과를 주기 위해서는 코루틴 사용을 고려한다.
+    private void ReturnAllCard()
+    {
+        int cardNumber = 0;
+
+        while(deckManager.PlayerHand.CardCount >0)
+        {
+            deckManager.ReturnCardToDeck(deckManager.PlayerHand);
+            cardNumber++;
+        }
+
+        while(deckManager.DealerHand.CardCount >0)
+        {
+            deckManager.ReturnCardToDeck(deckManager.DealerHand);
+            cardNumber++;
+        }
+
+        Debug.Log($"[BlackjackManager] : 반환한 카드 수 {cardNumber}");
+    }
+
+
+    //최초 히트된 패를 확인하여, 플레이어의 패가 블랙잭일 경우 바로 딜러의 턴으로 진행하게 하는 메서드
+    private void CheckInitialBlackjack()
+    {
+        bool playerBlackjack = deckManager.PlayerHand.CurrentSum == 21;
+
+        if (playerBlackjack)
+        {
+            //바로 딜러의 턴으로
+            ChangeState(BlackjackState.DealerTurn);
+            dealerAI.DealerTurn(currentState);
+        }
+        else
+        {
+            ChangeState(BlackjackState.PlayerTurn);
+        }
+
+    }
+
+
+
+    //상태에 따른 이벤트를 발행하는 메서드
+    private void ChangeState(BlackjackState nextState)
+    {
+        if (currentState == nextState) return;
+
+        currentState = nextState;
+
+        //이벤트 호출
+        BlackjackStateChanged?.Invoke(currentState);
 
     }
 

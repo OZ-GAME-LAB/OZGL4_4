@@ -1,13 +1,13 @@
 using System.Collections.Generic;
-
+using UnityEngine;
 
 //플레이어, 딜러의 패를 담당하는 클래스
 //합 계산은 이곳에서 진행한다.
 [System.Serializable]
 public class Hand
 {
-    private List<CardInstance> hands = new List<CardInstance>();
-    private int currentSum;
+    [SerializeField] private List<CardInstance> hands = new List<CardInstance>();
+    [SerializeField] private int currentSum;
 
     //현재 패값을 다른 클래스에서 읽을 수 있도록 하는 프로퍼티
     public int CurrentSum => currentSum;
@@ -17,6 +17,11 @@ public class Hand
 
     //현재 패에 어떤 카드가 있는지를 조회할 수 있는 읽기 전용 프로퍼티
     public IReadOnlyList<CardInstance> Hands => hands;
+
+
+    //결과 프로퍼티. 블랙잭은 초기 2장으로 21을 달성한 경우.
+    public bool IsBust => CurrentSum >21;
+    public bool IsBlackjack => CardCount == 2 && CurrentSum == 21;
 
     public void AddCardToHand(CardInstance cardInstance)
     {
@@ -50,6 +55,11 @@ public class Hand
 
         for(int i = 0; i < hands.Count; i++)
         {
+            //딜러의 미공개 카드는 합산에 포함하지 않는다.
+            if (!hands[i].isOpened)
+                continue;
+
+
             tempSum = tempSum + hands[i].Data.GetBaseValue();
 
         }
@@ -85,4 +95,16 @@ public class Hand
 
         return tempSum;
     }      
+
+
+    public void RevealAllCard()
+    {
+        for (int i = 0; i < hands.Count;i++)
+        {
+            if (hands[i].isOpened == false)
+            {
+                hands[i].RevealCard();
+            }
+        }
+    }
 }

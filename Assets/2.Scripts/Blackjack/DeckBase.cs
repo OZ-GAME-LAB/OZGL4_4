@@ -9,7 +9,7 @@ using UnityEngine;
 [System.Serializable]
 public class DeckBase
 {
-    protected List<CardInstance> cardInstances = new List<CardInstance>();
+    [SerializeField] private List<CardInstance> cardInstances = new List<CardInstance>();
 
     //현재 덱에 남은 카드 갯수를 반환하는 프로퍼티
     public int CardCount => cardInstances.Count;

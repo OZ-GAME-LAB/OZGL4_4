@@ -6,7 +6,9 @@ using UnityEngine;
 public class CardInstance
 {
 
-    public CardDataSO Data { get; private set; }
+    [field:SerializeField] public CardDataSO Data { get; private set; }
+
+
     //비공개상태일 시 false
     public bool isOpened;
 
