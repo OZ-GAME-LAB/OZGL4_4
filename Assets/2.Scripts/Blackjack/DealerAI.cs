@@ -39,28 +39,48 @@ public class DealerAI : MonoBehaviour
 
         while(true)
         {
-            //딜러가 버스트했거나 블랙잭이면 멈춘다.
-            //TODO : 두 경우에 따라 승리값이 달라져야 함
-            if(dealerHand.CurrentSum > 21 || dealerHand.CurrentSum == 21)
-            {
-                break;
-            }
+            #region(옛날 판정)
+            ////딜러가 버스트했거나 블랙잭이면 멈춘다.
+            ////TODO : 두 경우에 따라 승리값이 달라져야 함
+            //if(dealerHand.CurrentSum > 21 || dealerHand.CurrentSum == 21)
+            //{
+            //    break;
+            //}
 
-            // 16 이하라면 반드시 Hit
+            //// 16 이하라면 반드시 Hit
+            //if (dealerHand.CurrentSum <= autoHitLimit)
+            //{
+            //    BlackjackManager.Instance.DeckManager.Hit(dealerHand);
+            //    continue;
+            //}
+
+            ////딜러의 패가 플레이어의 패보다 높거나, 플레이어가 버스트했다면 멈춘다.
+            //if (dealerHand.CurrentSum > playerHand.CurrentSum || playerHand.IsBust)
+            //{
+            //    break;
+            //}
+
+
+            //// 플레이어보다 낮거나 같다면 추가 Hit
+            //BlackjackManager.Instance.DeckManager.Hit(dealerHand);
+#endregion(옛날판정)
+
+            // 딜러가 버스트했거나 21에 도달하면 종료
+            if (dealerHand.CurrentSum >= 21)
+                break;
+
+            // 16 이하라면 Hit
             if (dealerHand.CurrentSum <= autoHitLimit)
             {
-                BlackjackManager.Instance.DeckManager.Hit(dealerHand);
+                if (BlackjackManager.Instance.DeckManager.Hit(dealerHand) == null)
+                    break;
+
                 continue;
             }
 
-            if (dealerHand.CurrentSum > playerHand.CurrentSum)
-            {
-                break;
-            }
+            // 17 이상이면 Stand
+            break;
 
-
-            // 플레이어보다 낮거나 같다면 추가 Hit
-            BlackjackManager.Instance.DeckManager.Hit(dealerHand);
         }
 
         Debug.Log($"[DealerAI] : 행동을 종료합니다. 현재 패 :{dealerHand.CurrentSum}");
