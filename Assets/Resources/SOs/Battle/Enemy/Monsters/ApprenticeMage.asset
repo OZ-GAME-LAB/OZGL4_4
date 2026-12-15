@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b722d8477ab4a029e556e236d6e1294, type: 3}
+  m_Name: ApprenticeMage
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  unitTypeId: mage
+  maxHealth: 40
+  attack: 10
+  defense: 0
+  speed: 10
+  critChance: 0
+  critDamage: 150
+  shield: 0
+  magicAttack: 10
+  skillPower: 0
+  behaviour: {fileID: 11400000, guid: cce309700d2e4a03866eb5a570d7c9a1, type: 2}
+  abilities: []
