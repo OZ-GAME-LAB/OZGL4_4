@@ -138,6 +138,40 @@ public sealed class UnitAbsorptionTests
     }
 
     [Test]
+    public void BattleBoundLabelShowsRecalculatedDeploymentStatsAfterAbsorption()
+    {
+        var table = AssetDatabase.LoadAssetAtPath<CombatValueTable>("Assets/2.Scripts/Battle/Data/CombatValueTable.asset");
+        Assert.IsNotNull(table);
+        var deployment = new BattleDeployment(new[] { Calculate(warrior), Calculate(rogue) }, 3);
+        var position = new GridPosition(GridLine.Front, 0);
+        Assert.IsTrue(deployment.Place(deployment.Units[0], position));
+        game.UnitAbsorbed += (target, materialId) =>
+            Assert.IsTrue(deployment.ApplyAbsorption(Calculate(target), materialId.ToString()));
+
+        var view = game.gameObject.AddComponent<PreparationUnitView>();
+        var label = game.gameObject.AddComponent<TextMesh>();
+        using var serialized = new SerializedObject(view);
+        serialized.FindProperty("statsLabel").objectReferenceValue = label;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+        Assert.IsTrue(view.TryBind(game.State, warrior.InstanceId, deployment));
+        StringAssert.Contains("ATK 15", label.text);
+        StringAssert.Contains("HP 150", label.text);
+
+        Assert.IsTrue(game.TryAbsorb(warrior.InstanceId, rogue.InstanceId));
+
+        StringAssert.Contains("ATK 23", label.text);
+        StringAssert.Contains("HP 150", label.text);
+        Assert.AreEqual(23, deployment.Grid.GetUnit(position).Data.Attack);
+        Assert.AreEqual(150, deployment.Grid.GetUnit(position).Data.MaxHealth);
+
+        BattleUnitData Calculate(OwnedUnit unit)
+        {
+            Assert.IsTrue(CombatValueCalculator.TryCalculate(unit, table, out var data));
+            return data;
+        }
+    }
+
+    [Test]
     public void DirectAbsorptionRefreshesTheBoundLabelBeforeReturning()
     {
         var view = game.gameObject.AddComponent<PreparationUnitView>();

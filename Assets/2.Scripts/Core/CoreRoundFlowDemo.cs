@@ -155,7 +155,8 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private void ShowSummonedUnits()
     {
         ClearUnitViews();
-        IReadOnlyList<BattleUnit> roster = battleManager.Deployment.Units;
+        BattleDeployment deployment = battleManager.Deployment;
+        IReadOnlyList<BattleUnit> roster = deployment.Units;
         unitIndex = Mathf.Clamp(unitIndex, 0, Mathf.Max(0, roster.Count - 1));
         int first = RosterPageStart;
         int end = Mathf.Min(first + RosterPageSize, roster.Count);
@@ -178,7 +179,12 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             Vector3 position = camera.ViewportToWorldPoint(new Vector3(x, 1 - y / Screen.height, depth));
             var view = Instantiate(template, position, template.transform.rotation);
             view.name = template.name;
-            view.TryBind(gameManager.State, unit.InstanceId);
+            if (!view.TryBind(gameManager.State, unit.InstanceId, deployment))
+            {
+                Destroy(view.gameObject);
+                continue;
+            }
+
             view.gameObject.SetActive(true);
             unitViews.Add(view);
         }
@@ -418,6 +424,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             }
 
             ClearRound();
+            StartBlackjack();
         }
     }
 
