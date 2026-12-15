@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GruntWarrior
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
   unitTypeId: warrior
-  maxHealth: 84
+  maxHealth: 90
   attack: 15
   defense: 2
   speed: 8

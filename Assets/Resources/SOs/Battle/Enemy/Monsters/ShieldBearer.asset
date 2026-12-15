@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ShieldBearer
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
   unitTypeId: warrior
-  maxHealth: 121
+  maxHealth: 125
   attack: 6
   defense: 10
   speed: 6
