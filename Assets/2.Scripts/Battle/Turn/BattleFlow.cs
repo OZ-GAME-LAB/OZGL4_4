@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class BattleFlow
+public class BattleFlow : IBattleQuery
 {
     private readonly BattleGrid allyGrid;
     private readonly BattleGrid enemyGrid;
@@ -70,6 +70,17 @@ public class BattleFlow
         BattleGrid attackerGrid = GetGrid(currentUnit.Team);
         BattleGrid targetGrid = GetOpponentGrid(currentUnit.Team);
         return attack.TryGetTarget(currentUnit, attackerGrid, targetGrid, targetPosition, out target);
+    }
+
+    public bool TryGetPosition(BattleUnit unit, out GridPosition position)
+    {
+        if (unit == null)
+        {
+            position = default;
+            return false;
+        }
+
+        return GetGrid(unit.Team).TryGetPosition(unit, out position);
     }
 
     public bool AttackWithCurrentUnit(GridPosition targetPosition, out AttackResult result)

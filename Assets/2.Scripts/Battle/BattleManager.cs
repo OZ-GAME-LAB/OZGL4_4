@@ -8,6 +8,7 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private DamageSettings damageSettings;
     [SerializeField] private UnitTraitTable unitTraitTable;
     [SerializeField] private DeploymentSettings deploymentSettings;
+    [SerializeField] private EnemyStageTable enemyStageTable;
 
     [Header("코어 연결")]
     [Tooltip("배치 단계가 되면 배치를 시작하고, 흡수·전투 시작·결과를 주고받는다. 비우면 코어 없이 전투만 돈다")]
@@ -20,19 +21,21 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private int victoryGold;
 
     private BattleDeployment deployment;
+    private EnemyParty enemies;
     private BattleFlow flow;
     private Guid roundId; // 배치를 시작한 코어 라운드. 전투 시작·결과를 알릴 때 돌려준다.
 
     public event Action<BattleResult> BattleFinished;
 
     public BattleDeployment Deployment { get { return deployment; } }
+    public EnemyParty Enemies { get { return enemies; } }
     public BattleFlow Flow { get { return flow; } }
 
     public bool CanStartBattle
     {
         get
         {
-            if (deployment == null || flow != null)
+            if (deployment == null || enemies == null || flow != null)
             {
                 return false;
             }
@@ -41,12 +44,31 @@ public class BattleManager : MonoBehaviour
         }
     }
 
+    public bool IsEnemyTurn
+    {
+        get
+        {
+            if (flow == null || flow.CurrentUnit == null)
+            {
+                return false;
+            }
+
+            return flow.CurrentUnit.Team == BattleTeam.Enemy;
+        }
+    }
+
+    public bool HasStage(int stageNumber)
+    {
+        return enemyStageTable != null && enemyStageTable.HasStage(stageNumber);
+    }
+
     private void Awake()
     {
         CheckSetting(combatValueTable, nameof(combatValueTable));
         CheckSetting(damageSettings, nameof(damageSettings));
         CheckSetting(unitTraitTable, nameof(unitTraitTable));
         CheckSetting(deploymentSettings, nameof(deploymentSettings));
+        CheckSetting(enemyStageTable, nameof(enemyStageTable));
         if (gameManager == null)
         {
             Debug.LogWarning("GameManager가 연결되지 않아 코어 없이 전투만 돈다", this);
@@ -82,7 +104,7 @@ public class BattleManager : MonoBehaviour
         gameManager.UnitAbsorbed -= OnUnitAbsorbed;
     }
 
-    public bool StartDeployment(IReadOnlyList<OwnedUnit> ownedUnits, int extraMaxUnits)
+    public bool StartDeployment(IReadOnlyList<OwnedUnit> ownedUnits, int extraMaxUnits, int stageNumber)
     {
         if (!HasAllSettings())
         {
@@ -102,8 +124,21 @@ public class BattleManager : MonoBehaviour
             return false;
         }
 
+        if (!enemyStageTable.TryGetStage(stageNumber, out EnemyStage stage))
+        {
+            Debug.LogError($"적 계획표에 없는 스테이지라 배치를 시작할 수 없음: {stageNumber}", this);
+            return false;
+        }
+
+        if (!EnemyParty.TryCreate(stage, unitTraitTable, out EnemyParty createdEnemies))
+        {
+            Debug.LogError($"{stageNumber}스테이지의 적을 만들지 못해 배치를 시작할 수 없음", this);
+            return false;
+        }
+
         int maxUnits = deploymentSettings.BaseMaxUnits + extraMaxUnits;
         deployment = new BattleDeployment(ConvertOwnedUnits(ownedUnits), maxUnits);
+        enemies = createdEnemies;
         return true;
     }
 
@@ -129,7 +164,7 @@ public class BattleManager : MonoBehaviour
         return deployment.ApplyAbsorption(updatedData, materialId.ToString());
     }
 
-    public bool StartBattle(BattleGrid enemyGrid, IReadOnlyList<BattleUnit> enemies)
+    public bool StartBattle()
     {
         if (!HasAllSettings())
         {
@@ -143,14 +178,8 @@ public class BattleManager : MonoBehaviour
             return false;
         }
 
-        if (!AreEnemiesReady(enemyGrid, enemies))
-        {
-            return false;
-        }
-
-        bool hasAllyTraits = HasAllTraits(deployment.DeployedUnits);
-        bool hasEnemyTraits = HasAllTraits(enemies);
-        if (!hasAllyTraits || !hasEnemyTraits)
+        // 적은 EnemyParty가 만들 때 직업까지 걸러 냈으므로 아군만 본다.
+        if (!HasAllTraits(deployment.DeployedUnits))
         {
             return false;
         }
@@ -164,9 +193,52 @@ public class BattleManager : MonoBehaviour
 
         deployment.Lock();
         BattleAttack attack = new BattleAttack(damageSettings, unitTraitTable);
-        flow = new BattleFlow(deployment.Grid, deployment.DeployedUnits, enemyGrid, enemies, attack);
+        flow = new BattleFlow(deployment.Grid, deployment.DeployedUnits, enemies.Grid, enemies.Units, attack);
         flow.Finished += OnFlowFinished;
         return true;
+    }
+
+    // 적 차례가 아니면 false. 그 밖에는 어떤 경우에도 차례가 넘어간다(전투가 끝났으면 끝난 채로).
+    public bool PlayEnemyTurn(out EnemyAction action, out AttackResult attackResult)
+    {
+        action = EnemyAction.Pass();
+        attackResult = default;
+        if (!IsEnemyTurn)
+        {
+            Debug.LogError("적 차례가 아닌데 적 행동을 실행하려 함", this);
+            return false;
+        }
+
+        if (!enemies.TryGetBehaviour(flow.CurrentUnit, out EnemyBehaviour behaviour))
+        {
+            flow.EndTurn();
+            return true;
+        }
+
+        EnemyAction chosen = behaviour.ChooseAction(flow);
+        switch (chosen.Type)
+        {
+            case EnemyActionType.Attack:
+                // 칠 수 없는 칸을 고르면 차례가 멈춰 버리므로, 에러를 남기고 넘긴다.
+                if (!flow.AttackWithCurrentUnit(chosen.TargetPosition, out attackResult))
+                {
+                    Debug.LogError($"{behaviour.name}이(가) 칠 수 없는 칸을 골라 차례를 넘김: {chosen}", behaviour);
+                    flow.EndTurn();
+                    return true;
+                }
+
+                action = chosen;
+                return true;
+
+            case EnemyActionType.Skill:
+                Debug.LogError($"{behaviour.name}이(가) 스킬을 골랐지만 아직 스킬이 없어 차례를 넘김", behaviour);
+                flow.EndTurn();
+                return true;
+
+            default:
+                flow.EndTurn();
+                return true;
+        }
     }
 
     public void EndBattle()
@@ -177,6 +249,7 @@ public class BattleManager : MonoBehaviour
         }
 
         deployment = null;
+        enemies = null;
         flow = null;
     }
 
@@ -206,7 +279,10 @@ public class BattleManager : MonoBehaviour
     {
         EndBattle(); // 지난 라운드의 배치·전투를 비운다.
         roundId = gameManager.CurrentRoundId;
-        if (!StartDeployment(gameManager.State.OwnedUnits, bonusMaxUnits))
+        // 코어에 스테이지 번호가 아직 없어서 라운드 번호(블랙잭을 한 횟수)를 스테이지로 임시로 쓴다.
+        // 지면 같은 스테이지를 다시 하는 규칙이 정해지면 이 한 줄만 바꾼다.
+        int stageNumber = gameManager.State.RoundNumber;
+        if (!StartDeployment(gameManager.State.OwnedUnits, bonusMaxUnits, stageNumber))
         {
             Debug.LogError("배치 단계가 됐지만 전투 배치를 시작하지 못함", this);
         }
@@ -231,45 +307,6 @@ public class BattleManager : MonoBehaviour
         return unitDatas;
     }
 
-    private bool AreEnemiesReady(BattleGrid enemyGrid, IReadOnlyList<BattleUnit> enemies)
-    {
-        if (enemyGrid == null)
-        {
-            Debug.LogError("적 판이 없어서 전투를 시작할 수 없음", this);
-            return false;
-        }
-
-        if (enemies == null || enemies.Count == 0)
-        {
-            Debug.LogError("적이 없어서 전투를 시작할 수 없음", this);
-            return false;
-        }
-
-        for (int i = 0; i < enemies.Count; i++)
-        {
-            BattleUnit enemy = enemies[i];
-            if (enemy == null)
-            {
-                Debug.LogError($"적 목록에 빈 칸(null)이 있음: {i}번째", this);
-                return false;
-            }
-
-            if (enemy.Team != BattleTeam.Enemy)
-            {
-                Debug.LogError($"적 목록에 {enemy.Team} 유닛이 있음: ID {enemy.Id}", this);
-                return false;
-            }
-
-            if (!enemyGrid.TryGetPosition(enemy, out _))
-            {
-                Debug.LogError($"적 판에 없는 적: ID {enemy.Id}", this);
-                return false;
-            }
-        }
-
-        return true;
-    }
-
     private bool HasAllTraits(IReadOnlyList<BattleUnit> units)
     {
         bool hasAll = true;
@@ -288,7 +325,7 @@ public class BattleManager : MonoBehaviour
     {
         bool hasTables = combatValueTable != null && unitTraitTable != null;
         bool hasRuleSettings = damageSettings != null && deploymentSettings != null;
-        return hasTables && hasRuleSettings;
+        return hasTables && hasRuleSettings && enemyStageTable != null;
     }
 
     private void CheckSetting(ScriptableObject setting, string settingName)
