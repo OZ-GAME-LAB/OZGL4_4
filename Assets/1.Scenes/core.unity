@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 104589}
   - component: {fileID: 104588}
   - component: {fileID: 104587}
+  - component: {fileID: 104591}
   m_Layer: 0
   m_Name: Core Round Flow
   m_TagString: Untagged
@@ -151,20 +152,11 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::CoreRoundFlowDemo
   gameManager: {fileID: 104589}
-  firstRoundUnits:
-  - suit: 1
-    rank: 5
-    view: {fileID: 765938608}
-  - suit: 2
-    rank: 3
-    view: {fileID: 858260204}
-  secondRoundUnits:
-  - suit: 3
-    rank: 4
-    view: {fileID: 1778613517}
-  - suit: 4
-    rank: 6
-    view: {fileID: 1660766384}
+  battleManager: {fileID: 104591}
+  warriorTemplate: {fileID: 765938608}
+  rogueTemplate: {fileID: 858260204}
+  archerTemplate: {fileID: 1778613517}
+  mageTemplate: {fileID: 1660766384}
   instructionLabel: {fileID: 401363224}
 --- !u!114 &104588
 MonoBehaviour:
@@ -195,6 +187,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 03bd414221f38c649882717e92e14634, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
+--- !u!114 &104591
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104586}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ad799fc92649cf4890613d7f6cdb60c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BattleManager
+  combatValueTable: {fileID: 11400000, guid: 6462ef9714031e3428a8a97ea70166db, type: 2}
+  damageSettings: {fileID: 11400000, guid: 76854929beeb2fe489921400aa7a5c28, type: 2}
+  unitTraitTable: {fileID: 11400000, guid: 4990bcd1f52fb094e9d528ad1387d85f, type: 2}
+  deploymentSettings: {fileID: 11400000, guid: 62d17dac047f0f045a38ea136baa98b2, type: 2}
+  gameManager: {fileID: 104589}
+  bonusMaxUnits: 0
+  victoryGold: 5
 --- !u!4 &104590
 Transform:
   m_ObjectHideFlags: 0

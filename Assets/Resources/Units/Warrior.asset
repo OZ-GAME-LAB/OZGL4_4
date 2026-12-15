@@ -15,5 +15,3 @@ MonoBehaviour:
   unitTypeId: warrior
   baseAttack: 6
   baseMaxHealth: 30
-  absorptionAttackGrant: 1
-  absorptionMaxHealthGrant: 6

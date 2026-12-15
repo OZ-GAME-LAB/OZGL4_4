@@ -54,6 +54,57 @@ public sealed class UnitAbsorptionTests
     }
 
     [Test]
+    public void AbsorbingAUnitWithOnlyBaseStatsAddsNoCombatStats()
+    {
+        Assert.IsTrue(game.TryStartBattle());
+        Assert.IsTrue(game.TryCompleteBattle(true, 0));
+        Assert.IsTrue(game.TryStartNextRound(1));
+        var definition = Resources.Load<UnitDefinition>("Units/Rogue");
+        Assert.IsNotNull(definition);
+        Assert.IsTrue(game.TryAddUnit(definition, out var materialId));
+        Assert.IsTrue(game.TryStartBlackjack());
+        Assert.IsTrue(game.TryCompleteBlackjack(GameManager.BlackjackResult.Win));
+
+        Assert.IsTrue(game.TryGetBattleUnitStats(materialId, out var materialStats));
+        Assert.AreEqual(10, materialStats.Attack);
+        Assert.AreEqual(18, materialStats.MaxHealth);
+
+        Assert.IsTrue(game.TryAbsorb(warrior.InstanceId, materialId));
+        Assert.IsTrue(game.TryGetBattleUnitStats(warrior.InstanceId, out var warriorStats));
+        Assert.AreEqual(5, warriorStats.Attack);
+        Assert.AreEqual(50, warriorStats.MaxHealth);
+    }
+
+    [Test]
+    public void EndingRunReturnsToLobbyWithoutRunData()
+    {
+        Assert.IsTrue(game.TryStartBattle());
+        Assert.IsTrue(game.TryCompleteBattle(true, 5));
+        Assert.IsTrue(game.TryStartNextRound(1));
+        Assert.IsTrue(game.TryStartBlackjack());
+        Assert.IsTrue(game.TryCompleteBlackjack(GameManager.BlackjackResult.Loss));
+        Assert.IsTrue(game.TryStartBattle());
+        Assert.IsTrue(game.TryCompleteBattle(false, 0));
+        Assert.AreEqual(5, game.State.Gold);
+        Assert.AreEqual(3, game.State.OwnedUnits.Count);
+
+        game.PhaseChanged += phase =>
+        {
+            if (phase == RoundPhase.Inactive)
+            {
+                Assert.IsNull(game.State);
+                Assert.AreEqual(System.Guid.Empty, game.CurrentRoundId);
+            }
+        };
+
+        Assert.IsTrue(game.TryEndRun());
+        Assert.AreEqual(RoundPhase.Inactive, game.CurrentPhase);
+        Assert.IsTrue(game.TryStartRun(1, 0));
+        Assert.AreEqual(0, game.State.Gold);
+        Assert.AreEqual(0, game.State.OwnedUnits.Count);
+    }
+
+    [Test]
     public void BattleRejectsAbsorptionWithoutNotifying()
     {
         game.UnitAbsorbed += (_, _) => Assert.Fail("Absorption during battle");

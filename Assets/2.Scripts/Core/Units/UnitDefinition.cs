@@ -8,18 +8,13 @@ public sealed class UnitDefinition : ScriptableObject
     [SerializeField] private string unitTypeId;
     [SerializeField, Min(0)] private int baseAttack;
     [SerializeField, Min(1)] private int baseMaxHealth = 1;
-    [SerializeField, Min(0)] private int absorptionAttackGrant;
-    [SerializeField, Min(0)] private int absorptionMaxHealthGrant;
 
     public string UnitTypeId => unitTypeId;
     public int BaseAttack => baseAttack;
     public int BaseMaxHealth => baseMaxHealth;
-    public int AbsorptionAttackGrant => absorptionAttackGrant;
-    public int AbsorptionMaxHealthGrant => absorptionMaxHealthGrant;
 
     internal bool IsValid => !string.IsNullOrWhiteSpace(unitTypeId)
-        && baseAttack >= 0 && baseMaxHealth > 0
-        && absorptionAttackGrant >= 0 && absorptionMaxHealthGrant >= 0;
+        && baseAttack >= 0 && baseMaxHealth > 0;
 
     internal static bool TryCreateSummon(UnitSummonCard card, out OwnedUnit unit)
     {

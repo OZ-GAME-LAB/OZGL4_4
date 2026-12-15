@@ -28,10 +28,17 @@ public readonly struct UnitSummonCard
     public CardSuit Suit { get; }
     public CardRank Rank { get; }
 
-    public UnitSummonCard(CardSuit suit, CardRank rank)
+    private readonly bool aceIsLow;
+
+    public UnitSummonCard(CardSuit suit, CardRank rank) : this(suit, rank, false)
+    {
+    }
+
+    internal UnitSummonCard(CardSuit suit, CardRank rank, bool aceIsLow)
     {
         Suit = suit;
         Rank = rank;
+        this.aceIsLow = aceIsLow;
     }
 
     internal bool IsValid => (Suit is CardSuit.Hearts or CardSuit.Clubs or CardSuit.Spades or CardSuit.Diamonds)
@@ -39,7 +46,7 @@ public readonly struct UnitSummonCard
 
     internal int SummonValue => Rank switch
     {
-        CardRank.Ace => 11,
+        CardRank.Ace => aceIsLow ? 1 : 11,
         CardRank.Jack or CardRank.Queen or CardRank.King => 10,
         _ => (int)Rank
     };

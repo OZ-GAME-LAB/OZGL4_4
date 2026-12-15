@@ -157,7 +157,10 @@ public sealed class GameManager : MonoBehaviour
             return false;
         }
 
+        State = null;
         CurrentRoundId = Guid.Empty;
+        LastBlackjackResult = null;
+        LastBattleWon = null;
         SetPhase(RoundPhase.Inactive);
         return true;
     }
