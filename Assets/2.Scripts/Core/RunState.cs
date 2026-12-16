@@ -19,13 +19,6 @@ public sealed class RunState
         OwnedUnits = ownedUnits.AsReadOnly();
     }
 
-    internal Guid AddUnit(UnitDefinition definition)
-    {
-        var unit = new OwnedUnit(definition);
-        ownedUnits.Add(unit);
-        return unit.InstanceId;
-    }
-
     internal bool TryAddSummonedUnits(IReadOnlyList<UnitSummonCard> cards)
     {
         if (cards == null)
@@ -41,12 +34,7 @@ public sealed class RunState
                 return false;
             }
 
-            if (!UnitDefinition.TryCreateSummon(card, out OwnedUnit unit))
-            {
-                return false;
-            }
-
-            summonedUnits.Add(unit);
+            summonedUnits.Add(new OwnedUnit(card));
         }
 
         ownedUnits.AddRange(summonedUnits);
@@ -72,13 +60,6 @@ public sealed class RunState
         updatedUnit = target;
         UnitAbsorbed?.Invoke(target, materialId);
         return true;
-    }
-
-    internal bool TryGetBattleUnitStats(Guid instanceId, out BattleUnitStats stats)
-    {
-        OwnedUnit unit = ownedUnits.Find(ownedUnit => ownedUnit.InstanceId == instanceId);
-        stats = unit == null ? default : unit.CreateBattleStats();
-        return unit != null;
     }
 
     internal bool TrySpendChip()

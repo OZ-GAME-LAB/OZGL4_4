@@ -40,7 +40,7 @@ public sealed class UnitAbsorptionTests
             notifications++;
             Assert.AreSame(warrior, target);
             Assert.AreEqual(notifications == 1 ? rogue.InstanceId : archer.InstanceId, materialId);
-            Assert.IsFalse(game.TryGetBattleUnitStats(materialId, out _));
+            CollectionAssert.DoesNotContain(game.State.OwnedUnits, notifications == 1 ? rogue : archer);
             Assert.AreEqual(3, target.Luck);
             Assert.AreEqual(notifications == 1 ? 0 : 4, target.Agility);
         };
@@ -54,25 +54,33 @@ public sealed class UnitAbsorptionTests
     }
 
     [Test]
-    public void AbsorbingAUnitWithOnlyBaseStatsAddsNoCombatStats()
+    public void CardSuitsChooseTheClassAndAbsorptionAddsThePrimaryStats()
     {
         Assert.IsTrue(game.TryStartBattle());
         Assert.IsTrue(game.TryCompleteBattle(true, 0));
         Assert.IsTrue(game.TryStartNextRound(1));
-        var definition = Resources.Load<UnitDefinition>("Units/Rogue");
-        Assert.IsNotNull(definition);
-        Assert.IsTrue(game.TryAddUnit(definition, out var materialId));
         Assert.IsTrue(game.TryStartBlackjack());
-        Assert.IsTrue(game.TryCompleteBlackjack(GameManager.BlackjackResult.Win));
+        Assert.IsTrue(game.TryCompleteBlackjack(GameManager.BlackjackResult.Win, new[]
+        {
+            new UnitSummonCard(UnitSummonCard.CardSuit.Diamonds, UnitSummonCard.CardRank.Queen)
+        }));
+        var archer = game.State.OwnedUnits[2];
+        var mage = game.State.OwnedUnits[3];
+        Assert.AreEqual("warrior", warrior.UnitTypeId);
+        Assert.AreEqual("rogue", rogue.UnitTypeId);
+        Assert.AreEqual("archer", archer.UnitTypeId);
+        Assert.AreEqual("mage", mage.UnitTypeId);
 
-        Assert.IsTrue(game.TryGetBattleUnitStats(materialId, out var materialStats));
-        Assert.AreEqual(10, materialStats.Attack);
-        Assert.AreEqual(18, materialStats.MaxHealth);
+        Assert.IsTrue(game.TryAbsorb(warrior.InstanceId, rogue.InstanceId));
+        Assert.IsTrue(game.TryAbsorb(warrior.InstanceId, archer.InstanceId));
+        Assert.IsTrue(game.TryAbsorb(warrior.InstanceId, mage.InstanceId));
 
-        Assert.IsTrue(game.TryAbsorb(warrior.InstanceId, materialId));
-        Assert.IsTrue(game.TryGetBattleUnitStats(warrior.InstanceId, out var warriorStats));
-        Assert.AreEqual(5, warriorStats.Attack);
-        Assert.AreEqual(50, warriorStats.MaxHealth);
+        CollectionAssert.AreEqual(new[] { warrior }, game.State.OwnedUnits);
+        Assert.AreEqual("warrior", warrior.UnitTypeId);
+        Assert.AreEqual(5, warrior.Strength);
+        Assert.AreEqual(4, warrior.Agility);
+        Assert.AreEqual(10, warrior.Intelligence);
+        Assert.AreEqual(3, warrior.Luck);
     }
 
     [Test]
@@ -172,7 +180,7 @@ public sealed class UnitAbsorptionTests
     }
 
     [Test]
-    public void DirectAbsorptionRefreshesTheBoundLabelBeforeReturning()
+    public void LabelWithoutBattleDataRefreshesPrimaryStatsAfterAbsorption()
     {
         var view = game.gameObject.AddComponent<PreparationUnitView>();
         var label = game.gameObject.AddComponent<TextMesh>();
@@ -188,6 +196,7 @@ public sealed class UnitAbsorptionTests
 
         Assert.IsTrue(view.gameObject.activeSelf);
         StringAssert.Contains("LCK 3", label.text);
-        StringAssert.Contains("ATK 13", label.text);
+        StringAssert.DoesNotContain("ATK", label.text);
+        StringAssert.DoesNotContain("HP", label.text);
     }
 }

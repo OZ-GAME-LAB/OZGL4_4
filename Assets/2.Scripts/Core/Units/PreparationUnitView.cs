@@ -83,34 +83,17 @@ public sealed class PreparationUnitView : MonoBehaviour
             return;
         }
 
-        if (battleDeployment != null)
+        string label = $"{gameObject.name} [{FormatRank(Unit.SummonCard.Rank)}]";
+        BattleUnit battleUnit = battleDeployment == null ? null : FindBattleUnit(battleDeployment, Unit.InstanceId);
+        if (battleUnit != null)
         {
-            BattleUnit battleUnit = FindBattleUnit(battleDeployment, Unit.InstanceId);
-            if (battleUnit != null)
-            {
-                BattleUnitData data = battleUnit.Data;
-                WriteLabel(data.Attack, data.MagicAttack, data.MaxHealth);
-            }
-
-            return;
+            BattleUnitData data = battleUnit.Data;
+            string attack = data.Attack > 0 || data.MagicAttack == 0 ? $"ATK {data.Attack}  " : "";
+            string magic = data.MagicAttack > 0 ? $"MATK {data.MagicAttack}  " : "";
+            label += $"\n{attack}{magic}HP {data.MaxHealth}";
         }
 
-        BattleUnitStats stats = Unit.CreateBattleStats();
-        WriteLabel(stats.Attack, stats.MagicAttack, stats.MaxHealth);
-    }
-
-    private void WriteLabel(int attackValue, int magicAttack, int maxHealth)
-    {
-        string unitName = Unit.SummonCard is UnitSummonCard card
-            ? $"{gameObject.name} [{FormatRank(card.Rank)}]"
-            : gameObject.name;
-        string attack = attackValue > 0 || magicAttack == 0 ? $"ATK {attackValue}  " : "";
-        string magic = magicAttack > 0 ? $"MATK {magicAttack}  " : "";
-        statsLabel.text = $"{unitName}\n{attack}{magic}HP {maxHealth}";
-        if (Unit.SummonCard.HasValue || (long)Unit.Strength + Unit.Agility + Unit.Intelligence + Unit.Luck > 0)
-        {
-            statsLabel.text += $"\nSTR {Unit.Strength}  AGI {Unit.Agility}\nINT {Unit.Intelligence}  LCK {Unit.Luck}";
-        }
+        statsLabel.text = $"{label}\nSTR {Unit.Strength}  AGI {Unit.Agility}\nINT {Unit.Intelligence}  LCK {Unit.Luck}";
     }
 
     private static BattleUnit FindBattleUnit(BattleDeployment deployment, Guid instanceId)
