@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BlackjackRoguelike.Relics;
 using UnityEngine;
 
 public sealed class GameManager : MonoBehaviour
@@ -17,19 +18,21 @@ public sealed class GameManager : MonoBehaviour
     public BlackjackResult? LastBlackjackResult { get; private set; }
     public bool? LastBattleWon { get; private set; }
 
-    public bool CanAbsorbUnits => CurrentPhase == RoundPhase.Deployment;
+    public bool CanAbsorbUnits => CurrentPhase == RoundPhase.Deployment && !IsRelicShopOpen;
+    public bool CanOpenRelicShop => CurrentPhase is RoundPhase.BlackjackResolved or RoundPhase.Deployment;
+    public bool IsRelicShopOpen { get; private set; }
 
     public event Action<RoundPhase> PhaseChanged;
     public event Action<OwnedUnit, Guid> UnitAbsorbed;
 
-    public bool TryStartRun(int startingChips, int startingGold)
+    public bool TryStartRun(int startingChips, int startingGold, IReadOnlyList<CardDataSO> deckCards = null)
     {
         if (CurrentPhase != RoundPhase.Inactive || startingChips <= 0 || startingGold < 0)
         {
             return false;
         }
 
-        State = new RunState(startingChips, startingGold);
+        State = new RunState(startingChips, startingGold, deckCards);
         EnterPreparation();
         return true;
     }
@@ -37,6 +40,27 @@ public sealed class GameManager : MonoBehaviour
     public bool TrySpendGold(int cost)
     {
         return CurrentPhase == RoundPhase.Preparation && State.TrySpendGold(cost);
+    }
+
+    public bool TryOpenRelicShop()
+    {
+        if (!CanOpenRelicShop || IsRelicShopOpen)
+        {
+            return false;
+        }
+
+        IsRelicShopOpen = true;
+        return true;
+    }
+
+    public void CloseRelicShop()
+    {
+        IsRelicShopOpen = false;
+    }
+
+    public bool TryBuyRelic(RelicDataSO relic, IReadOnlyList<CardInstance> selectedCards = null)
+    {
+        return IsRelicShopOpen && State.TryBuyRelic(relic, selectedCards);
     }
 
     public bool TryAbsorb(Guid targetId, Guid materialId)
@@ -66,9 +90,24 @@ public sealed class GameManager : MonoBehaviour
         return TryCompleteBlackjack(result, Array.Empty<UnitSummonCard>());
     }
 
+    public bool TryResolveBlackjack(Guid roundId, BlackjackResult result)
+    {
+        if (roundId != CurrentRoundId || CurrentPhase != RoundPhase.Blackjack
+            || !Enum.IsDefined(typeof(BlackjackResult), result))
+        {
+            return false;
+        }
+
+        LastBlackjackResult = result;
+        SetPhase(RoundPhase.BlackjackResolved);
+        return true;
+    }
+
     public bool TryCompleteBlackjack(BlackjackResult result, IReadOnlyList<UnitSummonCard> playerCards)
     {
-        if (CurrentPhase != RoundPhase.Blackjack || !Enum.IsDefined(typeof(BlackjackResult), result)
+        bool canSummon = CurrentPhase == RoundPhase.Blackjack
+            || (CurrentPhase == RoundPhase.BlackjackResolved && LastBlackjackResult == result);
+        if (!canSummon || IsRelicShopOpen || !Enum.IsDefined(typeof(BlackjackResult), result)
             || !State.TryAddSummonedUnits(playerCards))
         {
             return false;
@@ -86,7 +125,7 @@ public sealed class GameManager : MonoBehaviour
 
     public bool TryStartBattle()
     {
-        if (CurrentPhase != RoundPhase.Deployment)
+        if (CurrentPhase != RoundPhase.Deployment || IsRelicShopOpen)
         {
             return false;
         }

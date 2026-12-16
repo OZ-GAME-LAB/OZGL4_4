@@ -1,4 +1,5 @@
 using System;
+using BlackjackRoguelike.Relics;
 
 public sealed class OwnedUnit
 {
@@ -10,27 +11,31 @@ public sealed class OwnedUnit
     public int Intelligence { get; private set; }
     public int Luck { get; private set; }
 
-    internal OwnedUnit(UnitSummonCard card)
+    internal OwnedUnit(UnitSummonCard card, SummonStatBonus bonus = default)
     {
         SummonCard = card;
+        Strength = bonus.Strength;
+        Agility = bonus.Agility;
+        Intelligence = bonus.Intelligence;
+        Luck = bonus.Luck;
         int value = card.SummonValue;
         switch (card.Suit)
         {
             case UnitSummonCard.CardSuit.Hearts:
                 UnitTypeId = "warrior";
-                Strength = value;
+                Strength = checked(Strength + value);
                 break;
             case UnitSummonCard.CardSuit.Spades:
                 UnitTypeId = "archer";
-                Agility = value;
+                Agility = checked(Agility + value);
                 break;
             case UnitSummonCard.CardSuit.Diamonds:
                 UnitTypeId = "mage";
-                Intelligence = value;
+                Intelligence = checked(Intelligence + value);
                 break;
             case UnitSummonCard.CardSuit.Clubs:
                 UnitTypeId = "rogue";
-                Luck = value;
+                Luck = checked(Luck + value);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(card));

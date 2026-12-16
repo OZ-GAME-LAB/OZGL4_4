@@ -5,5 +5,6 @@ public enum RoundPhase
     Blackjack,
     Deployment,
     Battle,
-    Result
+    Result,
+    BlackjackResolved
 }

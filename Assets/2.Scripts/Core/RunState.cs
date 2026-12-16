@@ -1,22 +1,69 @@
 using System;
 using System.Collections.Generic;
+using BlackjackRoguelike.Relics;
 
 public sealed class RunState
 {
     private readonly List<OwnedUnit> ownedUnits = new List<OwnedUnit>();
+    private readonly List<RelicDataSO> ownedRelics = new List<RelicDataSO>();
+    private readonly SuitSealRelic suitSeals = new SuitSealRelic();
 
     public int RoundNumber { get; private set; } = 1;
     public int Chips { get; private set; }
     public int Gold { get; private set; }
     public IReadOnlyList<OwnedUnit> OwnedUnits { get; }
+    public IReadOnlyList<RelicDataSO> OwnedRelics { get; }
+    public IReadOnlyList<CardInstance> PlayerDeck { get; }
 
     internal event Action<OwnedUnit, Guid> UnitAbsorbed;
 
-    internal RunState(int startingChips, int startingGold)
+    internal RunState(int startingChips, int startingGold, IReadOnlyList<CardDataSO> deckCards)
     {
         Chips = startingChips;
         Gold = startingGold;
         OwnedUnits = ownedUnits.AsReadOnly();
+        OwnedRelics = ownedRelics.AsReadOnly();
+        var playerDeck = new List<CardInstance>();
+        if (deckCards != null)
+        {
+            foreach (CardDataSO card in deckCards)
+            {
+                if (card != null)
+                {
+                    playerDeck.Add(new CardInstance(card));
+                }
+            }
+        }
+        PlayerDeck = playerDeck.AsReadOnly();
+    }
+
+    public Suit GetEffectiveSuit(CardInstance card) => suitSeals.GetEffectiveSuit(card);
+
+    public bool OwnsRelic(RelicDataSO relic) =>
+        relic != null && ownedRelics.Exists(owned => owned.RelicId == relic.RelicId);
+
+    internal bool TryBuyRelic(RelicDataSO relic, IReadOnlyList<CardInstance> selectedCards)
+    {
+        if (relic == null || string.IsNullOrWhiteSpace(relic.RelicId) || OwnsRelic(relic)
+            || relic.ShopPrice < 0 || relic.ShopPrice > Gold)
+        {
+            return false;
+        }
+
+        bool applied = relic.Effect switch
+        {
+            SummonStatEffectSO => true,
+            SuitSealEffectSO seal => suitSeals.TryApply(PlayerDeck, selectedCards, seal),
+            _ => false
+        };
+        if (!applied)
+        {
+            return false;
+        }
+
+        Gold -= relic.ShopPrice;
+        ownedRelics.Add(relic);
+        return true;
     }
 
     internal bool TryAddSummonedUnits(IReadOnlyList<UnitSummonCard> cards)
@@ -34,7 +81,15 @@ public sealed class RunState
                 return false;
             }
 
-            summonedUnits.Add(new OwnedUnit(card));
+            try
+            {
+                SummonStatBonus bonus = SummonStatRelics.CalculateBonus(card, ownedRelics);
+                summonedUnits.Add(new OwnedUnit(card, bonus));
+            }
+            catch (OverflowException)
+            {
+                return false;
+            }
         }
 
         ownedUnits.AddRange(summonedUnits);
