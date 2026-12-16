@@ -10,6 +10,7 @@ public sealed class PreparationUnitView : MonoBehaviour
 
     internal RunState Run { get; private set; }
     internal OwnedUnit Unit { get; private set; }
+    internal TextMesh StatsLabel => statsLabel;
 
     public bool TryBind(RunState run, Guid instanceId) => TryBind(run, instanceId, null);
 
@@ -93,7 +94,22 @@ public sealed class PreparationUnitView : MonoBehaviour
             label += $"\n{attack}{magic}HP {data.MaxHealth}";
         }
 
-        statsLabel.text = $"{label}\nSTR {Unit.Strength}  AGI {Unit.Agility}\nINT {Unit.Intelligence}  LCK {Unit.Luck}";
+        statsLabel.text = $"{label}\n{FormatStat("STR", Unit.StrengthBreakdown)}\n{FormatStat("AGI", Unit.AgilityBreakdown)}" +
+            $"\n{FormatStat("INT", Unit.IntelligenceBreakdown)}\n{FormatStat("LCK", Unit.LuckBreakdown)}";
+    }
+
+    private static string FormatStat(string name, UnitStatBreakdown stat)
+    {
+        string total = $"{name} {stat.Total}";
+        if (stat.AbsorptionBonus == 0 && stat.RelicBonus == 0)
+        {
+            return total;
+        }
+
+        string absorption = stat.AbsorptionBonus == 0 ? "" : $"<color=#92DDD0>{stat.AbsorptionBonus:+0;-0} Absorb</color>";
+        string relics = stat.RelicBonus == 0 ? "" : $"<color=#FFD481>{stat.RelicBonus:+0;-0} Relic</color>";
+        string separator = absorption.Length > 0 && relics.Length > 0 ? " " : "";
+        return $"{total} ({absorption}{separator}{relics})";
     }
 
     private static BattleUnit FindBattleUnit(BattleDeployment deployment, Guid instanceId)

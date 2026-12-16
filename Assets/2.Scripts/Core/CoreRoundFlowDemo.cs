@@ -7,7 +7,7 @@ using Random = UnityEngine.Random;
 
 public sealed class CoreRoundFlowDemo : MonoBehaviour
 {
-    private const int RosterPageSize = 5;
+    private const int UnitsPerRow = 3;
     private const float EnemyTurnDelay = 0.45f;
     private const int PlaytestStartingGold = 150;
 
@@ -34,6 +34,9 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private string battleMessage;
     private GUIStyle hudStyle;
     private GUIStyle headingStyle;
+    private GUIStyle unitStatsStyle;
+    private readonly GUIContent unitStatsContent = new GUIContent();
+    private Vector2Int unitViewScreenSize;
 
     private void Start()
     {
@@ -110,9 +113,12 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (viewsDirty && gameManager.CurrentPhase == RoundPhase.Deployment)
+        var screenSize = new Vector2Int(Screen.width, Screen.height);
+        if (gameManager.CurrentPhase == RoundPhase.Deployment && battleManager.Deployment != null
+            && (viewsDirty || unitViewScreenSize != screenSize))
         {
             viewsDirty = false;
+            unitViewScreenSize = screenSize;
             ShowSummonedUnits();
         }
     }
@@ -198,8 +204,8 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
                 _ => mageTemplate
             };
             int slot = i - first;
-            float x = (slot % 3 + 1) / 4f;
-            float y = Mathf.Lerp(95, DeploymentHudTop, slot < 3 ? 0.27f : 0.66f);
+            float x = (slot % UnitsPerRow + 1) / (UnitsPerRow + 1f);
+            float y = Mathf.Lerp(128, DeploymentHudTop, slot < UnitsPerRow ? 0.12f : 0.61f);
             Vector3 position = camera.ViewportToWorldPoint(new Vector3(x, 1 - y / Screen.height, depth));
             var view = Instantiate(template, position, template.transform.rotation);
             view.name = template.name;
@@ -209,6 +215,10 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
                 continue;
             }
 
+            if (view.StatsLabel != null && view.StatsLabel.TryGetComponent(out Renderer labelRenderer))
+            {
+                labelRenderer.enabled = false;
+            }
             view.gameObject.SetActive(true);
             unitViews.Add(view);
         }
@@ -561,6 +571,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
         if (phase == RoundPhase.Deployment && battleManager.Deployment != null)
         {
+            DrawDeploymentUnitStats();
             DrawDeploymentHud(battleManager.Deployment);
         }
         else if (phase == RoundPhase.Battle && battleManager.Flow != null)
@@ -607,9 +618,49 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             : blackjack.CanHit ? "H: hit   S: stand" : "S: stand";
     }
 
+    private static int RosterPageSize => Screen.height < 720 ? UnitsPerRow : 5;
+
     private int RosterPageStart => unitIndex / RosterPageSize * RosterPageSize;
 
     private static float DeploymentHudTop => Mathf.Max(112, Screen.height - 174);
+
+    private void DrawDeploymentUnitStats()
+    {
+        if (Event.current.type != EventType.Repaint)
+        {
+            return;
+        }
+
+        unitStatsStyle ??= new GUIStyle(hudStyle)
+        {
+            richText = true,
+            padding = new RectOffset(10, 10, 6, 6)
+        };
+        unitStatsStyle.fontSize = Mathf.Clamp(Screen.width / 66, 11, 16);
+        float width = Mathf.Min(256, Screen.width / (UnitsPerRow + 1f) - 12);
+        Camera camera = Camera.main;
+        Color previousColor = GUI.color;
+        foreach (PreparationUnitView view in unitViews)
+        {
+            if (view == null || !view.isActiveAndEnabled || view.StatsLabel == null)
+            {
+                continue;
+            }
+
+            Vector3 anchor = camera.WorldToScreenPoint(view.StatsLabel.transform.position);
+            Vector3 center = camera.WorldToScreenPoint(view.transform.position);
+            unitStatsContent.text = view.StatsLabel.text;
+            float height = unitStatsStyle.CalcHeight(unitStatsContent, width);
+            float y = Screen.height - Mathf.Lerp(center.y, anchor.y, 0.75f);
+            y = Mathf.Min(y, DeploymentHudTop - height - 6);
+            float x = Mathf.Clamp(anchor.x - width / 2, 6, Screen.width - width - 6);
+            var panel = new Rect(x, y, width, height);
+            GUI.color = new Color(0.07f, 0.10f, 0.14f);
+            GUI.DrawTexture(panel, Texture2D.whiteTexture);
+            GUI.color = previousColor;
+            GUI.Label(panel, unitStatsContent, unitStatsStyle);
+        }
+    }
 
     private void DrawDeploymentHud(BattleDeployment deployment)
     {

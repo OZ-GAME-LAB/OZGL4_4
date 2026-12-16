@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+using BlackjackRoguelike.Relics;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -198,5 +200,43 @@ public sealed class UnitAbsorptionTests
         StringAssert.Contains("LCK 3", label.text);
         StringAssert.DoesNotContain("ATK", label.text);
         StringAssert.DoesNotContain("HP", label.text);
+    }
+
+    [Test]
+    public void ChainedAbsorptionKeepsRelicBonusesSeparateAndRefreshesTheLabel()
+    {
+        Assert.IsTrue(game.TryStartBattle());
+        Assert.IsTrue(game.TryCompleteBattle(true, 30));
+        Assert.IsTrue(game.TryStartNextRound(1));
+        Assert.IsTrue(game.TryStartBlackjack());
+        Assert.IsTrue(game.TryResolveBlackjack(game.CurrentRoundId, GameManager.BlackjackResult.Win));
+        Assert.IsTrue(game.TryOpenRelicShop());
+        var cake = Resources.Load<RelicDataSO>("Relics/StrawberryShortcake");
+        Assert.IsTrue(game.TryBuyRelic(cake));
+        game.CloseRelicShop();
+        Assert.IsTrue(game.TryCompleteBlackjack(GameManager.BlackjackResult.Win, new[]
+        {
+            new UnitSummonCard(UnitSummonCard.CardSuit.Hearts, UnitSummonCard.CardRank.Eight),
+            new UnitSummonCard(UnitSummonCard.CardSuit.Hearts, UnitSummonCard.CardRank.Nine)
+        }));
+        var intermediate = game.State.OwnedUnits[3];
+        var material = game.State.OwnedUnits[4];
+
+        var view = game.gameObject.AddComponent<PreparationUnitView>();
+        var label = game.gameObject.AddComponent<TextMesh>();
+        using var serialized = new SerializedObject(view);
+        serialized.FindProperty("statsLabel").objectReferenceValue = label;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+        Assert.IsTrue(view.TryBind(game.State, warrior.InstanceId));
+
+        Assert.IsTrue(game.TryAbsorb(intermediate.InstanceId, material.InstanceId));
+        Assert.AreEqual(19, intermediate.Strength);
+        Assert.AreEqual(9, intermediate.StrengthBreakdown.AbsorptionBonus);
+        Assert.AreEqual(2, intermediate.StrengthBreakdown.RelicBonus);
+        Assert.IsTrue(game.TryAbsorb(warrior.InstanceId, intermediate.InstanceId));
+        Assert.AreEqual(24, warrior.Strength);
+        Assert.AreEqual(17, warrior.StrengthBreakdown.AbsorptionBonus);
+        Assert.AreEqual(2, warrior.StrengthBreakdown.RelicBonus);
+        StringAssert.Contains("STR 24 (+17 Absorb +2 Relic)", Regex.Replace(label.text, "<[^>]+>", ""));
     }
 }
