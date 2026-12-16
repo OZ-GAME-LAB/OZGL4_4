@@ -5,6 +5,7 @@ using UnityEngine;
 //전역에서 접근 가능하게 설계됨
 //추후 GameManager 클래스를 경유하여 전역으로 접근하게 될 때는 해제할 것
 
+//TODO : 원하는 카드로 변경해서 디버깅할 수 있는 ContextMenu 메서드 만들기
 
 
 public enum BlackjackResult { PlayerWin, DealerWin, Draw}
@@ -58,6 +59,8 @@ public class BlackjackManager : MonoBehaviour
         {
             return;
         }
+
+        ChangeState(BlackjackState.PlayerTurn);
 
         CheckInitialBlackjack();
 
@@ -115,37 +118,29 @@ public class BlackjackManager : MonoBehaviour
 
         BlackjackResult result;
 
-        // 1. 양쪽 모두 버스트
-        if (playerHand.IsBust && dealerHand.IsBust)
-        {
-            result = BlackjackResult.Draw;
-        }
-        // 2. 플레이어만 버스트
-        else if (playerHand.IsBust)
+        if(playerHand.IsBust)
         {
             result = BlackjackResult.DealerWin;
         }
-        // 3. 딜러만 버스트
-        else if (dealerHand.IsBust)
+        else if(dealerHand.IsBust)
         {
             result = BlackjackResult.PlayerWin;
         }
-        // 4. 양쪽 모두 블랙잭
-        else if (playerHand.IsBlackjack && dealerHand.IsBlackjack)
-        {
-            result = BlackjackResult.Draw;
-        }
-        // 5. 플레이어만 블랙잭
         else if (playerHand.IsBlackjack)
         {
-            result = BlackjackResult.PlayerWin;
+            if (dealerHand.IsBlackjack)
+            {
+                result = BlackjackResult.Draw;
+            }
+            else
+            {
+                result = BlackjackResult.PlayerWin;
+            }
         }
-        // 6. 딜러만 블랙잭
         else if (dealerHand.IsBlackjack)
         {
             result = BlackjackResult.DealerWin;
         }
-        // 7. 일반 합계 비교
         else if (playerHand.CurrentSum > dealerHand.CurrentSum)
         {
             result = BlackjackResult.PlayerWin;
@@ -158,6 +153,52 @@ public class BlackjackManager : MonoBehaviour
         {
             result = BlackjackResult.Draw;
         }
+
+        #region(승패판정(old))
+        //// 1. 양쪽 모두 버스트
+        //if (playerHand.IsBust && dealerHand.IsBust)
+        //{
+        //    result = BlackjackResult.Draw;
+        //}
+        //// 2. 플레이어만 버스트
+        //else if (playerHand.IsBust)
+        //{
+        //    result = BlackjackResult.DealerWin;
+        //}
+        //// 3. 딜러만 버스트
+        //else if (dealerHand.IsBust)
+        //{
+        //    result = BlackjackResult.PlayerWin;
+        //}
+        //// 4. 양쪽 모두 블랙잭
+        //else if (playerHand.IsBlackjack && dealerHand.IsBlackjack)
+        //{
+        //    result = BlackjackResult.Draw;
+        //}
+        //// 5. 플레이어만 블랙잭
+        //else if (playerHand.IsBlackjack)
+        //{
+        //    result = BlackjackResult.PlayerWin;
+        //}
+        //// 6. 딜러만 블랙잭
+        //else if (dealerHand.IsBlackjack)
+        //{
+        //    result = BlackjackResult.DealerWin;
+        //}
+        //// 7. 일반 합계 비교
+        //else if (playerHand.CurrentSum > dealerHand.CurrentSum)
+        //{
+        //    result = BlackjackResult.PlayerWin;
+        //}
+        //else if (playerHand.CurrentSum < dealerHand.CurrentSum)
+        //{
+        //    result = BlackjackResult.DealerWin;
+        //}
+        //else
+        //{
+        //    result = BlackjackResult.Draw;
+        //}
+        #endregion
 
 
         FinishGame(result);
@@ -180,6 +221,7 @@ public class BlackjackManager : MonoBehaviour
                 break;
         }
 
+        //ReturnAllCard();
         ChangeState(BlackjackState.None);
     }
 
@@ -227,16 +269,15 @@ public class BlackjackManager : MonoBehaviour
     }
 
 
-    //최초 히트된 패를 확인하여, 플레이어의 패가 블랙잭일 경우 바로 딜러의 턴으로 진행하게 하는 메서드
+    //최초 히트된 패를 확인하여, 플레이어의 패가 블랙잭일 경우 바로 승리할 수 있도록
     private void CheckInitialBlackjack()
     {
-        bool playerBlackjack = deckManager.PlayerHand.CurrentSum == 21;
 
-        if (playerBlackjack)
+        if (deckManager.PlayerHand.IsBlackjack)
         {
-            //바로 딜러의 턴으로
-            ChangeState(BlackjackState.DealerTurn);
-            dealerAI.DealerTurn(currentState);
+            //자동 스탠드
+            PlayerStand();
+            
         }
         else
         {

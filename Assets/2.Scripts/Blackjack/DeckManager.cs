@@ -23,6 +23,11 @@ public class DeckManager : MonoBehaviour
     private bool isInitialized;
 
 
+    [Header("디버그용 카드 추가")]
+    [SerializeField] private CardDataSO debugCard;
+    [SerializeField] private bool debugCardOpened = true;
+
+
 
     public DeckBase Deck => deck;
     public Hand DealerHand => dealerHand;
@@ -140,5 +145,51 @@ public class DeckManager : MonoBehaviour
     {
         deck.ShuffleDeck();
     }
+
+
+
+    #region(카드 관련디버그 메서드들)
+    [ContextMenu("Debug/HandRefresh_Dealer")]
+    private void RefreshCalculation_Dealer()
+    {
+        dealerHand.RefreshCalculation();
+    }
+
+    [ContextMenu("Debug/HandRefresh_Player")]
+    private void RefreshCalculation_Player()
+    {
+        playerHand.RefreshCalculation();
+    }
+
+    [ContextMenu("Debug/AddCardToPlayer")]
+    private void DebugAddCardToPlayer()
+    {
+        if (debugCard == null)
+        {
+            Debug.Log("[DeckManager] : 디버그 카드가 지정되지 않았습니다.");
+            return;
+        }
+
+        CardInstance cardInstance = new CardInstance(debugCard, debugCardOpened);
+        playerHand.AddCardToHand(cardInstance);
+
+        Debug.Log($"[DeckManager] : 플레이어에게 디버그 카드 추가 - {debugCard.CardID}");
+    }
+
+    [ContextMenu("Debug/AddCardToDealer")]
+    private void DebugAddCardToDealer()
+    {
+        if (debugCard == null)
+        {
+            Debug.Log("[DeckManager] : 디버그 카드가 지정되지 않았습니다.");
+            return;
+        }
+
+        CardInstance cardInstance = new CardInstance(debugCard, debugCardOpened);
+        dealerHand.AddCardToHand(cardInstance);
+
+        Debug.Log($"[DeckManager] : 딜러에게 디버그 카드 추가 - {debugCard.CardID}");
+    }
+    #endregion
 
 }
