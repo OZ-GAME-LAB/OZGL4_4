@@ -1,4 +1,3 @@
-using System.Linq;
 using BlackjackRoguelike.Relics;
 using NUnit.Framework;
 using UnityEngine;
@@ -101,58 +100,10 @@ public sealed class RelicShopTests
         Assert.That(game.TryOpenDeckView(), Is.False);
     }
 
-    [TestCase("SuitSealHeart", Suit.Heart, UnitSummonCard.CardSuit.Hearts)]
-    [TestCase("SuitSealSpade", Suit.Spade, UnitSummonCard.CardSuit.Spades)]
-    [TestCase("SuitSealDiamond", Suit.Diamond, UnitSummonCard.CardSuit.Diamonds)]
-    [TestCase("SuitSealClub", Suit.Club, UnitSummonCard.CardSuit.Clubs)]
-    public void SealPurchaseChangesExactlyThreeDeckCardsForTheNextDeal(
-        string relicName, Suit suit, UnitSummonCard.CardSuit expectedSummonSuit)
-    {
-        var seal = LoadRelic(relicName);
-        var selected = game.State.PlayerDeck.Where(card => card.Data.Suit != suit).Take(3).ToArray();
-        var unselected = game.State.PlayerDeck.First(card => card.Data.Suit != suit && !selected.Contains(card));
-        var originalSuit = selected[0].Data.Suit;
-        var currentRound = Deal(selected[0], selected[1], unselected, selected[2]);
-        currentRound.Stand();
-        Assert.That(game.TryStartBlackjack(), Is.True);
-        Assert.That(game.TryResolveBlackjack(game.CurrentRoundId, currentRound.Result.Value), Is.True);
-        Assert.That(game.TryOpenRelicShop(), Is.True);
-
-        var foreignCard = new CardInstance(selected[2].Data);
-        Assert.That(game.TryBuyRelic(seal, selected.Take(2).ToArray()), Is.False);
-        Assert.That(game.TryBuyRelic(seal, new[] { selected[0], selected[0], selected[2] }), Is.False);
-        Assert.That(game.TryBuyRelic(seal, new[] { selected[0], selected[1], foreignCard }), Is.False);
-        Assert.That(game.State.Gold, Is.EqualTo(80));
-        Assert.That(game.State.OwnedRelics, Is.Empty);
-        Assert.That(selected.Select(game.State.GetEffectiveSuit), Is.EqualTo(selected.Select(card => card.Data.Suit)));
-
-        Assert.That(game.TryBuyRelic(seal, selected), Is.True);
-        Assert.That(game.State.Gold, Is.EqualTo(30));
-        Assert.That(selected.Select(game.State.GetEffectiveSuit), Is.All.EqualTo(suit));
-        Assert.That(game.State.GetEffectiveSuit(unselected), Is.EqualTo(unselected.Data.Suit));
-        Assert.That(selected[0].Data.Suit, Is.EqualTo(originalSuit));
-        Assert.That(currentRound.GetDealtSuit(selected[0]), Is.EqualTo(originalSuit));
-
-        var nextRound = Deal(selected[0], selected[1], unselected, selected[2]);
-        Assert.That(nextRound.GetDealtSuit(selected[0]), Is.EqualTo(suit));
-        Assert.That(nextRound.CreateSummonCards()[0].Suit, Is.EqualTo(expectedSummonSuit));
-        Assert.That(nextRound.Player.CurrentSum, Is.EqualTo(currentRound.Player.CurrentSum));
-    }
-
     private static RelicDataSO LoadRelic(string assetName)
     {
         var relic = Resources.Load<RelicDataSO>($"Relics/{assetName}");
         Assert.That(relic, Is.Not.Null);
         return relic;
-    }
-
-    private CorePlayBlackjack Deal(params CardInstance[] dealOrder)
-    {
-        var deck = new DeckBase();
-        foreach (CardInstance card in dealOrder)
-        {
-            deck.AddCard(card);
-        }
-        return new CorePlayBlackjack(deck, game.State.GetEffectiveSuit);
     }
 }

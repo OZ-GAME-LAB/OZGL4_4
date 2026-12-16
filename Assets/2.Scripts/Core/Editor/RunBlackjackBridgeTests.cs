@@ -1,0 +1,209 @@
+using System.Linq;
+using System.Reflection;
+using BlackjackRoguelike.Relics;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public sealed class RunBlackjackBridgeTests
+{
+    private const int ShuffleSeed = 767;
+    private const BindingFlags InstanceMethods = BindingFlags.Instance | BindingFlags.NonPublic;
+    private Scene scene;
+    private Random.State previousRandom;
+    private CardDataSO[] cards;
+    private GameManager game;
+    private BlackjackManager manager;
+    private RunBlackjackBridge bridge;
+
+    [SetUp]
+    public void SetUp()
+    {
+        previousRandom = Random.state;
+        cards = Resources.LoadAll<CardDataSO>("SOs/Cards");
+        scene = EditorSceneManager.OpenPreviewScene("Assets/1.Scenes/core.unity");
+        var root = scene.GetRootGameObjects().Single(obj => obj.GetComponent<CoreRoundFlowDemo>() != null);
+        game = root.GetComponent<GameManager>();
+        manager = root.GetComponent<BlackjackManager>();
+        Assert.That(manager, Is.Not.Null, "The core scene needs the team's BlackjackManager.");
+        // EditMode does not run Awake. DealerAI accesses the manager through its singleton.
+        typeof(BlackjackManager).GetMethod("Awake", InstanceMethods).Invoke(manager, null);
+        bridge = new RunBlackjackBridge(game, manager);
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        EditorSceneManager.ClosePreviewScene(scene);
+        Random.state = previousRandom;
+    }
+
+    [Test]
+    public void CoreDealsRunCardsThroughBlackjackManagerAndReceivesStand()
+    {
+        var demo = game.GetComponent<CoreRoundFlowDemo>();
+        typeof(CoreRoundFlowDemo).GetMethod("Start", InstanceMethods).Invoke(demo, null);
+        Assert.IsTrue(game.TryStartRun(1, 0, Enumerable.Repeat(cards.First(c => c.CardID == "Heart_9"), 4).ToArray()));
+        typeof(CoreRoundFlowDemo).GetMethod("StartBlackjack", InstanceMethods).Invoke(demo, null);
+
+        Assert.AreEqual(BlackjackState.PlayerTurn, manager.CurrentState);
+        Assert.AreEqual(18, manager.DeckManager.PlayerHand.CurrentSum);
+        Assert.AreEqual(9, manager.DeckManager.DealerHand.CurrentSum);
+        manager.PlayerStand();
+        Assert.AreEqual(RoundPhase.BlackjackResolved, game.CurrentPhase);
+        Assert.AreEqual(GameManager.BlackjackResult.Draw, game.LastBlackjackResult);
+    }
+
+    [Test]
+    public void StandingLetsDealerDrawToSeventeen()
+    {
+        Deal("Heart_10", "Club_9", "Spade_8", "Diamond_3", "Club_5");
+        manager.PlayerStand();
+        Assert.AreEqual(18, bridge.Player.CurrentSum);
+        Assert.AreEqual(17, bridge.Dealer.CurrentSum);
+        Assert.AreEqual(3, bridge.Dealer.CardCount);
+        Assert.AreEqual(GameManager.BlackjackResult.Win, game.LastBlackjackResult);
+    }
+
+    [Test]
+    public void BustEndsTheHandButKeepsEveryDrawnSummonCard()
+    {
+        Deal("Heart_10", "Club_9", "Spade_8", "Diamond_3", "Club_5");
+        bridge.Hit();
+        Assert.AreEqual(GameManager.BlackjackResult.Loss, game.LastBlackjackResult);
+        Assert.IsFalse(bridge.CanHit);
+        Assert.IsFalse(bridge.Dealer.Hands[1].isOpened);
+        Assert.IsTrue(bridge.TrySummon());
+        Assert.IsFalse(bridge.TrySummon());
+        CollectionAssert.AreEqual(new[] { "warrior", "archer", "rogue" },
+            game.State.OwnedUnits.Select(unit => unit.UnitTypeId));
+    }
+
+    [Test]
+    public void LowAceSummonsWithOnePointOfItsSuit()
+    {
+        Deal("Heart_A", "Club_8", "Spade_6", "Diamond_9", "Club_8", "Diamond_8");
+        bridge.Hit();
+        manager.PlayerStand();
+        Assert.IsTrue(bridge.TrySummon());
+        Assert.AreEqual(15, bridge.Player.CurrentSum);
+        Assert.AreEqual(1, game.State.OwnedUnits[0].Strength);
+        Assert.AreEqual(6, game.State.OwnedUnits[1].Agility);
+        Assert.AreEqual(8, game.State.OwnedUnits[2].Luck);
+    }
+
+    [TestCase("Club_5", "Diamond_7", GameManager.BlackjackResult.Win, false)]
+    [TestCase("Club_A", "Diamond_10", GameManager.BlackjackResult.Draw, true)]
+    public void NaturalResolvesDuringDealAndAllowsPurchasesBeforeSummoning(
+        string upCard, string holeCard, GameManager.BlackjackResult expected, bool revealed)
+    {
+        Deal("Heart_A", upCard, "Spade_10", holeCard);
+        Assert.AreEqual(RoundPhase.BlackjackResolved, game.CurrentPhase);
+        Assert.AreEqual(expected, game.LastBlackjackResult);
+        Assert.AreEqual(revealed, bridge.Dealer.Hands[1].isOpened);
+        Assert.IsTrue(game.TryOpenRelicShop());
+        Assert.IsTrue(game.TryBuyRelic(Resources.Load<RelicDataSO>("Relics/StrawberryShortcake")));
+        Assert.IsFalse(bridge.TrySummon());
+        game.CloseRelicShop();
+        Assert.IsTrue(bridge.TrySummon());
+        Assert.AreEqual(12, game.State.OwnedUnits[0].Strength);
+    }
+
+    [Test]
+    public void ThreeCardTwentyOneLosesToDealerNatural()
+    {
+        Deal("Heart_10", "Club_A", "Spade_6", "Diamond_10", "Club_5");
+        bridge.Hit();
+        Assert.AreEqual(21, bridge.Player.CurrentSum);
+        Assert.AreEqual(GameManager.BlackjackResult.Loss, game.LastBlackjackResult);
+    }
+
+    [Test]
+    public void FifthCardStopsHitsButAllowsStandAndPreservesTheRunDeck()
+    {
+        Deal(Enumerable.Repeat("Heart_2", 12).ToArray());
+        for (int i = 0; i < 4; i++) bridge.Hit();
+        Assert.AreEqual(5, bridge.Player.CardCount);
+        Assert.IsFalse(bridge.CanHit);
+        Assert.AreEqual(12, game.State.PlayerDeck.Count);
+        manager.PlayerStand();
+        Assert.IsTrue(bridge.TrySummon());
+        Assert.AreEqual(5, game.State.OwnedUnits.Count);
+    }
+
+    [Test]
+    public void TooFewCardsDoesNotSpendAChip()
+    {
+        Assert.IsTrue(game.TryStartRun(1, 0, cards.Take(3).ToArray()));
+        Assert.IsFalse(bridge.TryDeal());
+        Assert.AreEqual(1, game.State.Chips);
+        Assert.AreEqual(RoundPhase.Preparation, game.CurrentPhase);
+    }
+
+    [TestCase("SuitSealHeart", Suit.Heart, UnitSummonCard.CardSuit.Hearts)]
+    [TestCase("SuitSealSpade", Suit.Spade, UnitSummonCard.CardSuit.Spades)]
+    [TestCase("SuitSealDiamond", Suit.Diamond, UnitSummonCard.CardSuit.Diamonds)]
+    [TestCase("SuitSealClub", Suit.Club, UnitSummonCard.CardSuit.Clubs)]
+    public void SealPurchaseChangesExactlyThreeDeckCardsForTheNextDeal(
+        string relicName, Suit suit, UnitSummonCard.CardSuit expectedSummonSuit)
+    {
+        string id = suit == Suit.Heart ? "Spade_9" : "Heart_9";
+        Deal(id, id, id, id);
+        manager.PlayerStand();
+        var seal = Resources.Load<RelicDataSO>($"Relics/{relicName}");
+        var selected = new[] { bridge.Player.Hands[0], bridge.Dealer.Hands[0], bridge.Dealer.Hands[1] };
+        var unselected = bridge.Player.Hands[1];
+        var originalSuit = selected[0].Data.Suit;
+        Assert.That(game.TryOpenRelicShop(), Is.True);
+
+        var foreignCard = new CardInstance(selected[2].Data);
+        Assert.That(game.TryBuyRelic(seal, selected.Take(2).ToArray()), Is.False);
+        Assert.That(game.TryBuyRelic(seal, new[] { selected[0], selected[0], selected[2] }), Is.False);
+        Assert.That(game.TryBuyRelic(seal, new[] { selected[0], selected[1], foreignCard }), Is.False);
+        Assert.That(game.State.Gold, Is.EqualTo(80));
+        Assert.That(game.State.OwnedRelics, Is.Empty);
+        Assert.That(selected.Select(game.State.GetEffectiveSuit), Is.EqualTo(selected.Select(card => card.Data.Suit)));
+
+        Assert.That(game.TryBuyRelic(seal, selected), Is.True);
+        Assert.That(game.State.Gold, Is.EqualTo(30));
+        Assert.That(selected.Select(game.State.GetEffectiveSuit), Is.All.EqualTo(suit));
+        Assert.That(game.State.GetEffectiveSuit(unselected), Is.EqualTo(unselected.Data.Suit));
+        Assert.That(selected[0].Data.Suit, Is.EqualTo(originalSuit));
+        Assert.AreEqual(originalSuit, bridge.GetDealtSuit(selected[0]));
+        game.CloseRelicShop();
+        Assert.IsTrue(bridge.TrySummon());
+        Assert.AreNotEqual(expectedSummonSuit, game.State.OwnedUnits[0].SummonCard.Suit);
+        Assert.IsTrue(game.TryStartBattle());
+        Assert.IsTrue(game.TryCompleteBattle(true, 0));
+        Assert.IsTrue(game.TryStartNextRound(1));
+
+        Random.InitState(ShuffleSeed);
+        Assert.IsTrue(bridge.TryDeal());
+        Assert.AreSame(selected[0], bridge.Player.Hands[0]);
+        Assert.AreEqual(suit, bridge.GetDealtSuit(selected[0]));
+        Assert.AreEqual(18, bridge.Player.CurrentSum);
+        manager.PlayerStand();
+        Assert.IsTrue(bridge.TrySummon());
+        Assert.AreEqual(expectedSummonSuit, game.State.OwnedUnits[2].SummonCard.Suit);
+        Assert.AreEqual(game.State.OwnedUnits[1].SummonCard.Suit, game.State.OwnedUnits[3].SummonCard.Suit);
+    }
+
+    private void Deal(params string[] ids)
+    {
+        // Invert the team's shuffle for a known deal without bypassing StartBlackjack.
+        var deck = new DeckBase();
+        var source = ids.Select(id => new CardInstance(cards.Single(c => c.CardID == id))).ToArray();
+        foreach (var card in source) deck.AddCard(card);
+        Random.InitState(ShuffleSeed);
+        deck.ShuffleDeck();
+        var ordered = new CardDataSO[ids.Length];
+        foreach (var card in source)
+        {
+            ordered[System.Array.IndexOf(source, deck.DrawCard())] = card.Data;
+        }
+        Assert.IsTrue(game.TryStartRun(1, 80, ordered));
+        Random.InitState(ShuffleSeed);
+        Assert.IsTrue(bridge.TryDeal());
+    }
+}

@@ -14,6 +14,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
     [SerializeField] private GameManager gameManager;
     [SerializeField] private BattleManager battleManager;
+    [SerializeField] private BlackjackManager blackjackManager;
     [SerializeField] private PreparationUnitView warriorTemplate;
     [SerializeField] private PreparationUnitView rogueTemplate;
     [SerializeField] private PreparationUnitView archerTemplate;
@@ -24,7 +25,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private readonly PlaytestDeckView deckView = new PlaytestDeckView();
     private CardDataSO[] deckCards;
     private PlaytestRelicShop relicShop;
-    private CorePlayBlackjack blackjack;
+    private RunBlackjackBridge blackjack;
     private BattleGrid enemyGrid;
     private GridPosition cursor;
     private int unitIndex;
@@ -51,6 +52,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         deckCards = Resources.LoadAll<CardDataSO>("SOs/Cards")
             .OrderBy(card => card.Suit).ThenBy(card => card.Rank).ToArray();
         relicShop = new PlaytestRelicShop(gameManager);
+        blackjack = new RunBlackjackBridge(gameManager, blackjackManager);
         if (deckCards.Length < 4)
         {
             battleMessage = "Card assets are missing. Check Resources/SOs/Cards.";
@@ -146,19 +148,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
     private void StartBlackjack()
     {
-        if (!gameManager.TryStartBlackjack())
-        {
-            return;
-        }
-
-        var deck = new DeckBase();
-        foreach (CardInstance card in gameManager.State.PlayerDeck)
-        {
-            deck.AddCard(card);
-        }
-        deck.ShuffleDeck();
-        blackjack = new CorePlayBlackjack(deck, gameManager.State.GetEffectiveSuit);
-        ResolveBlackjack();
+        blackjack.TryDeal();
     }
 
     private void ReadBlackjackInput(Keyboard keyboard)
@@ -169,22 +159,13 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         }
         else if (keyboard.sKey.wasPressedThisFrame)
         {
-            blackjack.Stand();
-        }
-        ResolveBlackjack();
-    }
-
-    private void ResolveBlackjack()
-    {
-        if (blackjack.Result is GameManager.BlackjackResult result)
-        {
-            gameManager.TryResolveBlackjack(gameManager.CurrentRoundId, result);
+            blackjackManager.PlayerStand();
         }
     }
 
     private void SummonBlackjackHand()
     {
-        if (gameManager.TryCompleteBlackjack(gameManager.CurrentRoundId, blackjack.Result.Value, blackjack.CreateSummonCards()))
+        if (blackjack.TrySummon())
         {
             cursor = new GridPosition(GridLine.Front, 0);
             unitIndex = 0;
@@ -510,7 +491,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     {
         ClearUnitViews();
         battleManager.EndBattle();
-        blackjack = null;
+        blackjack.Clear();
         enemyGrid = null;
         absorptionMaterial = null;
         battleMessage = null;
@@ -658,14 +639,14 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             return "";
         }
 
-        bool finished = blackjack.Result.HasValue;
+        bool finished = gameManager.CurrentPhase == RoundPhase.BlackjackResolved;
         GUI.Label(new Rect(23, 50, width - 22, 40),
-            $"You ({blackjack.Player.CurrentSum}): {FormatHand(blackjack.Player, false)}", hudStyle);
-        string dealerTotal = finished ? $" ({blackjack.Dealer.CurrentSum})" : "";
+            $"You ({blackjack.Player.CurrentSum}): {FormatHand(blackjack.Player)}", hudStyle);
+        string dealerTotal = blackjack.Dealer.Hands.All(card => card.isOpened) ? $" ({blackjack.Dealer.CurrentSum})" : "";
         GUI.Label(new Rect(23, 78, width - 22, 26),
-            $"Dealer{dealerTotal}: {FormatHand(blackjack.Dealer, !finished)}", hudStyle);
+            $"Dealer{dealerTotal}: {FormatHand(blackjack.Dealer)}", hudStyle);
         return finished
-            ? $"Blackjack: {blackjack.Result}  |  Space: summon your cards"
+            ? $"Blackjack: {gameManager.LastBlackjackResult}  |  Space: summon your cards"
             : blackjack.CanHit ? "H: hit   S: stand" : "S: stand";
     }
 
@@ -788,10 +769,10 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             : UnitName(battleUnit);
     }
 
-    private string FormatHand(Hand hand, bool hideSecondCard)
+    private string FormatHand(Hand hand)
     {
-        return string.Join("  ", hand.Hands.Select((card, index) =>
-            hideSecondCard && index == 1 ? "??" : $"{FormatRank(card.Data.Rank)} {blackjack.GetDealtSuit(card)}"));
+        return string.Join("  ", hand.Hands.Select(card =>
+            card.isOpened ? $"{FormatRank(card.Data.Rank)} {blackjack.GetDealtSuit(card)}" : "??"));
     }
 
     internal static string FormatRank(Rank rank) => rank switch

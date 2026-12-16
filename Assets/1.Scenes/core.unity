@@ -132,6 +132,9 @@ GameObject:
   - component: {fileID: 104588}
   - component: {fileID: 104587}
   - component: {fileID: 104591}
+  - component: {fileID: 104592}
+  - component: {fileID: 104593}
+  - component: {fileID: 104594}
   m_Layer: 0
   m_Name: Core Round Flow
   m_TagString: Untagged
@@ -153,6 +156,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CoreRoundFlowDemo
   gameManager: {fileID: 104589}
   battleManager: {fileID: 104591}
+  blackjackManager: {fileID: 104592}
   warriorTemplate: {fileID: 765938608}
   rogueTemplate: {fileID: 858260204}
   archerTemplate: {fileID: 1778613517}
@@ -206,6 +210,57 @@ MonoBehaviour:
   gameManager: {fileID: 104589}
   bonusMaxUnits: 0
   victoryGold: 5
+--- !u!114 &104592
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104586}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68596e64503490744bc11f2189bf9791, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BlackjackManager
+  dealerAI: {fileID: 104594}
+  deckManager: {fileID: 104593}
+  currentState: 0
+--- !u!114 &104593
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104586}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1c2933df7919dc45a96ac0e63000e3f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DeckManager
+  originalCards: []
+  deck:
+    cardInstances: []
+  dealerHand:
+    hands: []
+    currentSum: 0
+  playerHand:
+    hands: []
+    currentSum: 0
+  debugCard: {fileID: 0}
+  debugCardOpened: 1
+--- !u!114 &104594
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104586}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c776e91fa66ca1a4781b049ced8b326c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DealerAI
+  autoHitLimit: 16
 --- !u!4 &104590
 Transform:
   m_ObjectHideFlags: 0
