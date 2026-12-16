@@ -27,7 +27,7 @@ namespace BlackjackRoguelike.Relics
             if (restrictToSuit && card.Suit != requiredSuit)
                 return 0;
 
-            // Only the card's own primary stat has a base value at summon time.
+            // 소환 시 카드 문양에 해당하는 주스탯만 기본값을 갖는다.
             int baseStat = targetStat == PrimaryStatFor(card.Suit) ? card.SummonValue : 0;
             decimal increase = baseStat * (decimal)bonusPercent / 100m;
             return checked(flatBonus + (int)Math.Round(increase, MidpointRounding.AwayFromZero));

@@ -14,7 +14,7 @@ namespace BlackjackRoguelike.Relics
     [CreateAssetMenu(fileName = "Relic", menuName = "Game Data/Relics/Relic")]
     public sealed class RelicDataSO : ScriptableObject
     {
-        [Tooltip("Use a unique ID and keep it stable across releases.")]
+        [Tooltip("유물마다 고유한 ID를 지정한다. 배포 후에도 같은 ID를 사용한다.")]
         [SerializeField] private string relicId;
         [SerializeField] private string displayName;
         [SerializeField] private RelicRarity rarity;

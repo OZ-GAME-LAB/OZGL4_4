@@ -21,7 +21,7 @@ namespace BlackjackRoguelike.Relics
 
     public static class SummonStatRelics
     {
-        // Add these bonuses to the new unit's primary stats once, before deployment.
+        // 배치 전에 새로 소환한 유닛의 주스탯에 이 보너스를 한 번 더한다.
         public static SummonStatBonus CalculateBonus(UnitSummonCard card, IEnumerable<RelicDataSO> ownedRelics)
         {
             if (!card.IsValid)
