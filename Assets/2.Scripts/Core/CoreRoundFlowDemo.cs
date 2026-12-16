@@ -8,6 +8,7 @@ using Random = UnityEngine.Random;
 public sealed class CoreRoundFlowDemo : MonoBehaviour
 {
     private const int UnitsPerRow = 3;
+    private const int RosterPageSize = 5;
     private const float EnemyTurnDelay = 0.45f;
     private const int PlaytestStartingGold = 150;
 
@@ -20,6 +21,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     [SerializeField] private TextMesh instructionLabel;
 
     private readonly List<PreparationUnitView> unitViews = new List<PreparationUnitView>();
+    private readonly PlaytestDeckView deckView = new PlaytestDeckView();
     private CardDataSO[] deckCards;
     private PlaytestRelicShop relicShop;
     private CorePlayBlackjack blackjack;
@@ -68,6 +70,15 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private void Update()
     {
         Keyboard keyboard = Keyboard.current;
+        if (gameManager.IsDeckViewOpen)
+        {
+            if (keyboard?.escapeKey.wasPressedThisFrame == true)
+            {
+                gameManager.CloseDeckView();
+            }
+            return;
+        }
+
         if (gameManager.IsRelicShopOpen)
         {
             if (keyboard?.escapeKey.wasPressedThisFrame == true)
@@ -204,8 +215,13 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
                 _ => mageTemplate
             };
             int slot = i - first;
-            float x = (slot % UnitsPerRow + 1) / (UnitsPerRow + 1f);
-            float y = Mathf.Lerp(128, DeploymentHudTop, slot < UnitsPerRow ? 0.12f : 0.61f);
+            float pageCenter = (end - first - 1) / 2f;
+            float x = UseCompactRoster
+                ? 0.5f + (slot - pageCenter) / RosterPageSize
+                : (slot % UnitsPerRow + 1) / (UnitsPerRow + 1f);
+            float y = UseCompactRoster
+                ? Mathf.Lerp(144, DeploymentHudTop, 0.12f)
+                : Mathf.Lerp(128, DeploymentHudTop, slot < UnitsPerRow ? 0.12f : 0.61f);
             Vector3 position = camera.ViewportToWorldPoint(new Vector3(x, 1 - y / Screen.height, depth));
             var view = Instantiate(template, position, template.transform.rotation);
             view.name = template.name;
@@ -476,6 +492,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
     private static Rect StartRunButton => new Rect(23, 86, 148, 32);
     private static Rect DefeatButton => new Rect(12, Mathf.Max(107, Screen.height - 48), 148, 34);
+    private static Rect DeckViewButton => new Rect(Screen.width - 142, 12, 130, 30);
 
     private static bool PressedButton(Rect rect)
     {
@@ -524,20 +541,39 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         };
         headingStyle ??= new GUIStyle(hudStyle) { fontSize = 19, fontStyle = FontStyle.Bold };
 
-        RoundPhase phase = gameManager.CurrentPhase;
+        float width = Mathf.Min(Screen.width - 24, 620);
+        if (gameManager.State == null)
+        {
+            DrawLobby(width);
+            return;
+        }
+
+        bool showingDeck = gameManager.IsDeckViewOpen;
+        if (GUI.Button(DeckViewButton, showingDeck ? "Close Deck (Esc)" : "View Deck"))
+        {
+            if (showingDeck)
+            {
+                gameManager.CloseDeckView();
+            }
+            else if (gameManager.TryOpenDeckView())
+            {
+                deckView.Open(gameManager.State);
+            }
+            return;
+        }
+
+        if (showingDeck)
+        {
+            deckView.Draw(hudStyle, headingStyle);
+            return;
+        }
         if (gameManager.IsRelicShopOpen)
         {
             relicShop.Draw();
             return;
         }
 
-        float width = Mathf.Min(Screen.width - 24, 620);
-        if (phase == RoundPhase.Inactive)
-        {
-            DrawLobby(width);
-            return;
-        }
-
+        RoundPhase phase = gameManager.CurrentPhase;
         bool showHand = phase is RoundPhase.Blackjack or RoundPhase.BlackjackResolved;
         string status = phase switch
         {
@@ -549,7 +585,8 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             _ => "Core playtest"
         };
         GUI.Box(new Rect(12, 12, width, showHand ? 128 : 83), GUIContent.none);
-        GUI.Label(new Rect(23, 18, width - 22, 28), $"{status}  |  Stage {stage}", headingStyle);
+        float titleWidth = Mathf.Min(width - 22, DeckViewButton.x - 31);
+        GUI.Label(new Rect(23, 18, titleWidth, 28), $"{status}  |  Stage {stage}", headingStyle);
 
         string instructions = phase switch
         {
@@ -585,6 +622,20 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         }
     }
 
+    internal static Rect DrawOverlayPanel(float maxWidth, float maxHeight)
+    {
+        const float top = 52;
+        float availableHeight = Screen.height - top - 12;
+        float width = Mathf.Min(maxWidth, Screen.width - 24);
+        float height = Mathf.Min(maxHeight, availableHeight);
+        var panel = new Rect((Screen.width - width) / 2, top + (availableHeight - height) / 2, width, height);
+        Color color = GUI.color;
+        GUI.color = new Color(0.06f, 0.08f, 0.12f, 0.97f);
+        GUI.DrawTexture(panel, Texture2D.whiteTexture);
+        GUI.color = color;
+        return panel;
+    }
+
     private void DrawLobby(float width)
     {
         GUI.Box(new Rect(12, 12, width, 118), GUIContent.none);
@@ -618,7 +669,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             : blackjack.CanHit ? "H: hit   S: stand" : "S: stand";
     }
 
-    private static int RosterPageSize => Screen.height < 720 ? UnitsPerRow : 5;
+    private static bool UseCompactRoster => Screen.height < 720;
 
     private int RosterPageStart => unitIndex / RosterPageSize * RosterPageSize;
 
@@ -636,8 +687,10 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             richText = true,
             padding = new RectOffset(10, 10, 6, 6)
         };
-        unitStatsStyle.fontSize = Mathf.Clamp(Screen.width / 66, 11, 16);
-        float width = Mathf.Min(256, Screen.width / (UnitsPerRow + 1f) - 12);
+        int widthDivisor = UseCompactRoster ? RosterPageSize : UnitsPerRow + 1;
+        unitStatsStyle.fontSize = Mathf.Clamp(Screen.width / (UseCompactRoster ? 72 : 66), 11, 16);
+        float width = Mathf.Min(256, Screen.width / (float)widthDivisor - 12);
+        float bottom = DeploymentHudTop - (string.IsNullOrEmpty(battleMessage) ? 6 : 26);
         Camera camera = Camera.main;
         Color previousColor = GUI.color;
         foreach (PreparationUnitView view in unitViews)
@@ -652,7 +705,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             unitStatsContent.text = view.StatsLabel.text;
             float height = unitStatsStyle.CalcHeight(unitStatsContent, width);
             float y = Screen.height - Mathf.Lerp(center.y, anchor.y, 0.75f);
-            y = Mathf.Min(y, DeploymentHudTop - height - 6);
+            y = Mathf.Min(y, bottom - height);
             float x = Mathf.Clamp(anchor.x - width / 2, 6, Screen.width - width - 6);
             var panel = new Rect(x, y, width, height);
             GUI.color = new Color(0.07f, 0.10f, 0.14f);
@@ -682,8 +735,20 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         }
         if (deployment.Units.Count > RosterPageSize)
         {
-            GUI.Label(new Rect(23, y + 135, leftWidth - 20, 21),
+            GUI.Label(new Rect(23, y + 135, leftWidth - 82, 21),
                 $"{first + 1}-{end} of {deployment.Units.Count}  |  Tab: browse", hudStyle);
+            bool enabled = GUI.enabled;
+            float buttonX = 12 + leftWidth - 61;
+            GUI.enabled = enabled && first > 0;
+            bool previousPage = GUI.Button(new Rect(buttonX, y + 134, 24, 22), "<");
+            GUI.enabled = enabled && end < deployment.Units.Count;
+            bool nextPage = GUI.Button(new Rect(buttonX + 29, y + 134, 24, 22), ">");
+            GUI.enabled = enabled;
+            if (previousPage || nextPage)
+            {
+                unitIndex = previousPage ? first - RosterPageSize : end;
+                viewsDirty = true;
+            }
         }
         DrawGrid(deployment.Grid, new Rect(18 + leftWidth, y, rightWidth, 162), "Ally slots");
         if (!string.IsNullOrEmpty(battleMessage))

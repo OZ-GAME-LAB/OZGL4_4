@@ -18,9 +18,10 @@ public sealed class GameManager : MonoBehaviour
     public BlackjackResult? LastBlackjackResult { get; private set; }
     public bool? LastBattleWon { get; private set; }
 
-    public bool CanAbsorbUnits => CurrentPhase == RoundPhase.Deployment && !IsRelicShopOpen;
+    public bool CanAbsorbUnits => CurrentPhase == RoundPhase.Deployment && !IsRelicShopOpen && !IsDeckViewOpen;
     public bool CanOpenRelicShop => CurrentPhase is RoundPhase.BlackjackResolved or RoundPhase.Deployment;
     public bool IsRelicShopOpen { get; private set; }
+    public bool IsDeckViewOpen { get; private set; }
 
     public event Action<RoundPhase> PhaseChanged;
     public event Action<OwnedUnit, Guid> UnitAbsorbed;
@@ -61,6 +62,22 @@ public sealed class GameManager : MonoBehaviour
     public bool TryBuyRelic(RelicDataSO relic, IReadOnlyList<CardInstance> selectedCards = null)
     {
         return IsRelicShopOpen && State.TryBuyRelic(relic, selectedCards);
+    }
+
+    public bool TryOpenDeckView()
+    {
+        if (State == null || IsDeckViewOpen)
+        {
+            return false;
+        }
+
+        IsDeckViewOpen = true;
+        return true;
+    }
+
+    public void CloseDeckView()
+    {
+        IsDeckViewOpen = false;
     }
 
     public bool TryAbsorb(Guid targetId, Guid materialId)
@@ -174,6 +191,7 @@ public sealed class GameManager : MonoBehaviour
             return false;
         }
 
+        CloseDeckView();
         State = null;
         CurrentRoundId = Guid.Empty;
         LastBlackjackResult = null;

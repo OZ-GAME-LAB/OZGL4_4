@@ -68,6 +68,39 @@ public sealed class RelicShopTests
         Assert.That(game.State.OwnedRelics, Is.Empty);
     }
 
+    [Test]
+    public void DeckViewOverlaysTheShopAndResetsWhenTheRunEnds()
+    {
+        Assert.That(game.TryOpenDeckView(), Is.True);
+        game.CloseDeckView();
+        Assert.That(game.TryStartBlackjack(), Is.True);
+        Assert.That(game.TryOpenDeckView(), Is.True);
+        game.CloseDeckView();
+
+        var result = GameManager.BlackjackResult.Win;
+        Assert.That(game.TryResolveBlackjack(game.CurrentRoundId, result), Is.True);
+        Assert.That(game.TryOpenRelicShop(), Is.True);
+        Assert.That(game.TryOpenDeckView(), Is.True);
+        game.CloseDeckView();
+        Assert.That(game.IsRelicShopOpen, Is.True);
+        game.CloseRelicShop();
+
+        Assert.That(game.TryCompleteBlackjack(result), Is.True);
+        Assert.That(game.TryOpenDeckView(), Is.True);
+        Assert.That(game.CanAbsorbUnits, Is.False);
+        game.CloseDeckView();
+        Assert.That(game.CanAbsorbUnits, Is.True);
+        Assert.That(game.TryStartBattle(), Is.True);
+        Assert.That(game.TryOpenDeckView(), Is.True);
+        game.CloseDeckView();
+
+        Assert.That(game.TryCompleteBattle(true, 0), Is.True);
+        Assert.That(game.TryOpenDeckView(), Is.True);
+        Assert.That(game.TryEndRun(), Is.True);
+        Assert.That(game.IsDeckViewOpen, Is.False);
+        Assert.That(game.TryOpenDeckView(), Is.False);
+    }
+
     [TestCase("SuitSealHeart", Suit.Heart, UnitSummonCard.CardSuit.Hearts)]
     [TestCase("SuitSealSpade", Suit.Spade, UnitSummonCard.CardSuit.Spades)]
     [TestCase("SuitSealDiamond", Suit.Diamond, UnitSummonCard.CardSuit.Diamonds)]

@@ -53,13 +53,7 @@ internal sealed class PlaytestRelicShop
     public void Draw()
     {
         PrepareStyles();
-        float width = Mathf.Min(720, Screen.width - 24);
-        float height = Mathf.Min(680, Screen.height - 24);
-        var panel = new Rect((Screen.width - width) / 2, (Screen.height - height) / 2, width, height);
-        Color color = GUI.color;
-        GUI.color = new Color(0.06f, 0.08f, 0.12f, 0.97f);
-        GUI.DrawTexture(panel, Texture2D.whiteTexture);
-        GUI.color = color;
+        Rect panel = CoreRoundFlowDemo.DrawOverlayPanel(720, 680);
 
         GUILayout.BeginArea(new Rect(panel.x + 14, panel.y + 12, panel.width - 28, panel.height - 24));
         bool choosingCards = pendingSeal != null;
@@ -73,7 +67,7 @@ internal sealed class PlaytestRelicShop
 
         if (choosingCards)
         {
-            DrawCardSelection((SuitSealEffectSO)pendingSeal.Effect, width);
+            DrawCardSelection((SuitSealEffectSO)pendingSeal.Effect, panel.width);
         }
         else
         {
