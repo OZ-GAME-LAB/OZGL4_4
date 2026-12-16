@@ -5,4 +5,8 @@ public interface IBattleQuery
     bool TryGetAttackTarget(GridPosition targetPosition, out BattleUnit target);
 
     bool TryGetPosition(BattleUnit unit, out GridPosition position);
+
+    bool CanUseSkillAt(GridPosition center);
+
+    int CountSkillTargets(GridPosition center);
 }

@@ -67,6 +67,40 @@ public static class EnemyTargeting
         return tieCount > 0;
     }
 
+    public static bool TryPickBestSkillCenter(IBattleQuery battle, out GridPosition center)
+    {
+        center = default;
+        int bestCount = 0;
+        int tieCount = 0;
+
+        for (int i = 0; i < CellCount; i++)
+        {
+            GridPosition cell = GetCell(i);
+            if (!battle.CanUseSkillAt(cell))
+            {
+                continue;
+            }
+
+            int count = battle.CountSkillTargets(cell);
+            if (count > bestCount)
+            {
+                bestCount = count;
+                tieCount = 1;
+                center = cell;
+            }
+            else if (count == bestCount)
+            {
+                tieCount++;
+                if (Random.Range(0, tieCount) == 0)
+                {
+                    center = cell;
+                }
+            }
+        }
+
+        return tieCount > 0;
+    }
+
     // 이 칸을 공격하면 그 칸에 서 있는 유닛이 맞을 때만 후보로 친다.
     // 앞 유닛이 대신 맞는 칸은 빼야 같은 유닛이 두 번 세어지지 않는다.
     private static bool TryGetTargetAt(IBattleQuery battle, GridPosition cell, out BattleUnit target)

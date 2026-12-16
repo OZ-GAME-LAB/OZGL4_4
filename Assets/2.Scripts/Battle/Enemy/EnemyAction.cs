@@ -29,6 +29,11 @@ public readonly struct EnemyAction
         return new EnemyAction(EnemyActionType.Attack, targetPosition);
     }
 
+    public static EnemyAction Skill(GridPosition targetPosition)
+    {
+        return new EnemyAction(EnemyActionType.Skill, targetPosition);
+    }
+
     public override string ToString()
     {
         return type == EnemyActionType.Pass ? "넘김" : $"{type} {targetPosition}";
