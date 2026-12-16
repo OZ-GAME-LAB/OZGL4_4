@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b321497bf2db43b5a6a04990300f1f9c, type: 3}
+  m_Name: RoyalMagicScroll
+  m_EditorClassIdentifier: Assembly-CSharp::BlackjackRoguelike.Relics.RelicDataSO
+  relicId: royal_magic_scroll
+  displayName: "\uC655\uC2E4 \uB9C8\uBC95 \uC2A4\uD06C\uB864"
+  rarity: 1
+  shopPrice: 50
+  effectDescription: "\uB2E4\uC774\uC544\uBAAC\uB4DC \uCE74\uB4DC\uB85C \uC18C\uD658\uB418\uB294 \uC720\uB2DB\uC758 \uAE30\uBCF8 \uC9C0\uB2A5\uC774 30% \uC99D\uAC00\uD55C\uB2E4."
+  effect: {fileID: 11400000, guid: 74f5027d559c44038e6b88093292d6d8, type: 2}

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b321497bf2db43b5a6a04990300f1f9c, type: 3}
+  m_Name: LuckyCoin
+  m_EditorClassIdentifier: Assembly-CSharp::BlackjackRoguelike.Relics.RelicDataSO
+  relicId: lucky_coin
+  displayName: "\uD589\uC6B4\uC758 \uB3D9\uC804"
+  rarity: 1
+  shopPrice: 50
+  effectDescription: "\uD074\uB85C\uBC84 \uCE74\uB4DC\uB85C \uC18C\uD658\uB418\uB294 \uC720\uB2DB\uC758 \uAE30\uBCF8 \uD589\uC6B4\uC774 30% \uC99D\uAC00\uD55C\uB2E4."
+  effect: {fileID: 11400000, guid: 4341fcd0dee94f12ae1a7b7bf023ac7a, type: 2}
