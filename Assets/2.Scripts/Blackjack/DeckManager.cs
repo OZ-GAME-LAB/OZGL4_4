@@ -12,11 +12,20 @@ public class DeckManager : MonoBehaviour
     [Header("원본 카드 데이터")]
     [SerializeField] private List<CardDataSO> originalCards = new List<CardDataSO>();
 
+    [Header("현재 덱")]
     [SerializeField] private DeckBase deck;
 
+    [Header("딜러의 패")]
     [SerializeField] private Hand dealerHand;
+
+    [Header("플레이어의 패")]
     [SerializeField] private Hand playerHand;
     private bool isInitialized;
+
+
+    [Header("디버그용 카드 추가")]
+    [SerializeField] private CardDataSO debugCard;
+    [SerializeField] private bool debugCardOpened = true;
 
 
 
@@ -71,7 +80,7 @@ public class DeckManager : MonoBehaviour
     //딜러와 플레이어 둘 다 공유할 수 있는 메서드로 쓰기 위해 매개변수를 받는다.
     //매개변수는 DeckManager의 프로퍼티이다.
     //BlackjackManager 등의 클래스에서 확인하기 위해 반환값을 갖는다.
-    public CardInstance Hit(Hand hand)
+    public CardInstance Hit(Hand hand, bool isOpened = true)
     {
         if (hand == null)
         {
@@ -86,6 +95,24 @@ public class DeckManager : MonoBehaviour
         {
             return null;
         }
+
+        drawnCard.isOpened = isOpened;
+
+        //디버그용으로 누가 무엇을 뽑았는지 출력함.
+        string handName = "";
+
+        if (hand == playerHand)
+            handName = "플레이어";
+        else if (hand == dealerHand)
+            handName = "딜러";
+        else
+            handName = "알 수 없는 대상";
+
+        string cardName = isOpened ? drawnCard.Data.CardID : "?";
+
+        Debug.Log($"[DeckManager] : {handName}가 {cardName}를 뽑았습니다.");
+
+
 
         //2. 매개변수에 해당하는 패에 추가
         hand.AddCardToHand(drawnCard);
@@ -109,6 +136,8 @@ public class DeckManager : MonoBehaviour
             return;
         }
 
+        //딜러의 카드가 덱으로 돌아갈 때 공개 상태로 돌아갈 수 있도록
+        returningCard.RevealCard();
         deck.AddCard(returningCard);
     }
 
@@ -116,5 +145,51 @@ public class DeckManager : MonoBehaviour
     {
         deck.ShuffleDeck();
     }
+
+
+
+    #region(카드 관련디버그 메서드들)
+    [ContextMenu("Debug/HandRefresh_Dealer")]
+    private void RefreshCalculation_Dealer()
+    {
+        dealerHand.RefreshCalculation();
+    }
+
+    [ContextMenu("Debug/HandRefresh_Player")]
+    private void RefreshCalculation_Player()
+    {
+        playerHand.RefreshCalculation();
+    }
+
+    [ContextMenu("Debug/AddCardToPlayer")]
+    private void DebugAddCardToPlayer()
+    {
+        if (debugCard == null)
+        {
+            Debug.Log("[DeckManager] : 디버그 카드가 지정되지 않았습니다.");
+            return;
+        }
+
+        CardInstance cardInstance = new CardInstance(debugCard, debugCardOpened);
+        playerHand.AddCardToHand(cardInstance);
+
+        Debug.Log($"[DeckManager] : 플레이어에게 디버그 카드 추가 - {debugCard.CardID}");
+    }
+
+    [ContextMenu("Debug/AddCardToDealer")]
+    private void DebugAddCardToDealer()
+    {
+        if (debugCard == null)
+        {
+            Debug.Log("[DeckManager] : 디버그 카드가 지정되지 않았습니다.");
+            return;
+        }
+
+        CardInstance cardInstance = new CardInstance(debugCard, debugCardOpened);
+        dealerHand.AddCardToHand(cardInstance);
+
+        Debug.Log($"[DeckManager] : 딜러에게 디버그 카드 추가 - {debugCard.CardID}");
+    }
+    #endregion
 
 }
