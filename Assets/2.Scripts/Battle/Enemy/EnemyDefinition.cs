@@ -6,6 +6,8 @@ public class EnemyDefinition : ScriptableObject
 {
     [Tooltip("코어가 쓰는 직업 ID와 똑같이 적는다. (예: warrior)")]
     [SerializeField] private string unitTypeId;
+    [Tooltip("화면에 보일 몬스터 이름 (예: 고블린 대장)")]
+    [SerializeField] private string displayName;
 
     [Header("전투 수치")]
     [SerializeField] private int maxHealth;
@@ -44,6 +46,7 @@ public class EnemyDefinition : ScriptableObject
         return new BattleUnitData(
             id: id,
             unitTypeId: unitTypeId,
+            displayName: displayName,
             maxHealth: maxHealth,
             attack: attack,
             defense: defense,

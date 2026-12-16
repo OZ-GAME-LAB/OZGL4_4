@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: GoblinMage
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
   unitTypeId: mage
+  displayName: "\uACE0\uBE14\uB9B0 \uB9C8\uBC95\uC0AC"
   maxHealth: 40
   attack: 10
   defense: 0

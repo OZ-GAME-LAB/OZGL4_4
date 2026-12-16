@@ -14,18 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitTraitTable
   unitTypes:
   - unitTypeId: warrior
+    displayName: "\uC804\uC0AC"
     canAttackFromBack: 0
     ignoresFrontUnit: 0
     skill: {fileID: 0}
   - unitTypeId: archer
+    displayName: "\uAD81\uC218"
     canAttackFromBack: 1
     ignoresFrontUnit: 0
     skill: {fileID: 0}
   - unitTypeId: mage
+    displayName: "\uB9C8\uBC95\uC0AC"
     canAttackFromBack: 1
     ignoresFrontUnit: 0
     skill: {fileID: 11400000, guid: 61a862d8d87c417da24ee76eec9f55ba, type: 2}
   - unitTypeId: rogue
+    displayName: "\uB3C4\uC801"
     canAttackFromBack: 0
     ignoresFrontUnit: 1
     skill: {fileID: 0}

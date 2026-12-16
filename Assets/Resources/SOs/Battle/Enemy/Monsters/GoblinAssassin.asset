@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: GoblinAssassin
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
   unitTypeId: rogue
+  displayName: "\uACE0\uBE14\uB9B0 \uC554\uC0B4\uC790"
   maxHealth: 70
   attack: 25
   defense: 0

@@ -2,7 +2,7 @@ using UnityEngine;
 
 public static class CombatValueCalculator
 {
-    public static bool TryCalculate(OwnedUnit unit, CombatValueTable table, BattleSkill skill, out BattleUnitData data)
+    public static bool TryCalculate(OwnedUnit unit, CombatValueTable table, string displayName, BattleSkill skill, out BattleUnitData data)
     {
         if (!table.TryGetBaseValues(unit.UnitTypeId, out UnitTypeBaseValues baseValues))
         {
@@ -30,6 +30,7 @@ public static class CombatValueCalculator
         data = new BattleUnitData(
             id: unit.InstanceId.ToString(),
             unitTypeId: unit.UnitTypeId,
+            displayName: displayName,
             maxHealth: maxHealth,
             attack: attack,
             defense: defense,

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: GoblinShieldBearer
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
   unitTypeId: warrior
+  displayName: "\uACE0\uBE14\uB9B0 \uBC29\uD328\uBCD1"
   maxHealth: 125
   attack: 6
   defense: 10

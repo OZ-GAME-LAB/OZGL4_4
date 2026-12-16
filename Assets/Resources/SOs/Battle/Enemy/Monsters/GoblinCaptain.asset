@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: GoblinCaptain
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
   unitTypeId: warrior
+  displayName: "\uACE0\uBE14\uB9B0 \uB300\uC7A5"
   maxHealth: 500
   attack: 35
   defense: 8

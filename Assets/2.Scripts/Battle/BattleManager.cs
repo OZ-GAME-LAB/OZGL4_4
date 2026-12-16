@@ -321,7 +321,7 @@ public class BattleManager : MonoBehaviour
         return unitDatas;
     }
 
-    // 스킬은 직업 표에서 싣는다. 스킬을 배우는 기능이 생기면 스킬은 여기서 바꾼다.
+    // 이름과 스킬은 직업 표에서 싣는다. 스킬을 배우는 기능이 생기면 스킬은 여기서 바꾼다.
     private bool TryCreateUnitData(OwnedUnit unit, out BattleUnitData data)
     {
         if (!unitTraitTable.TryGetTraits(unit.UnitTypeId, out UnitTraits traits))
@@ -330,7 +330,7 @@ public class BattleManager : MonoBehaviour
             return false;
         }
 
-        return CombatValueCalculator.TryCalculate(unit, combatValueTable, traits.Skill, out data);
+        return CombatValueCalculator.TryCalculate(unit, combatValueTable, traits.DisplayName, traits.Skill, out data);
     }
 
     private bool HasAllTraits(IReadOnlyList<BattleUnit> units)

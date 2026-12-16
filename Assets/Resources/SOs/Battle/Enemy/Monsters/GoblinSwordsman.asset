@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: GoblinSwordsman
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
   unitTypeId: warrior
+  displayName: "\uACE0\uBE14\uB9B0 \uAC80\uC0AC"
   maxHealth: 90
   attack: 15
   defense: 2
