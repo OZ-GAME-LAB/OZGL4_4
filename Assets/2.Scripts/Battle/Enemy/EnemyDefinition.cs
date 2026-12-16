@@ -29,6 +29,8 @@ public class EnemyDefinition : ScriptableObject
     [Header("행동")]
     [Tooltip("적 차례에 무엇을 할지 고르는 AI. 비어 있으면 적을 만들지 않는다")]
     [SerializeField] private EnemyBehaviour behaviour;
+    [Tooltip("쓸 수 있는 스킬. 비우면 스킬 없음")]
+    [SerializeField] private BattleSkill skill;
     [Tooltip("고유 능력. 능력 시스템이 생기기 전까지는 쓰지 않는다")]
     [SerializeField] private EnemyAbility[] abilities = new EnemyAbility[0];
 
@@ -50,6 +52,7 @@ public class EnemyDefinition : ScriptableObject
             critDamage: critDamage,
             magicAttack: magicAttack,
             skillPower: skillPower,
-            shield: shield);
+            shield: shield,
+            skill: skill);
     }
 }

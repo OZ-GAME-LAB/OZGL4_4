@@ -6,6 +6,7 @@ public class BattleUnit
     private readonly BattleTeam team;
     private int currentHealth;
     private int shield;
+    private int skillCooldown;
 
     public BattleUnit(BattleUnitData data, BattleTeam team)
     {
@@ -25,6 +26,8 @@ public class BattleUnit
     public int CurrentHealth { get { return currentHealth; } }
     public int Shield { get { return shield; } }
     public bool IsDead { get { return currentHealth <= 0; } }
+    public int SkillCooldown { get { return skillCooldown; } }
+    public bool IsSkillReady { get { return skillCooldown == 0; } }
 
     public void TakeDamage(int damage)
     {
@@ -42,5 +45,18 @@ public class BattleUnit
     public void SetShield(int amount)
     {
         shield = Mathf.Max(amount, 0);
+    }
+
+    public void StartSkillCooldown(int rounds)
+    {
+        skillCooldown = Mathf.Max(rounds, 0);
+    }
+
+    public void TickSkillCooldown()
+    {
+        if (skillCooldown > 0)
+        {
+            skillCooldown--;
+        }
     }
 }

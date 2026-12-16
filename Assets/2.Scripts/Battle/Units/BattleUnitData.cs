@@ -26,8 +26,12 @@ public struct BattleUnitData
     [Tooltip("단위: %")]
     [SerializeField] private float skillPower;
 
+    [Header("스킬")]
+    [Tooltip("비어 있으면 스킬 없음")]
+    [SerializeField] private BattleSkill skill;
+
     public BattleUnitData(string id, string unitTypeId, int maxHealth, int attack, int defense, int speed,
-        float critChance, float critDamage, int magicAttack, float skillPower, int shield)
+        float critChance, float critDamage, int magicAttack, float skillPower, int shield, BattleSkill skill)
     {
         this.id = id;
         this.unitTypeId = unitTypeId;
@@ -40,6 +44,7 @@ public struct BattleUnitData
         this.magicAttack = magicAttack;
         this.skillPower = skillPower;
         this.shield = shield;
+        this.skill = skill;
     }
 
     public readonly string Id { get { return id; } }
@@ -53,4 +58,5 @@ public struct BattleUnitData
     public readonly int Shield { get { return shield; } }
     public readonly int MagicAttack { get { return magicAttack; } }
     public readonly float SkillPower { get { return skillPower; } }
+    public readonly BattleSkill Skill { get { return skill; } }
 }

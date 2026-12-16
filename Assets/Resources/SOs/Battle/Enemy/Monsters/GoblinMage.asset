@@ -10,17 +10,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2b722d8477ab4a029e556e236d6e1294, type: 3}
-  m_Name: Assassin
+  m_Name: GoblinMage
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
-  unitTypeId: rogue
-  maxHealth: 70
-  attack: 25
+  unitTypeId: mage
+  maxHealth: 40
+  attack: 10
   defense: 0
-  speed: 14
-  critChance: 10
+  speed: 10
+  critChance: 0
   critDamage: 150
   shield: 0
-  magicAttack: 0
+  magicAttack: 10
   skillPower: 0
-  behaviour: {fileID: 11400000, guid: 66d85b1568374e0aa3cab6e64c89091f, type: 2}
+  behaviour: {fileID: 11400000, guid: cce309700d2e4a03866eb5a570d7c9a1, type: 2}
+  skill: {fileID: 11400000, guid: 61a862d8d87c417da24ee76eec9f55ba, type: 2}
   abilities: []

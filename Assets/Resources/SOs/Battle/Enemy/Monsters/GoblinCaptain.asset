@@ -10,17 +10,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2b722d8477ab4a029e556e236d6e1294, type: 3}
-  m_Name: ShieldBearer
+  m_Name: GoblinCaptain
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
   unitTypeId: warrior
-  maxHealth: 125
-  attack: 6
-  defense: 10
-  speed: 6
-  critChance: 0
+  maxHealth: 500
+  attack: 35
+  defense: 8
+  speed: 9
+  critChance: 5
   critDamage: 150
-  shield: 5
+  shield: 8
   magicAttack: 0
   skillPower: 0
-  behaviour: {fileID: 11400000, guid: 4e9270e8fd39445b91157c5de59c9a82, type: 2}
+  behaviour: {fileID: 11400000, guid: cce309700d2e4a03866eb5a570d7c9a1, type: 2}
+  skill: {fileID: 0}
   abilities: []

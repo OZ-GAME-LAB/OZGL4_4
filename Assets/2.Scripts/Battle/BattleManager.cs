@@ -24,6 +24,7 @@ public class BattleManager : MonoBehaviour
     private EnemyParty enemies;
     private BattleFlow flow;
     private Guid roundId; // 배치를 시작한 코어 라운드. 전투 시작·결과를 알릴 때 돌려준다.
+    private readonly List<AttackResult> enemyAttackResult = new List<AttackResult>(1); // 적 공격 결과를 스킬 결과와 같은 모양으로 돌려주려고 재사용한다
 
     public event Action<BattleResult> BattleFinished;
 
@@ -156,7 +157,7 @@ public class BattleManager : MonoBehaviour
             return false;
         }
 
-        if (!CombatValueCalculator.TryCalculate(updatedUnit, combatValueTable, out BattleUnitData updatedData))
+        if (!TryCreateUnitData(updatedUnit, out BattleUnitData updatedData))
         {
             return false;
         }
@@ -193,16 +194,20 @@ public class BattleManager : MonoBehaviour
 
         deployment.Lock();
         BattleAttack attack = new BattleAttack(damageSettings, unitTraitTable);
-        flow = new BattleFlow(deployment.Grid, deployment.DeployedUnits, enemies.Grid, enemies.Units, attack);
+        BattleSkillCaster skillCaster = new BattleSkillCaster(damageSettings, unitTraitTable);
+        BattleField field = new BattleField(deployment.Grid, deployment.DeployedUnits, enemies.Grid, enemies.Units);
+        flow = new BattleFlow(field, attack, skillCaster);
         flow.Finished += OnFlowFinished;
         return true;
     }
 
     // 적 차례가 아니면 false. 그 밖에는 어떤 경우에도 차례가 넘어간다(전투가 끝났으면 끝난 채로).
-    public bool PlayEnemyTurn(out EnemyAction action, out AttackResult attackResult)
+    // results는 맞은 유닛 목록이다. 다음 적 차례나 다음 스킬(아군 스킬 포함) 때 다시 채워지므로, 필요하면 그 전에 읽어 둔다.
+    public bool PlayEnemyTurn(out EnemyAction action, out IReadOnlyList<AttackResult> results)
     {
         action = EnemyAction.Pass();
-        attackResult = default;
+        enemyAttackResult.Clear();
+        results = enemyAttackResult;
         if (!IsEnemyTurn)
         {
             Debug.LogError("적 차례가 아닌데 적 행동을 실행하려 함", this);
@@ -220,19 +225,28 @@ public class BattleManager : MonoBehaviour
         {
             case EnemyActionType.Attack:
                 // 칠 수 없는 칸을 고르면 차례가 멈춰 버리므로, 에러를 남기고 넘긴다.
-                if (!flow.AttackWithCurrentUnit(chosen.TargetPosition, out attackResult))
+                if (!flow.AttackWithCurrentUnit(chosen.TargetPosition, out AttackResult attackResult))
                 {
                     Debug.LogError($"{behaviour.name}이(가) 칠 수 없는 칸을 골라 차례를 넘김: {chosen}", behaviour);
                     flow.EndTurn();
                     return true;
                 }
 
+                enemyAttackResult.Add(attackResult);
                 action = chosen;
                 return true;
 
             case EnemyActionType.Skill:
-                Debug.LogError($"{behaviour.name}이(가) 스킬을 골랐지만 아직 스킬이 없어 차례를 넘김", behaviour);
-                flow.EndTurn();
+                // 쓸 수 없는 칸을 고르면 차례가 멈춰 버리므로, 에러를 남기고 넘긴다.
+                if (!flow.UseSkillWithCurrentUnit(chosen.TargetPosition, out IReadOnlyList<AttackResult> skillResults))
+                {
+                    Debug.LogError($"{behaviour.name}이(가) 쓸 수 없는 스킬 칸을 골라 차례를 넘김: {chosen}", behaviour);
+                    flow.EndTurn();
+                    return true;
+                }
+
+                action = chosen;
+                results = skillResults;
                 return true;
 
             default:
@@ -298,13 +312,25 @@ public class BattleManager : MonoBehaviour
         List<BattleUnitData> unitDatas = new List<BattleUnitData>(ownedUnits.Count);
         for (int i = 0; i < ownedUnits.Count; i++)
         {
-            if (CombatValueCalculator.TryCalculate(ownedUnits[i], combatValueTable, out BattleUnitData data))
+            if (TryCreateUnitData(ownedUnits[i], out BattleUnitData data))
             {
                 unitDatas.Add(data);
             }
         }
 
         return unitDatas;
+    }
+
+    // 스킬은 직업 표에서 싣는다. 스킬을 배우는 기능이 생기면 스킬은 여기서 바꾼다.
+    private bool TryCreateUnitData(OwnedUnit unit, out BattleUnitData data)
+    {
+        if (!unitTraitTable.TryGetTraits(unit.UnitTypeId, out UnitTraits traits))
+        {
+            data = default;
+            return false;
+        }
+
+        return CombatValueCalculator.TryCalculate(unit, combatValueTable, traits.Skill, out data);
     }
 
     private bool HasAllTraits(IReadOnlyList<BattleUnit> units)

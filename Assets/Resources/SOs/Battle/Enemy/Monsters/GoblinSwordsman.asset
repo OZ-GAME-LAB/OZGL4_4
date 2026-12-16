@@ -10,17 +10,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2b722d8477ab4a029e556e236d6e1294, type: 3}
-  m_Name: BowSoldier
+  m_Name: GoblinSwordsman
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
-  unitTypeId: archer
-  maxHealth: 75
-  attack: 32
-  defense: 0
-  speed: 11
-  critChance: 5
+  unitTypeId: warrior
+  maxHealth: 90
+  attack: 15
+  defense: 2
+  speed: 8
+  critChance: 0
   critDamage: 150
   shield: 0
   magicAttack: 0
   skillPower: 0
-  behaviour: {fileID: 11400000, guid: cce309700d2e4a03866eb5a570d7c9a1, type: 2}
+  behaviour: {fileID: 11400000, guid: e0c4d372b6c1463f9672e32202d745c7, type: 2}
+  skill: {fileID: 0}
   abilities: []

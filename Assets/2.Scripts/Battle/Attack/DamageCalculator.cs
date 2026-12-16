@@ -18,10 +18,22 @@ public static class DamageCalculator
             damage *= attacker.Data.CritDamage / 100f;
         }
 
+        return ApplyDefense(damage, attacker.Team, target, settings);
+    }
+
+    // 스킬 피해: 마법 공격력 × (스킬 기본 위력 + 시전자 스킬 위력)% 뒤 방어를 적용한다. 치명타는 없다.
+    public static int CalculateSkill(BattleUnit caster, BattleUnit target, float basePower, DamageSettings settings)
+    {
+        float damage = caster.Data.MagicAttack * (basePower + caster.Data.SkillPower) / 100f;
+        return ApplyDefense(damage, caster.Team, target, settings);
+    }
+
+    private static int ApplyDefense(float damage, BattleTeam attackerTeam, BattleUnit target, DamageSettings settings)
+    {
         float defenseConstant = settings.DefenseConstant;
         damage *= defenseConstant / (defenseConstant + target.Data.Defense);
 
-        return Mathf.Max(RoundForPlayer(damage, attacker.Team), settings.MinDamage);
+        return Mathf.Max(RoundForPlayer(damage, attackerTeam), settings.MinDamage);
     }
 
     private static int RoundForPlayer(float damage, BattleTeam attackerTeam)

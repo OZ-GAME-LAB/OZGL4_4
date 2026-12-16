@@ -2,7 +2,7 @@ using UnityEngine;
 
 public static class CombatValueCalculator
 {
-    public static bool TryCalculate(OwnedUnit unit, CombatValueTable table, out BattleUnitData data)
+    public static bool TryCalculate(OwnedUnit unit, CombatValueTable table, BattleSkill skill, out BattleUnitData data)
     {
         if (!table.TryGetBaseValues(unit.UnitTypeId, out UnitTypeBaseValues baseValues))
         {
@@ -38,7 +38,8 @@ public static class CombatValueCalculator
             critDamage: critDamage,
             magicAttack: magicAttack,
             skillPower: skillPower,
-            shield: shield);
+            shield: shield,
+            skill: skill);
         return true;
     }
 

@@ -16,12 +16,16 @@ MonoBehaviour:
   - unitTypeId: warrior
     canAttackFromBack: 0
     ignoresFrontUnit: 0
+    skill: {fileID: 0}
   - unitTypeId: archer
     canAttackFromBack: 1
     ignoresFrontUnit: 0
+    skill: {fileID: 0}
   - unitTypeId: mage
     canAttackFromBack: 1
     ignoresFrontUnit: 0
+    skill: {fileID: 11400000, guid: 61a862d8d87c417da24ee76eec9f55ba, type: 2}
   - unitTypeId: rogue
     canAttackFromBack: 0
     ignoresFrontUnit: 1
+    skill: {fileID: 0}
