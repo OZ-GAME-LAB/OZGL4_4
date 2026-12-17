@@ -6,7 +6,8 @@ public static class DamageCalculator
 
     public static bool RollCritical(BattleUnit attacker)
     {
-        return Random.value * 100f < attacker.Data.CritChance;
+        // Random.value는 1.0도 나오므로 쓰지 않는다. 0.01% 단위로 굴려서 0%는 절대 안 터지고 100%는 늘 터진다.
+        return Random.Range(0, 10000) < Mathf.RoundToInt(attacker.Data.CritChance * 100f);
     }
 
     public static int Calculate(BattleUnit attacker, BattleUnit target, bool isCritical, DamageSettings settings)
