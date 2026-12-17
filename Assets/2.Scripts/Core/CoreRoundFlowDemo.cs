@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Random = UnityEngine.Random;
 
 public sealed class CoreRoundFlowDemo : MonoBehaviour
 {
@@ -26,10 +25,10 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private CardDataSO[] deckCards;
     private PlaytestRelicShop relicShop;
     private RunBlackjackBridge blackjack;
-    private BattleGrid enemyGrid;
     private GridPosition cursor;
     private int unitIndex;
-    private int stage = 1;
+    private bool FinalStageWon => gameManager.LastBattleWon == true
+        && !battleManager.HasStage(gameManager.State.RoundNumber + 1);
     private bool returnedFromDefeat;
     private Guid? absorptionMaterial;
     private bool viewsDirty;
@@ -262,7 +261,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         {
             if (battleManager.CanStartBattle)
             {
-                StartBattle(deployment);
+                StartBattle();
             }
             else
             {
@@ -290,39 +289,26 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         }
     }
 
-    private void StartBattle(BattleDeployment deployment)
+    private void StartBattle()
     {
-        enemyGrid = new BattleGrid(BattleTeam.Enemy);
-        bool tougherEncounter = Random.Range(0, 2) == 1;
-        int count = tougherEncounter ? deployment.DeployedUnits.Count : 1;
-        var enemies = new List<BattleUnit>(count);
-        int firstLane = Random.Range(0, BattleGrid.LaneCount);
-        for (int i = 0; i < count; i++)
+        if (!battleManager.StartBattle())
         {
-            string type = Random.Range(0, 2) == 0 ? "warrior" : "rogue";
-            int health = tougherEncounter ? Random.Range(65, 96) : Random.Range(18, 33);
-            int attack = tougherEncounter ? Random.Range(17, 28) : Random.Range(3, 8);
-            var data = new BattleUnitData($"enemy-{i}", type, health, attack, 0, Random.Range(9, 18),
-                10, 150, 0, 0, 0);
-            var enemy = new BattleUnit(data, BattleTeam.Enemy);
-            enemyGrid.Place(enemy, new GridPosition(GridLine.Front, (firstLane + i) % BattleGrid.LaneCount));
-            enemies.Add(enemy);
+            battleMessage = "Unable to start this encounter.";
+            return;
         }
 
-        if (battleManager.StartBattle(enemyGrid, enemies))
+        foreach (PreparationUnitView view in unitViews)
         {
-            foreach (PreparationUnitView view in unitViews)
+            if (view != null)
             {
-                if (view != null)
-                {
-                    view.gameObject.SetActive(false);
-                }
+                view.gameObject.SetActive(false);
             }
-
-            cursor = new GridPosition(GridLine.Front, firstLane);
-            battleMessage = null;
-            nextEnemyAction = Time.unscaledTime + EnemyTurnDelay;
         }
+
+        EnemyParty enemies = battleManager.Enemies;
+        enemies.Grid.TryGetPosition(enemies.Units[0], out cursor);
+        battleMessage = null;
+        nextEnemyAction = Time.unscaledTime + EnemyTurnDelay;
     }
 
     private void ReadBattleInput(Keyboard keyboard)
@@ -334,11 +320,11 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             return;
         }
 
-        if (acting.Team == BattleTeam.Enemy)
+        if (battleManager.IsEnemyTurn)
         {
             if (Time.unscaledTime >= nextEnemyAction)
             {
-                PlayEnemyTurn(flow, acting);
+                PlayEnemyTurn(acting);
             }
             return;
         }
@@ -379,23 +365,22 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         }
     }
 
-    private void PlayEnemyTurn(BattleFlow flow, BattleUnit acting)
+    private void PlayEnemyTurn(BattleUnit acting)
     {
-        for (int row = 0; row < BattleGrid.LineCount; row++)
+        if (!battleManager.PlayEnemyTurn(out EnemyAction action, out IReadOnlyList<AttackResult> hits))
         {
-            for (int lane = 0; lane < BattleGrid.LaneCount; lane++)
-            {
-                var target = new GridPosition((GridLine)row, lane);
-                if (flow.TryGetAttackTarget(target, out _))
-                {
-                    Attack(flow, acting, target);
-                    return;
-                }
-            }
+            return;
         }
 
-        flow.EndTurn();
         nextEnemyAction = Time.unscaledTime + EnemyTurnDelay;
+        if (action.Type == EnemyActionType.Pass)
+        {
+            battleMessage = $"{UnitName(acting)} passed.";
+            return;
+        }
+
+        string targets = string.Join(", ", hits.Select(hit => $"{UnitName(hit.Target)} ({hit.Damage})"));
+        battleMessage = $"{UnitName(acting)} {action.Type}: {targets}";
     }
 
     private void Attack(BattleFlow flow, BattleUnit acting, GridPosition target)
@@ -446,14 +431,17 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
     private void ContinueRun()
     {
-        bool won = gameManager.LastBattleWon == true;
+        if (FinalStageWon)
+        {
+            if (gameManager.TryEndRun())
+            {
+                ClearRound();
+            }
+            return;
+        }
+
         if (gameManager.TryStartNextRound(1))
         {
-            if (won)
-            {
-                stage++;
-            }
-
             ClearRound();
             StartBlackjack();
         }
@@ -463,7 +451,6 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     {
         if (gameManager.TryStartRun(1, PlaytestStartingGold, deckCards))
         {
-            stage = 1;
             returnedFromDefeat = false;
             ClearRound();
             relicShop.Reset();
@@ -492,7 +479,6 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         ClearUnitViews();
         battleManager.EndBattle();
         blackjack.Clear();
-        enemyGrid = null;
         absorptionMaterial = null;
         battleMessage = null;
         viewsDirty = false;
@@ -562,12 +548,13 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             RoundPhase.Blackjack or RoundPhase.BlackjackResolved => "Blackjack",
             RoundPhase.Deployment => "Absorb & deploy",
             RoundPhase.Battle => $"Battle  |  Round {battleManager.Flow?.Round}",
+            RoundPhase.Result when FinalStageWon => $"Run clear  |  Gold {gameManager.State.Gold}",
             RoundPhase.Result => gameManager.LastBattleWon == true ? $"Victory  |  Gold {gameManager.State.Gold}" : "Defeat",
             _ => "Core playtest"
         };
         GUI.Box(new Rect(12, 12, width, showHand ? 128 : 83), GUIContent.none);
         float titleWidth = Mathf.Min(width - 22, DeckViewButton.x - 31);
-        GUI.Label(new Rect(23, 18, titleWidth, 28), $"{status}  |  Stage {stage}", headingStyle);
+        GUI.Label(new Rect(23, 18, titleWidth, 28), $"{status}  |  Stage {gameManager.State.RoundNumber}", headingStyle);
 
         string instructions = phase switch
         {
@@ -575,6 +562,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             RoundPhase.Blackjack or RoundPhase.BlackjackResolved => DrawBlackjackHud(width),
             RoundPhase.Deployment => "Absorb: drag or F twice. Tab: unit. Arrows: slot. Space: place / swap. Backspace: remove. Enter: battle.",
             RoundPhase.Battle => "Arrows: slot. M: move to ally slot. A: attack enemy slot. Space: wait. Enemy turns run automatically.",
+            RoundPhase.Result when FinalStageWon => "Space: return to lobby",
             RoundPhase.Result => "Space: next stage",
             _ => battleMessage
         };
@@ -598,7 +586,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             GUI.Label(new Rect(24, 106, width - 24, 28),
                 $"Turn: {UnitName(flow.CurrentUnit)} ({flow.CurrentUnit?.Team})  |  {battleMessage}", hudStyle);
             DrawGrid(battleManager.Deployment.Grid, new Rect(12, 140, width / 2 - 6, 222), "Allies");
-            DrawGrid(enemyGrid, new Rect(18 + width / 2, 140, width / 2 - 6, 222), "Enemies");
+            DrawGrid(battleManager.Enemies.Grid, new Rect(18 + width / 2, 140, width / 2 - 6, 222), "Enemies");
             GUI.Button(DefeatButton, "Force defeat");
         }
     }
@@ -784,5 +772,5 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         _ => ((int)rank).ToString()
     };
 
-    private static string UnitName(BattleUnit unit) => unit?.Data.UnitTypeId ?? "-";
+    private static string UnitName(BattleUnit unit) => unit?.Data.DisplayName ?? "-";
 }

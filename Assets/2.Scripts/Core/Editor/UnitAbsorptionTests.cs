@@ -150,7 +150,9 @@ public sealed class UnitAbsorptionTests
     [Test]
     public void BattleBoundLabelShowsRecalculatedDeploymentStatsAfterAbsorption()
     {
-        var table = AssetDatabase.LoadAssetAtPath<CombatValueTable>("Assets/2.Scripts/Battle/Data/CombatValueTable.asset");
+        var table = Resources.Load<CombatValueTable>("SOs/Battle/Combat/CombatValueTable");
+        var traitTable = Resources.Load<UnitTraitTable>("SOs/Battle/Combat/UnitTraitTable");
+        Assert.IsNotNull(traitTable);
         Assert.IsNotNull(table);
         var deployment = new BattleDeployment(new[] { Calculate(warrior), Calculate(rogue) }, 3);
         var position = new GridPosition(GridLine.Front, 0);
@@ -176,7 +178,8 @@ public sealed class UnitAbsorptionTests
 
         BattleUnitData Calculate(OwnedUnit unit)
         {
-            Assert.IsTrue(CombatValueCalculator.TryCalculate(unit, table, out var data));
+            Assert.IsTrue(traitTable.TryGetTraits(unit.UnitTypeId, out var traits));
+            Assert.IsTrue(CombatValueCalculator.TryCalculate(unit, table, traits.DisplayName, traits.Skill, out var data));
             return data;
         }
     }
