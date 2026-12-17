@@ -59,12 +59,14 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         }
 
         battleManager.BattleFinished += OnBattleFinished;
+        gameManager.PhaseChanged += OnPhaseChanged;
         gameManager.UnitAbsorbed += OnUnitAbsorbed;
     }
 
     private void OnDestroy()
     {
         battleManager.BattleFinished -= OnBattleFinished;
+        gameManager.PhaseChanged -= OnPhaseChanged;
         gameManager.UnitAbsorbed -= OnUnitAbsorbed;
     }
 
@@ -166,10 +168,23 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     {
         if (blackjack.TrySummon())
         {
+            if (battleManager.Deployment != null)
+            {
+                gameManager.State.RestoreStartingFormation(battleManager.Deployment);
+            }
             cursor = new GridPosition(GridLine.Front, 0);
             unitIndex = 0;
             viewsDirty = true;
             battleMessage = null;
+        }
+    }
+
+    private void OnPhaseChanged(RoundPhase phase)
+    {
+        // The live grid will change as units move and die during combat.
+        if (phase == RoundPhase.Battle && battleManager.Deployment != null)
+        {
+            gameManager.State.RememberStartingFormation(battleManager.Deployment);
         }
     }
 

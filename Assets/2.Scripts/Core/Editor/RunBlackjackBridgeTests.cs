@@ -56,6 +56,63 @@ public sealed class RunBlackjackBridgeTests
     }
 
     [Test]
+    public void NextStageRestoresStartingSlotsAndReplacesThemAfterRedeployment()
+    {
+        var demo = game.GetComponent<CoreRoundFlowDemo>();
+        var battle = game.GetComponent<BattleManager>();
+        void CallDemo(string method) => typeof(CoreRoundFlowDemo).GetMethod(method, InstanceMethods).Invoke(demo, null);
+        void Summon()
+        {
+            manager.PlayerStand();
+            CallDemo("SummonBlackjackHand");
+            Assert.AreEqual(RoundPhase.Deployment, game.CurrentPhase);
+        }
+        void WinAndAdvance()
+        {
+            Assert.IsTrue(game.TryCompleteBattle(true, 0));
+            CallDemo("ContinueRun");
+            Summon();
+        }
+
+        // The preview scene has no Play Mode lifecycle.
+        typeof(BattleManager).GetMethod("OnDisable", InstanceMethods).Invoke(battle, null);
+        typeof(BattleManager).GetMethod("OnEnable", InstanceMethods).Invoke(battle, null);
+        CallDemo("Start");
+        CallDemo("StartRunFromLobby");
+        Summon();
+        var front = new GridPosition(GridLine.Front, 2);
+        var back = new GridPosition(GridLine.Back, 0);
+        var moved = new GridPosition(GridLine.Front, 1);
+        var first = battle.Deployment.Units[0];
+        var second = battle.Deployment.Units[1];
+        Assert.IsTrue(battle.Deployment.Place(first, front));
+        Assert.IsTrue(battle.Deployment.Place(second, back));
+        CallDemo("StartBattle");
+        Assert.IsTrue(battle.Deployment.Grid.Move(first, moved));
+        second.TakeDamage(int.MaxValue);
+        Assert.IsTrue(battle.Deployment.Grid.Remove(second));
+        WinAndAdvance();
+
+        var restored = battle.Deployment;
+        Assert.AreEqual(2, restored.DeployedUnits.Count);
+        Assert.AreEqual(first.Id, restored.Grid.GetUnit(front).Id);
+        Assert.AreEqual(second.Id, restored.Grid.GetUnit(back).Id);
+        Assert.IsFalse(restored.Grid.GetUnit(back).IsDead);
+        Assert.IsTrue(restored.Remove(restored.Grid.GetUnit(front)));
+        Assert.IsTrue(restored.Place(restored.Grid.GetUnit(back), moved));
+        CallDemo("StartBattle");
+        WinAndAdvance();
+        Assert.AreEqual(1, battle.Deployment.DeployedUnits.Count);
+        Assert.AreEqual(second.Id, battle.Deployment.Grid.GetUnit(moved).Id);
+
+        CallDemo("StartBattle");
+        CallDemo("ForceDefeat");
+        CallDemo("StartRunFromLobby");
+        Summon();
+        Assert.IsEmpty(battle.Deployment.DeployedUnits);
+    }
+
+    [Test]
     public void StandingLetsDealerDrawToSeventeen()
     {
         Deal("Heart_10", "Club_9", "Spade_8", "Diamond_3", "Club_5");
