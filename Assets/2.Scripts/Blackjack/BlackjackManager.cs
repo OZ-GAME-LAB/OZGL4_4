@@ -8,7 +8,7 @@ using UnityEngine;
 //TODO : 원하는 카드로 변경해서 디버깅할 수 있는 ContextMenu 메서드 만들기
 
 
-public enum BlackjackResult { PlayerWin, DealerWin, Draw}
+public enum BlackjackResult { None, PlayerWin, DealerWin, Draw}
 public enum BlackjackState { None, Preparation, PlayerTurn, DealerTurn, Showdown, Result }
 
 public class BlackjackManager : MonoBehaviour
@@ -24,6 +24,8 @@ public class BlackjackManager : MonoBehaviour
     [SerializeField] private BlackjackState currentState = BlackjackState.None;
 
     public event Action<BlackjackState> BlackjackStateChanged;
+
+    public event Action<BlackjackResult> BlackjackResultEvent;
     public BlackjackState CurrentState => currentState;
 
     public DeckManager DeckManager => deckManager;
@@ -49,6 +51,11 @@ public class BlackjackManager : MonoBehaviour
         //    Debug.Log("플레이어의 칩이 부족하여 실행 불가");
         //    return;
         //}
+
+        ChangeState(BlackjackState.None);
+
+        //None으로 이벤트 발행하여 정리
+        BlackjackResultEvent?.Invoke(BlackjackResult.None);
 
         ChangeState(BlackjackState.Preparation);
 
@@ -221,6 +228,8 @@ public class BlackjackManager : MonoBehaviour
                 break;
         }
 
+
+        BlackjackResultEvent?.Invoke(result);
         //ReturnAllCard();
         ChangeState(BlackjackState.None);
     }

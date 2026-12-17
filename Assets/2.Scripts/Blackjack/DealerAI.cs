@@ -27,6 +27,14 @@ public class DealerAI : MonoBehaviour
     //플레이어의 패를 확인하고 자신의 패를 확인한다.
     private void CheckBothHand()
     {
+        if(dealerHand.CardCount <= 0)
+        {
+            Debug.Log("[DealerAI] : 딜러의 패가 없으므로 아무런 행동을 하지 않습니다.");
+            return;
+        }
+
+
+
         //플레이어의 패가 블랙잭인 경우 : 자신의 공개 패에 따라 행동이 달라짐
         if (playerHand.IsBlackjack)
         {
@@ -62,8 +70,8 @@ public class DealerAI : MonoBehaviour
         Debug.Log("[DealerAI] : 플레이어가 버스트도 블랙잭도 아니므로 카드를 공개하고 추가 행동을 개시합니다.");
         dealerHand.RevealAllCard();
         dealerHand.RefreshCalculation();
-        Debug.Log($"[DealerAI] : 가려진 카드를 공개합니다. 합 :{BlackjackManager.Instance.DeckManager.DealerHand.CurrentSum}");
- 
+        Debug.Log($"[DealerAI] : 가려진 카드{dealerHand.Hands[1].Data.CardID}를 공개합니다. 합 :{dealerHand.CurrentSum}");
+
         DealerAct();
 
     }

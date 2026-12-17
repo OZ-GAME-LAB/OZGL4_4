@@ -39,6 +39,7 @@ public class DeckBase
             return;
         }
 
+        //이거 없애야 할 수도 있음. 기획 상 상점에서 카드를 구매할 수 있는데, 같은 Data를 가진 카드가 두 개라면 추가가 안 되지 않으려나.
         if (cardInstances.Contains(cardInstance))
         {
             Debug.Log($"[Deck] : 카드 추가 실패 - 이미 덱에 존재함. {cardInstance.Data.CardID}");

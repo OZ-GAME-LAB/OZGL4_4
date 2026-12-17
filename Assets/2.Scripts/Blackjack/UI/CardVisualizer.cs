@@ -10,12 +10,27 @@ public class CardVisualizer : MonoBehaviour
     [SerializeField] TMP_Text cardSuitText;
     [SerializeField] TMP_Text cardRankText;
 
-
+    //초기화하면서, 동시에 카드의 명칭을 필드에 표기한다.
     public void Initialize(CardInstance cardInstance)
     {
         this.cardInstance = cardInstance;
 
-        if(cardInstance.isOpened)
+        RefreshCardText();
+
+
+
+    }
+
+    //카드에 표기된 텍스트를 갱신한다.
+    public void RefreshCardText()
+    {
+        if (cardInstance == null)
+        {
+            return;
+        }
+
+
+        if (cardInstance.isOpened)
         {
             cardSuitText.text = cardInstance.Data.Suit.ToString();
             cardRankText.text = cardInstance.Data.Rank.ToString();
@@ -25,7 +40,6 @@ public class CardVisualizer : MonoBehaviour
             cardSuitText.text = "?";
             cardRankText.text = "?";
         }
-
     }
 
  
