@@ -6,12 +6,17 @@ public sealed class PreparationUnitView : MonoBehaviour
 {
     [SerializeField] private TextMesh statsLabel;
 
+    private BattleDeployment battleDeployment;
+
     internal RunState Run { get; private set; }
     internal OwnedUnit Unit { get; private set; }
+    internal TextMesh StatsLabel => statsLabel;
 
-    public bool TryBind(RunState run, Guid instanceId)
+    public bool TryBind(RunState run, Guid instanceId) => TryBind(run, instanceId, null);
+
+    public bool TryBind(RunState run, Guid instanceId, BattleDeployment deployment)
     {
-        if (run == null)
+        if (run == null || (deployment != null && FindBattleUnit(deployment, instanceId) == null))
         {
             return false;
         }
@@ -23,7 +28,13 @@ public sealed class PreparationUnitView : MonoBehaviour
                 Unbind();
                 Run = run;
                 Unit = unit;
+                battleDeployment = deployment;
                 Run.UnitAbsorbed += OnUnitAbsorbed;
+                if (battleDeployment != null)
+                {
+                    battleDeployment.Changed += RefreshStats;
+                }
+
                 RefreshStats();
                 return true;
             }
@@ -34,14 +45,14 @@ public sealed class PreparationUnitView : MonoBehaviour
 
     private void OnUnitAbsorbed(OwnedUnit target, Guid materialId)
     {
-        if (Unit == target)
-        {
-            RefreshStats();
-        }
-        else if (Unit.InstanceId == materialId)
+        if (Unit.InstanceId == materialId)
         {
             Unbind();
             gameObject.SetActive(false);
+        }
+        else if (Unit == target && battleDeployment == null)
+        {
+            RefreshStats();
         }
     }
 
@@ -52,6 +63,12 @@ public sealed class PreparationUnitView : MonoBehaviour
 
     private void Unbind()
     {
+        if (battleDeployment != null)
+        {
+            battleDeployment.Changed -= RefreshStats;
+            battleDeployment = null;
+        }
+
         if (Run != null)
         {
             Run.UnitAbsorbed -= OnUnitAbsorbed;
@@ -62,21 +79,51 @@ public sealed class PreparationUnitView : MonoBehaviour
 
     private void RefreshStats()
     {
-        if (statsLabel != null)
+        if (statsLabel == null)
         {
-            BattleUnitStats stats = Unit.CreateBattleStats();
-            string unitName = Unit.SummonCard is UnitSummonCard card
-                ? $"{gameObject.name} [{FormatRank(card.Rank)}]"
-                : gameObject.name;
-            int attackValue = stats.Attack;
-            string attack = attackValue > 0 || stats.MagicAttack == 0 ? $"ATK {attackValue}  " : "";
-            string magic = stats.MagicAttack > 0 ? $"MATK {stats.MagicAttack}  " : "";
-            statsLabel.text = $"{unitName}\n{attack}{magic}HP {stats.MaxHealth}";
-            if (Unit.SummonCard.HasValue || (long)Unit.Strength + Unit.Agility + Unit.Intelligence + Unit.Luck > 0)
+            return;
+        }
+
+        string label = $"{gameObject.name} [{FormatRank(Unit.SummonCard.Rank)}]";
+        BattleUnit battleUnit = battleDeployment == null ? null : FindBattleUnit(battleDeployment, Unit.InstanceId);
+        if (battleUnit != null)
+        {
+            BattleUnitData data = battleUnit.Data;
+            string attack = data.Attack > 0 || data.MagicAttack == 0 ? $"ATK {data.Attack}  " : "";
+            string magic = data.MagicAttack > 0 ? $"MATK {data.MagicAttack}  " : "";
+            label += $"\n{attack}{magic}HP {data.MaxHealth}";
+        }
+
+        statsLabel.text = $"{label}\n{FormatStat("STR", Unit.StrengthBreakdown)}\n{FormatStat("AGI", Unit.AgilityBreakdown)}" +
+            $"\n{FormatStat("INT", Unit.IntelligenceBreakdown)}\n{FormatStat("LCK", Unit.LuckBreakdown)}";
+    }
+
+    private static string FormatStat(string name, UnitStatBreakdown stat)
+    {
+        string total = $"{name} {stat.Total}";
+        if (stat.AbsorptionBonus == 0 && stat.RelicBonus == 0)
+        {
+            return total;
+        }
+
+        string absorption = stat.AbsorptionBonus == 0 ? "" : $"<color=#92DDD0>{stat.AbsorptionBonus:+0;-0} Absorb</color>";
+        string relics = stat.RelicBonus == 0 ? "" : $"<color=#FFD481>{stat.RelicBonus:+0;-0} Relic</color>";
+        string separator = absorption.Length > 0 && relics.Length > 0 ? " " : "";
+        return $"{total} ({absorption}{separator}{relics})";
+    }
+
+    private static BattleUnit FindBattleUnit(BattleDeployment deployment, Guid instanceId)
+    {
+        string id = instanceId.ToString();
+        foreach (BattleUnit unit in deployment.Units)
+        {
+            if (unit.Id == id)
             {
-                statsLabel.text += $"\nSTR {Unit.Strength}  AGI {Unit.Agility}\nINT {Unit.Intelligence}  LCK {Unit.Luck}";
+                return unit;
             }
         }
+
+        return null;
     }
 
     private static string FormatRank(UnitSummonCard.CardRank rank) => rank switch
