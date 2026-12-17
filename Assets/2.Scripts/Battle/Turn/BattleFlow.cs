@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class BattleFlow
+public class BattleFlow : IBattleQuery
 {
-    private readonly BattleGrid allyGrid;
-    private readonly BattleGrid enemyGrid;
-    private readonly IReadOnlyList<BattleUnit> allies;
-    private readonly List<BattleUnit> enemies; // 넘겨받은 목록을 복사해 둔다. 부른 쪽이 목록을 바꿔도 전투가 흔들리지 않게
+    private readonly BattleField field;
     private readonly BattleAttack attack;
+    private readonly BattleSkillCaster skillCaster;
+    private readonly RoundStartEffects roundStartEffects = new RoundStartEffects();
+    private readonly List<AttackResult> skillResults = new List<AttackResult>(BattleGrid.LineCount * BattleGrid.LaneCount); // 스킬마다 다시 채워 쓴다
     private readonly TurnOrder turnOrder = new TurnOrder();
 
     private int round;
@@ -18,13 +18,11 @@ public class BattleFlow
 
     public event Action<BattleResult> Finished;
 
-    public BattleFlow(BattleGrid allyGrid, IReadOnlyList<BattleUnit> allies, BattleGrid enemyGrid, IReadOnlyList<BattleUnit> enemies, BattleAttack attack)
+    public BattleFlow(BattleField field, BattleAttack attack, BattleSkillCaster skillCaster)
     {
-        this.allyGrid = allyGrid;
-        this.allies = allies;
-        this.enemyGrid = enemyGrid;
-        this.enemies = new List<BattleUnit>(enemies);
+        this.field = field;
         this.attack = attack;
+        this.skillCaster = skillCaster;
 
         StartNextTurn();
     }
@@ -43,7 +41,7 @@ public class BattleFlow
             return false;
         }
 
-        return GetGrid(currentUnit.Team).CanMove(currentUnit, destination);
+        return field.GetGrid(currentUnit.Team).CanMove(currentUnit, destination);
     }
 
     public bool MoveCurrentUnit(GridPosition destination)
@@ -54,7 +52,7 @@ public class BattleFlow
             return false;
         }
 
-        GetGrid(currentUnit.Team).Move(currentUnit, destination);
+        field.GetGrid(currentUnit.Team).Move(currentUnit, destination);
         hasMoved = true;
         return true;
     }
@@ -67,9 +65,32 @@ public class BattleFlow
             return false;
         }
 
-        BattleGrid attackerGrid = GetGrid(currentUnit.Team);
-        BattleGrid targetGrid = GetOpponentGrid(currentUnit.Team);
-        return attack.TryGetTarget(currentUnit, attackerGrid, targetGrid, targetPosition, out target);
+        return attack.TryGetTarget(currentUnit, field, targetPosition, out target);
+    }
+
+    public bool TryGetPosition(BattleUnit unit, out GridPosition position)
+    {
+        return field.TryGetPosition(unit, out position);
+    }
+
+    public bool CanUseSkill()
+    {
+        return currentUnit != null && skillCaster.CanCast(currentUnit, field);
+    }
+
+    public bool CanUseSkillAt(GridPosition center)
+    {
+        return currentUnit != null && skillCaster.CanTarget(currentUnit, field, center);
+    }
+
+    public int CountSkillTargets(GridPosition center)
+    {
+        if (currentUnit == null)
+        {
+            return 0;
+        }
+
+        return skillCaster.CountTargets(currentUnit, field, center);
     }
 
     public bool AttackWithCurrentUnit(GridPosition targetPosition, out AttackResult result)
@@ -82,18 +103,23 @@ public class BattleFlow
         }
 
         result = attack.Attack(currentUnit, target);
+        ResolveAfterAction();
+        return true;
+    }
 
-        if (target.IsDead)
+    // results는 다음 스킬을 쓸 때 다시 채워지므로, 필요하면 그 전에 읽어 둔다.
+    public bool UseSkillWithCurrentUnit(GridPosition center, out IReadOnlyList<AttackResult> results)
+    {
+        results = skillResults;
+        if (!CanUseSkillAt(center))
         {
-            RemoveUnit(target);
-
-            if (TryFinish())
-            {
-                return true;
-            }
+            Debug.LogError($"스킬을 쓸 수 없음: {currentUnit?.Team} ID {currentUnit?.Id}, {center}, 남은 쿨타임 {currentUnit?.SkillCooldown}");
+            skillResults.Clear();
+            return false;
         }
 
-        EndTurn();
+        skillCaster.Cast(currentUnit, field, center, skillResults);
+        ResolveAfterAction();
         return true;
     }
 
@@ -108,6 +134,33 @@ public class BattleFlow
         StartNextTurn();
     }
 
+    // 공격·스킬 뒤 공통: 쓰러진 유닛을 빼고, 전투가 끝나지 않았으면 차례를 넘긴다.
+    private void ResolveAfterAction()
+    {
+        RemoveDeadUnits(field.Allies);
+        RemoveDeadUnits(field.Enemies);
+
+        if (TryFinish())
+        {
+            return;
+        }
+
+        EndTurn();
+    }
+
+    private void RemoveDeadUnits(IReadOnlyList<BattleUnit> units)
+    {
+        for (int i = 0; i < units.Count; i++)
+        {
+            BattleUnit unit = units[i];
+            if (unit.IsDead && field.TryGetPosition(unit, out _))
+            {
+                field.Remove(unit);
+                turnOrder.Remove(unit);
+            }
+        }
+    }
+
     private void StartNextTurn()
     {
         hasMoved = false;
@@ -118,9 +171,8 @@ public class BattleFlow
         }
 
         round++;
-        turnOrder.StartRound(allies, enemies);
-        RefillShields(allies);
-        RefillShields(enemies);
+        turnOrder.StartRound(field.Allies, field.Enemies);
+        roundStartEffects.Apply(field);
 
         if (!turnOrder.TryGetNext(out currentUnit))
         {
@@ -128,24 +180,13 @@ public class BattleFlow
         }
     }
 
-    private void RefillShields(IReadOnlyList<BattleUnit> units)
-    {
-        for (int i = 0; i < units.Count; i++)
-        {
-            if (!units[i].IsDead)
-            {
-                units[i].SetShield(units[i].Data.Shield);
-            }
-        }
-    }
-
     private bool TryFinish()
     {
-        if (AreAllDead(enemies))
+        if (field.AreAllDead(BattleTeam.Enemy))
         {
             result = BattleResult.Victory;
         }
-        else if (AreAllDead(allies))
+        else if (field.AreAllDead(BattleTeam.Ally))
         {
             result = BattleResult.Defeat;
         }
@@ -158,34 +199,5 @@ public class BattleFlow
         hasMoved = false;
         Finished?.Invoke(result);
         return true;
-    }
-
-    private bool AreAllDead(IReadOnlyList<BattleUnit> units)
-    {
-        for (int i = 0; i < units.Count; i++)
-        {
-            if (!units[i].IsDead)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private void RemoveUnit(BattleUnit unit)
-    {
-        GetGrid(unit.Team).Remove(unit);
-        turnOrder.Remove(unit);
-    }
-
-    private BattleGrid GetGrid(BattleTeam team)
-    {
-        return team == BattleTeam.Ally ? allyGrid : enemyGrid;
-    }
-
-    private BattleGrid GetOpponentGrid(BattleTeam team)
-    {
-        return team == BattleTeam.Ally ? enemyGrid : allyGrid;
     }
 }

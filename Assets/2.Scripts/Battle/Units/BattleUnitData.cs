@@ -6,6 +6,8 @@ public struct BattleUnitData
 {
     [SerializeField] private string id;
     [SerializeField] private string unitTypeId;
+    [Tooltip("화면에 보일 이름. 아군은 직업 이름, 적은 몬스터 이름")]
+    [SerializeField] private string displayName;
 
     [Header("전투 수치")]
     [SerializeField] private int maxHealth;
@@ -26,11 +28,16 @@ public struct BattleUnitData
     [Tooltip("단위: %")]
     [SerializeField] private float skillPower;
 
-    public BattleUnitData(string id, string unitTypeId, int maxHealth, int attack, int defense, int speed,
-        float critChance, float critDamage, int magicAttack, float skillPower, int shield)
+    [Header("스킬")]
+    [Tooltip("비어 있으면 스킬 없음")]
+    [SerializeField] private BattleSkill skill;
+
+    public BattleUnitData(string id, string unitTypeId, string displayName, int maxHealth, int attack, int defense, int speed,
+        float critChance, float critDamage, int magicAttack, float skillPower, int shield, BattleSkill skill)
     {
         this.id = id;
         this.unitTypeId = unitTypeId;
+        this.displayName = displayName;
         this.maxHealth = maxHealth;
         this.attack = attack;
         this.defense = defense;
@@ -40,10 +47,12 @@ public struct BattleUnitData
         this.magicAttack = magicAttack;
         this.skillPower = skillPower;
         this.shield = shield;
+        this.skill = skill;
     }
 
     public readonly string Id { get { return id; } }
     public readonly string UnitTypeId { get { return unitTypeId; } }
+    public readonly string DisplayName { get { return displayName; } }
     public readonly int MaxHealth { get { return maxHealth; } }
     public readonly int Attack { get { return attack; } }
     public readonly int Defense { get { return defense; } }
@@ -53,4 +62,5 @@ public struct BattleUnitData
     public readonly int Shield { get { return shield; } }
     public readonly int MagicAttack { get { return magicAttack; } }
     public readonly float SkillPower { get { return skillPower; } }
+    public readonly BattleSkill Skill { get { return skill; } }
 }

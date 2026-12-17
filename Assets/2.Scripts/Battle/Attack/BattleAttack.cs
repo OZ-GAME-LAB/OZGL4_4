@@ -9,7 +9,7 @@ public class BattleAttack
         this.traitTable = traitTable;
     }
 
-    public bool TryGetTarget(BattleUnit attacker, BattleGrid attackerGrid, BattleGrid targetGrid, GridPosition targetPosition, out BattleUnit target)
+    public bool TryGetTarget(BattleUnit attacker, BattleField field, GridPosition targetPosition, out BattleUnit target)
     {
         target = null;
         if (!traitTable.TryGetTraits(attacker.Data.UnitTypeId, out UnitTraits traits))
@@ -17,11 +17,12 @@ public class BattleAttack
             return false;
         }
 
-        if (!CanAttack(attacker, attackerGrid, traits) || !BattleGrid.IsInside(targetPosition))
+        if (!CanAttack(attacker, field, traits) || !BattleGrid.IsInside(targetPosition))
         {
             return false;
         }
 
+        BattleGrid targetGrid = field.GetOpponentGrid(attacker.Team);
         target = targetGrid.GetUnit(targetPosition);
         if (target == null)
         {
@@ -50,9 +51,9 @@ public class BattleAttack
         return new AttackResult(target, damage, isCritical);
     }
 
-    private bool CanAttack(BattleUnit unit, BattleGrid grid, UnitTraits traits)
+    private bool CanAttack(BattleUnit unit, BattleField field, UnitTraits traits)
     {
-        if (!grid.TryGetPosition(unit, out GridPosition position))
+        if (!field.TryGetPosition(unit, out GridPosition position))
         {
             return false;
         }

@@ -415,6 +415,7 @@ MonoBehaviour:
   damageSettings: {fileID: 11400000, guid: 76854929beeb2fe489921400aa7a5c28, type: 2}
   unitTraitTable: {fileID: 11400000, guid: 4990bcd1f52fb094e9d528ad1387d85f, type: 2}
   deploymentSettings: {fileID: 11400000, guid: 62d17dac047f0f045a38ea136baa98b2, type: 2}
+  enemyStageTable: {fileID: 11400000, guid: 26b395c4cece4952b5f0ec5955cac884, type: 2}
   gameManager: {fileID: 1300000002}
   bonusMaxUnits: 0
   victoryGold: 0

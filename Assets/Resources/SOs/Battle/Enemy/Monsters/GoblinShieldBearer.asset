@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b722d8477ab4a029e556e236d6e1294, type: 3}
+  m_Name: GoblinShieldBearer
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  unitTypeId: warrior
+  displayName: "\uACE0\uBE14\uB9B0 \uBC29\uD328\uBCD1"
+  maxHealth: 125
+  attack: 6
+  defense: 10
+  speed: 6
+  critChance: 0
+  critDamage: 150
+  shield: 5
+  magicAttack: 0
+  skillPower: 0
+  behaviour: {fileID: 11400000, guid: 4e9270e8fd39445b91157c5de59c9a82, type: 2}
+  skill: {fileID: 0}
+  abilities: []
