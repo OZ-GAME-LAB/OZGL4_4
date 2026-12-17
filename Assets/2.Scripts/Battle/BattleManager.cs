@@ -220,7 +220,14 @@ public class BattleManager : MonoBehaviour
             return true;
         }
 
+        bool moved = TryMoveEnemy(behaviour, out GridPosition moveFrom, out GridPosition moveTo);
         EnemyAction chosen = behaviour.ChooseAction(flow);
+        if (moved)
+        {
+            action = action.WithMove(moveFrom, moveTo);
+            chosen = chosen.WithMove(moveFrom, moveTo);
+        }
+
         switch (chosen.Type)
         {
             case EnemyActionType.Attack:
@@ -250,9 +257,29 @@ public class BattleManager : MonoBehaviour
                 return true;
 
             default:
+                action = chosen;
                 flow.EndTurn();
                 return true;
         }
+    }
+
+    private bool TryMoveEnemy(EnemyBehaviour behaviour, out GridPosition from, out GridPosition to)
+    {
+        from = default;
+        if (!behaviour.TryChooseMove(flow, out to))
+        {
+            return false;
+        }
+
+        if (!flow.CanMoveCurrentUnit(to))
+        {
+            Debug.LogError($"{behaviour.name}이(가) 갈 수 없는 칸을 골라 이동을 건너뜀: {to}", behaviour);
+            return false;
+        }
+
+        flow.TryGetPosition(flow.CurrentUnit, out from);
+        flow.MoveCurrentUnit(to);
+        return true;
     }
 
     public void EndBattle()

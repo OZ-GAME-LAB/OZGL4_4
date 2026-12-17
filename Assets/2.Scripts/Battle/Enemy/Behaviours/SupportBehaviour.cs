@@ -4,6 +4,13 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "SupportBehaviour", menuName = "Battle/Enemy AI/Support")]
 public class SupportBehaviour : EnemyBehaviour
 {
+    private const int GuardScore = 5;
+
+    public override bool TryChooseMove(IBattleQuery battle, out GridPosition destination)
+    {
+        return EnemyMovement.TryPickBestMove(battle, GuardScore, out destination);
+    }
+
     public override EnemyAction ChooseAction(IBattleQuery battle)
     {
         if (EnemyTargeting.TryPickRandom(battle, out GridPosition target))

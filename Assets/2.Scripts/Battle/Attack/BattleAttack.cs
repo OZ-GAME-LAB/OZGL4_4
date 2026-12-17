@@ -51,6 +51,16 @@ public class BattleAttack
         return new AttackResult(target, damage, isCritical);
     }
 
+    public bool CanAttackFrom(BattleUnit unit, GridPosition position)
+    {
+        if (unit == null || !traitTable.TryGetTraits(unit.Data.UnitTypeId, out UnitTraits traits))
+        {
+            return false;
+        }
+
+        return traits.CanAttackFrom(position.Line);
+    }
+
     private bool CanAttack(BattleUnit unit, BattleField field, UnitTraits traits)
     {
         if (!field.TryGetPosition(unit, out GridPosition position))
@@ -58,7 +68,7 @@ public class BattleAttack
             return false;
         }
 
-        return position.Line == GridLine.Front || traits.CanAttackFromBack;
+        return traits.CanAttackFrom(position.Line);
     }
 }
 

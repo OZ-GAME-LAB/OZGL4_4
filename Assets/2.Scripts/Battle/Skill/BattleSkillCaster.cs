@@ -28,13 +28,12 @@ public class BattleSkillCaster
             return false;
         }
 
-        // 공격과 같은 자리 규칙: 전열이거나, 후열에서도 공격할 수 있는 직업
         if (!field.TryGetPosition(caster, out GridPosition position))
         {
             return false;
         }
 
-        return position.Line == GridLine.Front || traits.CanAttackFromBack;
+        return traits.CanAttackFrom(position.Line);
     }
 
     public bool CanTarget(BattleUnit caster, BattleField field, GridPosition center)

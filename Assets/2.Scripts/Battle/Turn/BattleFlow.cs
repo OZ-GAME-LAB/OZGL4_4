@@ -73,6 +73,21 @@ public class BattleFlow : IBattleQuery
         return field.TryGetPosition(unit, out position);
     }
 
+    public BattleUnit GetTeammateAt(GridPosition position)
+    {
+        if (currentUnit == null || !BattleGrid.IsInside(position))
+        {
+            return null;
+        }
+
+        return field.GetGrid(currentUnit.Team).GetUnit(position);
+    }
+
+    public bool CanAttackFrom(BattleUnit unit, GridPosition position)
+    {
+        return attack.CanAttackFrom(unit, position);
+    }
+
     public bool CanUseSkill()
     {
         return currentUnit != null && skillCaster.CanCast(currentUnit, field);
