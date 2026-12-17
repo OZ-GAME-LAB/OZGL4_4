@@ -14,15 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
   unitTypeId: warrior
   displayName: "\uACE0\uBE14\uB9B0 \uB300\uC7A5"
-  maxHealth: 500
-  attack: 35
-  defense: 8
-  speed: 9
-  critChance: 5
-  critDamage: 150
-  shield: 8
-  magicAttack: 0
-  skillPower: 0
+  stats:
+    maxHealth: 500
+    attack: 35
+    defense: 8
+    speed: 9
+    critChance: 5
+    critDamage: 150
+    shield: 8
+    magicAttack: 0
+    skillPower: 0
   behaviour: {fileID: 11400000, guid: cce309700d2e4a03866eb5a570d7c9a1, type: 2}
   skill: {fileID: 0}
-  abilities: []

@@ -14,15 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
   unitTypeId: rogue
   displayName: "\uACE0\uBE14\uB9B0 \uC554\uC0B4\uC790"
-  maxHealth: 70
-  attack: 25
-  defense: 0
-  speed: 14
-  critChance: 10
-  critDamage: 150
-  shield: 0
-  magicAttack: 0
-  skillPower: 0
+  stats:
+    maxHealth: 70
+    attack: 25
+    defense: 0
+    speed: 14
+    critChance: 10
+    critDamage: 150
+    shield: 0
+    magicAttack: 0
+    skillPower: 0
   behaviour: {fileID: 11400000, guid: 66d85b1568374e0aa3cab6e64c89091f, type: 2}
   skill: {fileID: 0}
-  abilities: []

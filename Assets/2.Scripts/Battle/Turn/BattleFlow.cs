@@ -8,7 +8,6 @@ public class BattleFlow : IBattleQuery
     private readonly BattleAttack attack;
     private readonly BattleSkillCaster skillCaster;
     private readonly RoundStartEffects roundStartEffects = new RoundStartEffects();
-    private readonly List<AttackResult> skillResults = new List<AttackResult>(BattleGrid.LineCount * BattleGrid.LaneCount); // 스킬마다 다시 채워 쓴다
     private readonly TurnOrder turnOrder = new TurnOrder();
 
     private int round;
@@ -138,18 +137,17 @@ public class BattleFlow : IBattleQuery
         return true;
     }
 
-    // results는 다음 스킬을 쓸 때 다시 채워지므로, 필요하면 그 전에 읽어 둔다.
-    public bool UseSkillWithCurrentUnit(GridPosition center, out IReadOnlyList<AttackResult> results)
+    // results: 비우고 맞은 유닛을 채움
+    public bool UseSkillWithCurrentUnit(GridPosition center, List<AttackResult> results)
     {
-        results = skillResults;
+        results.Clear();
         if (!CanUseSkillAt(center))
         {
             Debug.LogError($"스킬을 쓸 수 없음: {currentUnit?.Team} ID {currentUnit?.Id}, {center}, 남은 쿨타임 {currentUnit?.SkillCooldown}");
-            skillResults.Clear();
             return false;
         }
 
-        skillCaster.Cast(currentUnit, field, center, skillResults);
+        skillCaster.Cast(currentUnit, field, center, results);
         ResolveAfterAction();
         return true;
     }

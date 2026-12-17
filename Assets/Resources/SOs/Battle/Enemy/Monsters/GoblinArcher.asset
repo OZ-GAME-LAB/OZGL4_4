@@ -14,15 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
   unitTypeId: archer
   displayName: "\uACE0\uBE14\uB9B0 \uAD81\uC218"
-  maxHealth: 75
-  attack: 32
-  defense: 0
-  speed: 11
-  critChance: 5
-  critDamage: 150
-  shield: 0
-  magicAttack: 0
-  skillPower: 0
+  stats:
+    maxHealth: 75
+    attack: 32
+    defense: 0
+    speed: 11
+    critChance: 5
+    critDamage: 150
+    shield: 0
+    magicAttack: 0
+    skillPower: 0
   behaviour: {fileID: 11400000, guid: cce309700d2e4a03866eb5a570d7c9a1, type: 2}
   skill: {fileID: 0}
-  abilities: []

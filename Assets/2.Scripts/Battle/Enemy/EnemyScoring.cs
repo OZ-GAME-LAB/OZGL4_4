@@ -36,7 +36,7 @@ public static class EnemyScoring
 
     private static void ScoreAt(IBattleQuery battle, EnemyBehaviour behaviour, BattleUnit unit, GridPosition from, GridPosition at, ref Pick pick)
     {
-        bool isMove = !IsSame(from, at);
+        bool isMove = from != at;
         int teammateReach = 0;
         int guard = 0;
         if (isMove)
@@ -109,7 +109,7 @@ public static class EnemyScoring
             return false;
         }
 
-        return battle.TryGetPosition(target, out GridPosition targetPosition) && IsSame(targetPosition, cell);
+        return battle.TryGetPosition(target, out GridPosition targetPosition) && targetPosition == cell;
     }
 
     private static int GetReachChange(IBattleQuery battle, BattleUnit unit, GridPosition from, GridPosition to)
@@ -146,22 +146,17 @@ public static class EnemyScoring
     {
         if (swapped)
         {
-            if (IsSame(cell, from))
+            if (cell == from)
             {
                 cell = to;
             }
-            else if (IsSame(cell, to))
+            else if (cell == to)
             {
                 cell = from;
             }
         }
 
         return battle.GetTeammateAt(cell);
-    }
-
-    private static bool IsSame(GridPosition a, GridPosition b)
-    {
-        return a.Line == b.Line && a.Lane == b.Lane;
     }
 
     private static GridPosition GetCell(int index)
