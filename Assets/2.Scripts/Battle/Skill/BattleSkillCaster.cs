@@ -13,7 +13,28 @@ public class BattleSkillCaster
 
     public bool CanCast(BattleUnit caster, BattleField field)
     {
-        if (caster == null || caster.Data.Skill == null)
+        if (caster == null || !field.TryGetPosition(caster, out GridPosition position))
+        {
+            return false;
+        }
+
+        return CanCastFrom(caster, position);
+    }
+
+    public bool CanTarget(BattleUnit caster, BattleField field, GridPosition center)
+    {
+        return CanCast(caster, field) && caster.Data.Skill.CanTarget(field.GetOpponentGrid(caster.Team), center);
+    }
+
+    // from 칸에 있다고 가정 (적 AI용)
+    public bool CanTargetFrom(BattleUnit caster, BattleField field, GridPosition from, GridPosition center)
+    {
+        return caster != null && CanCastFrom(caster, from) && caster.Data.Skill.CanTarget(field.GetOpponentGrid(caster.Team), center);
+    }
+
+    private bool CanCastFrom(BattleUnit caster, GridPosition from)
+    {
+        if (caster.Data.Skill == null)
         {
             return false; // 스킬이 없음
         }
@@ -28,17 +49,7 @@ public class BattleSkillCaster
             return false;
         }
 
-        if (!field.TryGetPosition(caster, out GridPosition position))
-        {
-            return false;
-        }
-
-        return traits.CanAttackFrom(position.Line);
-    }
-
-    public bool CanTarget(BattleUnit caster, BattleField field, GridPosition center)
-    {
-        return CanCast(caster, field) && caster.Data.Skill.CanTarget(field.GetOpponentGrid(caster.Team), center);
+        return traits.CanAttackFrom(from.Line);
     }
 
     public int CountTargets(BattleUnit caster, BattleField field, GridPosition center)

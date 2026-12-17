@@ -11,13 +11,25 @@ public class BattleAttack
 
     public bool TryGetTarget(BattleUnit attacker, BattleField field, GridPosition targetPosition, out BattleUnit target)
     {
+        if (!field.TryGetPosition(attacker, out GridPosition from))
+        {
+            target = null;
+            return false;
+        }
+
+        return TryGetTargetFrom(attacker, field, from, targetPosition, out target);
+    }
+
+    // from 칸에 있다고 가정 (적 AI용)
+    public bool TryGetTargetFrom(BattleUnit attacker, BattleField field, GridPosition from, GridPosition targetPosition, out BattleUnit target)
+    {
         target = null;
         if (!traitTable.TryGetTraits(attacker.Data.UnitTypeId, out UnitTraits traits))
         {
             return false;
         }
 
-        if (!CanAttack(attacker, field, traits) || !BattleGrid.IsInside(targetPosition))
+        if (!traits.CanAttackFrom(from.Line) || !BattleGrid.IsInside(targetPosition))
         {
             return false;
         }
@@ -54,16 +66,6 @@ public class BattleAttack
     public bool CanAttackFrom(BattleUnit unit, GridPosition position)
     {
         if (unit == null || !traitTable.TryGetTraits(unit.Data.UnitTypeId, out UnitTraits traits))
-        {
-            return false;
-        }
-
-        return traits.CanAttackFrom(position.Line);
-    }
-
-    private bool CanAttack(BattleUnit unit, BattleField field, UnitTraits traits)
-    {
-        if (!field.TryGetPosition(unit, out GridPosition position))
         {
             return false;
         }

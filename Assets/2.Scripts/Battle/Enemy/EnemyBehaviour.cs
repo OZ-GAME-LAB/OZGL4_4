@@ -1,13 +1,59 @@
 using UnityEngine;
 
-public abstract class EnemyBehaviour : ScriptableObject
+// 점수 판정 AI: 성격은 가중치로, 특수 판단은 Score 덮어쓰기
+[CreateAssetMenu(fileName = "EnemyBehaviour", menuName = "Battle/Enemy AI/Enemy Behaviour")]
+public class EnemyBehaviour : ScriptableObject
 {
-    // 이동: 점수 판정 (EnemyMovement)
-    // TODO: 행동 고르기도 점수 판정으로 변경 예정
-    public virtual bool TryChooseMove(IBattleQuery battle, out GridPosition destination)
+    [Header("행동")]
+    [Tooltip("공격하거나 스킬을 쓰면 더한다. 넘기면 0. 아래 항목들을 다 더한 것보다 크게 둔다")]
+    [SerializeField] private int actWeight = 100000;
+    [Tooltip("스킬 후보면 더한다. 행동함만큼 주면 스킬을 쓸 수 있을 때 늘 스킬을 쓴다")]
+    [SerializeField] private int skillWeight;
+    [Tooltip("스킬이 맞히는 유닛 1명당 더한다")]
+    [SerializeField] private int skillHitWeight;
+
+    [Header("공격 대상")]
+    [Tooltip("대상의 남은 체력 1당 뺀다. 1이면 체력이 낮은 대상부터 친다")]
+    [SerializeField] private int lowHealthWeight;
+    [Tooltip("대상이 후열이면 더한다. 체력 차이보다 크게 두어야 후열부터 친다")]
+    [SerializeField] private int backLineWeight;
+
+    [Header("이동")]
+    [Tooltip("자리를 바꾼 동료가 공격할 수 있게 되면 더하고, 못 하게 되면 뺀다. 보통 행동함과 같게")]
+    [SerializeField] private int teammateReachWeight = 100000;
+    [Tooltip("앞이 빈 우리 후열 동료를 하나 더 막아 줄 때마다 더한다")]
+    [SerializeField] private int guardWeight;
+    [Tooltip("움직이지 않으면 더한다. 점수가 같을 때 제자리에 있게 한다")]
+    [SerializeField] private int stayWeight = 1;
+
+    public virtual EnemyAction ChooseAction(IBattleQuery battle)
     {
-        return EnemyMovement.TryPickBestMove(battle, 0, out destination);
+        return EnemyScoring.PickBest(battle, this);
     }
 
-    public abstract EnemyAction ChooseAction(IBattleQuery battle);
+    public virtual int Score(in EnemyCandidate candidate)
+    {
+        EnemyAction action = candidate.Action;
+        int score = action.HasMoved ? 0 : stayWeight;
+        score += candidate.TeammateReachChange * teammateReachWeight;
+        score += candidate.GuardChange * guardWeight;
+
+        switch (action.Type)
+        {
+            case EnemyActionType.Attack:
+                score += actWeight - candidate.Target.CurrentHealth * lowHealthWeight;
+                if (action.TargetPosition.Line == GridLine.Back)
+                {
+                    score += backLineWeight;
+                }
+
+                break;
+
+            case EnemyActionType.Skill:
+                score += actWeight + skillWeight + candidate.SkillHits * skillHitWeight;
+                break;
+        }
+
+        return score;
+    }
 }

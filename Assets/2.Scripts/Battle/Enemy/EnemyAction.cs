@@ -43,9 +43,14 @@ public readonly struct EnemyAction
         return new EnemyAction(EnemyActionType.Skill, targetPosition, false, default, default);
     }
 
-    internal EnemyAction WithMove(GridPosition from, GridPosition to)
+    public EnemyAction WithMove(GridPosition from, GridPosition to)
     {
         return new EnemyAction(type, targetPosition, true, from, to);
+    }
+
+    public EnemyAction WithoutMove()
+    {
+        return new EnemyAction(type, targetPosition, false, default, default);
     }
 
     public override string ToString()

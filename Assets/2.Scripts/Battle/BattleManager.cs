@@ -220,12 +220,18 @@ public class BattleManager : MonoBehaviour
             return true;
         }
 
-        bool moved = TryMoveEnemy(behaviour, out GridPosition moveFrom, out GridPosition moveTo);
         EnemyAction chosen = behaviour.ChooseAction(flow);
-        if (moved)
+        if (chosen.HasMoved)
         {
-            action = action.WithMove(moveFrom, moveTo);
-            chosen = chosen.WithMove(moveFrom, moveTo);
+            if (TryMoveEnemy(behaviour, chosen.MoveTo, out GridPosition moveFrom))
+            {
+                action = action.WithMove(moveFrom, chosen.MoveTo);
+                chosen = chosen.WithMove(moveFrom, chosen.MoveTo);
+            }
+            else
+            {
+                chosen = chosen.WithoutMove();
+            }
         }
 
         switch (chosen.Type)
@@ -263,14 +269,9 @@ public class BattleManager : MonoBehaviour
         }
     }
 
-    private bool TryMoveEnemy(EnemyBehaviour behaviour, out GridPosition from, out GridPosition to)
+    private bool TryMoveEnemy(EnemyBehaviour behaviour, GridPosition to, out GridPosition from)
     {
         from = default;
-        if (!behaviour.TryChooseMove(flow, out to))
-        {
-            return false;
-        }
-
         if (!flow.CanMoveCurrentUnit(to))
         {
             Debug.LogError($"{behaviour.name}이(가) 갈 수 없는 칸을 골라 이동을 건너뜀: {to}", behaviour);

@@ -9,6 +9,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fcda47453d0246d39ad9a20e3b711d5f, type: 3}
+  m_Script: {fileID: 11500000, guid: 78ab1cf7fd4d4e8c87bbc21c7bf00f41, type: 3}
   m_Name: SupportBehaviour
-  m_EditorClassIdentifier: Assembly-CSharp::SupportBehaviour
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyBehaviour
+  actWeight: 100000
+  skillWeight: 0
+  skillHitWeight: 0
+  lowHealthWeight: 0
+  backLineWeight: 0
+  teammateReachWeight: 100000
+  guardWeight: 5
+  stayWeight: 1

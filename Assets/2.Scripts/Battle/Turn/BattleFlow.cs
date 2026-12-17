@@ -68,6 +68,17 @@ public class BattleFlow : IBattleQuery
         return attack.TryGetTarget(currentUnit, field, targetPosition, out target);
     }
 
+    public bool TryGetAttackTargetFrom(GridPosition from, GridPosition targetPosition, out BattleUnit target)
+    {
+        if (currentUnit == null)
+        {
+            target = null;
+            return false;
+        }
+
+        return attack.TryGetTargetFrom(currentUnit, field, from, targetPosition, out target);
+    }
+
     public bool TryGetPosition(BattleUnit unit, out GridPosition position)
     {
         return field.TryGetPosition(unit, out position);
@@ -96,6 +107,11 @@ public class BattleFlow : IBattleQuery
     public bool CanUseSkillAt(GridPosition center)
     {
         return currentUnit != null && skillCaster.CanTarget(currentUnit, field, center);
+    }
+
+    public bool CanUseSkillAtFrom(GridPosition from, GridPosition center)
+    {
+        return currentUnit != null && skillCaster.CanTargetFrom(currentUnit, field, from, center);
     }
 
     public int CountSkillTargets(GridPosition center)
