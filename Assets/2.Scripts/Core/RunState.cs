@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BlackjackRoguelike.Relics;
 
 public sealed class RunState
@@ -7,6 +8,7 @@ public sealed class RunState
     private readonly List<OwnedUnit> ownedUnits = new List<OwnedUnit>();
     private readonly List<RelicDataSO> ownedRelics = new List<RelicDataSO>();
     private readonly SuitSealRelic suitSeals = new SuitSealRelic();
+    private readonly List<(string UnitId, GridPosition Slot)> startingFormation = new();
 
     public int RoundNumber { get; private set; } = 1;
     public int Chips { get; private set; }
@@ -38,6 +40,30 @@ public sealed class RunState
     }
 
     public Suit GetEffectiveSuit(CardInstance card) => suitSeals.GetEffectiveSuit(card);
+
+    internal void RememberStartingFormation(BattleDeployment deployment)
+    {
+        startingFormation.Clear();
+        foreach (BattleUnit unit in deployment.DeployedUnits)
+        {
+            if (deployment.Grid.TryGetPosition(unit, out GridPosition slot))
+            {
+                startingFormation.Add((unit.Id, slot));
+            }
+        }
+    }
+
+    internal void RestoreStartingFormation(BattleDeployment deployment)
+    {
+        foreach (var (unitId, slot) in startingFormation)
+        {
+            BattleUnit unit = deployment.Units.FirstOrDefault(candidate => candidate.Id == unitId);
+            if (unit != null)
+            {
+                deployment.Place(unit, slot);
+            }
+        }
+    }
 
     public bool OwnsRelic(RelicDataSO relic) =>
         relic != null && ownedRelics.Exists(owned => owned.RelicId == relic.RelicId);
