@@ -17,6 +17,7 @@ namespace BlackjackRoguelike.Relics
         [Tooltip("유물마다 고유한 ID를 지정한다. 배포 후에도 같은 ID를 사용한다.")]
         [SerializeField] private string relicId;
         [SerializeField] private string displayName;
+        [SerializeField] private Sprite icon;
         [SerializeField] private RelicRarity rarity;
         [SerializeField, Min(0)] private int shopPrice;
         [SerializeField, TextArea] private string effectDescription;
@@ -24,6 +25,7 @@ namespace BlackjackRoguelike.Relics
 
         public string RelicId => relicId;
         public string DisplayName => displayName;
+        public Sprite Icon => icon;
         public RelicRarity Rarity => rarity;
         public int ShopPrice => shopPrice;
         public string EffectDescription => effectDescription;
