@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 public class BattleAttack
 {
     private readonly DamageSettings settings;
@@ -11,13 +13,25 @@ public class BattleAttack
 
     public bool TryGetTarget(BattleUnit attacker, BattleField field, GridPosition targetPosition, out BattleUnit target)
     {
+        if (!field.TryGetPosition(attacker, out GridPosition from))
+        {
+            target = null;
+            return false;
+        }
+
+        return TryGetTargetFrom(attacker, field, from, targetPosition, out target);
+    }
+
+    // from 칸에 있다고 가정 (적 AI용)
+    public bool TryGetTargetFrom(BattleUnit attacker, BattleField field, GridPosition from, GridPosition targetPosition, out BattleUnit target)
+    {
         target = null;
         if (!traitTable.TryGetTraits(attacker.Data.UnitTypeId, out UnitTraits traits))
         {
             return false;
         }
 
-        if (!CanAttack(attacker, field, traits) || !BattleGrid.IsInside(targetPosition))
+        if (!traits.CanAttackFrom(from.Line) || !BattleGrid.IsInside(targetPosition))
         {
             return false;
         }
@@ -43,39 +57,33 @@ public class BattleAttack
         return true;
     }
 
-    public AttackResult Attack(BattleUnit attacker, BattleUnit target)
+    // results 뒤에 더한다: 피해 한 줄, 맞은 유닛이 살아 있고 반격 자세면 반격 한 줄(Target = 공격한 유닛).
+    // 쓰러짐 처리는 BattleFlow가 한다.
+    public void Attack(BattleUnit attacker, BattleUnit target, List<AttackResult> results)
     {
         bool isCritical = DamageCalculator.RollCritical(attacker);
         int damage = DamageCalculator.Calculate(attacker, target, isCritical, settings);
         target.TakeDamage(damage);
-        return new AttackResult(target, damage, isCritical);
+        results.Add(new AttackResult(target, damage, isCritical));
+
+        bool canCounter = !target.IsDead && target.IsInCounterStance;
+        if (!canCounter)
+        {
+            return;
+        }
+
+        int counterDamage = DamageCalculator.CalculateCounter(damage, target.CounterPercent, target.Team, settings);
+        attacker.TakeDamage(counterDamage);
+        results.Add(AttackResult.Countered(attacker, counterDamage));
     }
 
-    private bool CanAttack(BattleUnit unit, BattleField field, UnitTraits traits)
+    public bool CanAttackFrom(BattleUnit unit, GridPosition position)
     {
-        if (!field.TryGetPosition(unit, out GridPosition position))
+        if (unit == null || !traitTable.TryGetTraits(unit.Data.UnitTypeId, out UnitTraits traits))
         {
             return false;
         }
 
-        return position.Line == GridLine.Front || traits.CanAttackFromBack;
+        return traits.CanAttackFrom(position.Line);
     }
-}
-
-public readonly struct AttackResult
-{
-    private readonly BattleUnit target;
-    private readonly int damage;
-    private readonly bool isCritical;
-
-    public AttackResult(BattleUnit target, int damage, bool isCritical)
-    {
-        this.target = target;
-        this.damage = damage;
-        this.isCritical = isCritical;
-    }
-
-    public BattleUnit Target { get { return target; } }
-    public int Damage { get { return damage; } }
-    public bool IsCritical { get { return isCritical; } }
 }

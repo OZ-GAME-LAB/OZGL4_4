@@ -27,20 +27,17 @@ public static class CombatValueCalculator
         int magicAttack = Round(intelligence * table.MagicAttackPerIntelligence);
         float skillPower = intelligence * table.SkillPowerPerIntelligence;
 
-        data = new BattleUnitData(
-            id: unit.InstanceId.ToString(),
-            unitTypeId: unit.UnitTypeId,
-            displayName: displayName,
+        CombatStats stats = new CombatStats(
             maxHealth: maxHealth,
             attack: attack,
             defense: defense,
             speed: speed,
             critChance: critChance,
             critDamage: critDamage,
-            magicAttack: magicAttack,
-            skillPower: skillPower,
             shield: shield,
-            skill: skill);
+            magicAttack: magicAttack,
+            skillPower: skillPower);
+        data = new BattleUnitData(unit.InstanceId.ToString(), unit.UnitTypeId, displayName, stats, skill);
         return true;
     }
 

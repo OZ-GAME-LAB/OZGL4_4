@@ -20,4 +20,9 @@ public struct UnitTraits
     public readonly bool CanAttackFromBack { get { return canAttackFromBack; } }
     public readonly bool IgnoresFrontUnit { get { return ignoresFrontUnit; } }
     public readonly BattleSkill Skill { get { return skill; } }
+
+    public readonly bool CanAttackFrom(GridLine line)
+    {
+        return line == GridLine.Front || canAttackFromBack;
+    }
 }

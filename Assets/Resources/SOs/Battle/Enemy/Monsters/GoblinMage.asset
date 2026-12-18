@@ -14,15 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
   unitTypeId: mage
   displayName: "\uACE0\uBE14\uB9B0 \uB9C8\uBC95\uC0AC"
-  maxHealth: 40
-  attack: 10
-  defense: 0
-  speed: 10
-  critChance: 0
-  critDamage: 150
-  shield: 0
-  magicAttack: 10
-  skillPower: 0
+  stats:
+    maxHealth: 60
+    attack: 14
+    defense: 0
+    speed: 10
+    critChance: 0
+    critDamage: 150
+    shield: 0
+    magicAttack: 15
+    skillPower: 0
   behaviour: {fileID: 11400000, guid: 1b0f5db0aa614e618c64aad85370c482, type: 2}
   skill: {fileID: 11400000, guid: 61a862d8d87c417da24ee76eec9f55ba, type: 2}
-  abilities: []

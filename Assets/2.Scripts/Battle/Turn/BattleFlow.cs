@@ -8,8 +8,8 @@ public class BattleFlow : IBattleQuery
     private readonly BattleAttack attack;
     private readonly BattleSkillCaster skillCaster;
     private readonly RoundStartEffects roundStartEffects = new RoundStartEffects();
-    private readonly List<AttackResult> skillResults = new List<AttackResult>(BattleGrid.LineCount * BattleGrid.LaneCount); // 스킬마다 다시 채워 쓴다
     private readonly TurnOrder turnOrder = new TurnOrder();
+    private readonly List<AttackResult> legacyResults = new List<AttackResult>(2); // 옛 AttackWithCurrentUnit 전용
 
     private int round;
     private BattleUnit currentUnit;
@@ -68,9 +68,35 @@ public class BattleFlow : IBattleQuery
         return attack.TryGetTarget(currentUnit, field, targetPosition, out target);
     }
 
+    public bool TryGetAttackTargetFrom(GridPosition from, GridPosition targetPosition, out BattleUnit target)
+    {
+        if (currentUnit == null)
+        {
+            target = null;
+            return false;
+        }
+
+        return attack.TryGetTargetFrom(currentUnit, field, from, targetPosition, out target);
+    }
+
     public bool TryGetPosition(BattleUnit unit, out GridPosition position)
     {
         return field.TryGetPosition(unit, out position);
+    }
+
+    public BattleUnit GetTeammateAt(GridPosition position)
+    {
+        if (currentUnit == null || !BattleGrid.IsInside(position))
+        {
+            return null;
+        }
+
+        return field.GetGrid(currentUnit.Team).GetUnit(position);
+    }
+
+    public bool CanAttackFrom(BattleUnit unit, GridPosition position)
+    {
+        return attack.CanAttackFrom(unit, position);
     }
 
     public bool CanUseSkill()
@@ -83,6 +109,11 @@ public class BattleFlow : IBattleQuery
         return currentUnit != null && skillCaster.CanTarget(currentUnit, field, center);
     }
 
+    public bool CanUseSkillAtFrom(GridPosition from, GridPosition center)
+    {
+        return currentUnit != null && skillCaster.CanTargetFrom(currentUnit, field, from, center);
+    }
+
     public int CountSkillTargets(GridPosition center)
     {
         if (currentUnit == null)
@@ -93,32 +124,41 @@ public class BattleFlow : IBattleQuery
         return skillCaster.CountTargets(currentUnit, field, center);
     }
 
-    public bool AttackWithCurrentUnit(GridPosition targetPosition, out AttackResult result)
+    // results: 비우고 채움. [0] = 맞은 유닛의 피해, 반격이 있으면 [1] = 공격한 유닛이 받은 반격
+    public bool AttackWithCurrentUnit(GridPosition targetPosition, List<AttackResult> results)
     {
+        results.Clear();
         if (!TryGetAttackTarget(targetPosition, out BattleUnit target))
         {
             Debug.LogError($"공격할 수 없음: {currentUnit?.Team} ID {currentUnit?.Id}, {targetPosition}");
-            result = default;
             return false;
         }
 
-        result = attack.Attack(currentUnit, target);
+        attack.Attack(currentUnit, target, results);
         ResolveAfterAction();
         return true;
     }
 
-    // results는 다음 스킬을 쓸 때 다시 채워지므로, 필요하면 그 전에 읽어 둔다.
-    public bool UseSkillWithCurrentUnit(GridPosition center, out IReadOnlyList<AttackResult> results)
+    // 옛 모양 (코어 데모용). 피해 줄만 돌려준다. 반격은 일어나지만 결과에는 안 담긴다.
+    [Obsolete("AttackWithCurrentUnit(targetPosition, List<AttackResult> results)를 쓸 것")]
+    public bool AttackWithCurrentUnit(GridPosition targetPosition, out AttackResult result)
     {
-        results = skillResults;
+        bool attacked = AttackWithCurrentUnit(targetPosition, legacyResults);
+        result = attacked ? legacyResults[0] : default;
+        return attacked;
+    }
+
+    // results: 비우고 채움(스킬을 맞거나 받은 유닛마다 한 줄)
+    public bool UseSkillWithCurrentUnit(GridPosition center, List<AttackResult> results)
+    {
+        results.Clear();
         if (!CanUseSkillAt(center))
         {
             Debug.LogError($"스킬을 쓸 수 없음: {currentUnit?.Team} ID {currentUnit?.Id}, {center}, 남은 쿨타임 {currentUnit?.SkillCooldown}");
-            skillResults.Clear();
             return false;
         }
 
-        skillCaster.Cast(currentUnit, field, center, skillResults);
+        skillCaster.Cast(currentUnit, field, center, results);
         ResolveAfterAction();
         return true;
     }

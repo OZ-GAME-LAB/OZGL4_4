@@ -29,6 +29,20 @@ public static class DamageCalculator
         return ApplyDefense(damage, caster.Team, target, settings);
     }
 
+    // 물리 스킬 피해: 공격력 × 위력% 뒤 방어를 적용한다. 치명타는 없다.
+    public static int CalculatePhysicalSkill(BattleUnit caster, BattleUnit target, float power, DamageSettings settings)
+    {
+        float damage = caster.Data.Attack * power / 100f;
+        return ApplyDefense(damage, caster.Team, target, settings);
+    }
+
+    // 반격 피해: 이번에 받은 피해 × 반격 세기%. 방어는 보지 않는다.
+    public static int CalculateCounter(int receivedDamage, float counterPercent, BattleTeam counterTeam, DamageSettings settings)
+    {
+        float damage = receivedDamage * counterPercent / 100f;
+        return Mathf.Max(RoundForPlayer(damage, counterTeam), settings.MinDamage);
+    }
+
     private static int ApplyDefense(float damage, BattleTeam attackerTeam, BattleUnit target, DamageSettings settings)
     {
         float defenseConstant = settings.DefenseConstant;

@@ -71,12 +71,12 @@ public class EnemyParty
             return false;
         }
 
-        if (!IsValidEnemy(enemy, traitTable))
+        if (!IsValidEnemy(enemy, traitTable, out UnitTraits traits))
         {
             return false;
         }
 
-        BattleUnit unit = new BattleUnit(enemy.CreateUnitData($"enemy-{index + 1}"), BattleTeam.Enemy);
+        BattleUnit unit = new BattleUnit(enemy.CreateUnitData($"enemy-{index + 1}", traits.Skill), BattleTeam.Enemy);
         if (!grid.Place(unit, slot.Position))
         {
             Debug.LogError($"계획 {index}번째 {enemy.name}을(를) 놓지 못함: {slot.Position}", enemy);
@@ -88,7 +88,7 @@ public class EnemyParty
         return true;
     }
 
-    private static bool IsValidEnemy(EnemyDefinition enemy, UnitTraitTable traitTable)
+    private static bool IsValidEnemy(EnemyDefinition enemy, UnitTraitTable traitTable, out UnitTraits traits)
     {
         bool isValid = true;
         if (enemy.Behaviour == null)
@@ -103,7 +103,7 @@ public class EnemyParty
             isValid = false;
         }
 
-        if (!traitTable.TryGetTraits(enemy.UnitTypeId, out _))
+        if (!traitTable.TryGetTraits(enemy.UnitTypeId, out traits))
         {
             isValid = false;
         }
