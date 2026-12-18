@@ -20,6 +20,8 @@ public class UIBlackjackManager : MonoBehaviour
     [Header("µô·¯ÀÇ ÆÐ ¸®½ºÆ®")]
     [SerializeField] private List<GameObject> dealerHandList;
 
+
+
     //½ÃÄö½º Ä³½Ì
     private void Awake()
     {
@@ -123,6 +125,7 @@ public class UIBlackjackManager : MonoBehaviour
         cardRect.anchoredPosition = new Vector2((gameObjects.Count-2) * 150, handRect.anchoredPosition.y);
 
     }
+
 
     private void ClearField(BlackjackState state)
     {

@@ -13,18 +13,22 @@ public enum BlackjackState { None, Preparation, PlayerTurn, DealerTurn, Showdown
 
 public class BlackjackManager : MonoBehaviour
 {
-    public static BlackjackManager Instance {get; private set;}
+    public static BlackjackManager Instance { get; private set; }
 
     [Header("딜러 AI")]
     [SerializeField] private DealerAI dealerAI;
-   
+
     [SerializeField] private DeckManager deckManager;
 
     [Header("현재 블랙잭 상태")]
     [SerializeField] private BlackjackState currentState = BlackjackState.None;
 
+    [Header("이번 블랙잭 결과")]
+    [SerializeField] private BlackjackResult currentResult = BlackjackResult.None;
+
     public event Action<BlackjackState> BlackjackStateChanged;
 
+    //추후에 배팅 기능이 들어갈 때, int형 매개변수도 같이 건네야 할 것
     public event Action<BlackjackResult> BlackjackResultEvent;
     public BlackjackState CurrentState => currentState;
 
@@ -38,7 +42,7 @@ public class BlackjackManager : MonoBehaviour
     public void StartBlackjack()
     {
         //이 조건문 어떻게 바꿔야 할지?
-        if(currentState == BlackjackState.Preparation || currentState == BlackjackState.PlayerTurn || currentState == BlackjackState.DealerTurn || currentState == BlackjackState.Showdown)
+        if (currentState == BlackjackState.Preparation || currentState == BlackjackState.PlayerTurn || currentState == BlackjackState.DealerTurn || currentState == BlackjackState.Showdown)
         {
             Debug.Log("[BlackjackManager] : 현재 플레이 중입니다.");
             return;
@@ -55,14 +59,14 @@ public class BlackjackManager : MonoBehaviour
         ChangeState(BlackjackState.None);
 
         //None으로 이벤트 발행하여 정리
-        BlackjackResultEvent?.Invoke(BlackjackResult.None);
+        ChangeResult(BlackjackResult.None);
 
         ChangeState(BlackjackState.Preparation);
 
         ReturnAllCard();
         deckManager.ShuffleDeck();
 
-        if(!InitialHit())
+        if (!InitialHit())
         {
             return;
         }
@@ -95,7 +99,7 @@ public class BlackjackManager : MonoBehaviour
         if (deckManager.PlayerHand.CurrentSum >= 21)
         {
             PlayerStand();
-         
+
         }
     }
 
@@ -109,7 +113,11 @@ public class BlackjackManager : MonoBehaviour
 
         ChangeState(BlackjackState.DealerTurn);
 
-        dealerAI.DealerTurn(currentState);
+        if (dealerAI != null)
+        {
+
+            dealerAI.DealerTurn(currentState);
+        }
 
         ChangeState(BlackjackState.Showdown);
 
@@ -125,11 +133,11 @@ public class BlackjackManager : MonoBehaviour
 
         BlackjackResult result;
 
-        if(playerHand.IsBust)
+        if (playerHand.IsBust)
         {
             result = BlackjackResult.DealerWin;
         }
-        else if(dealerHand.IsBust)
+        else if (dealerHand.IsBust)
         {
             result = BlackjackResult.PlayerWin;
         }
@@ -229,9 +237,19 @@ public class BlackjackManager : MonoBehaviour
         }
 
 
-        BlackjackResultEvent?.Invoke(result);
+        ChangeResult(result);
         //ReturnAllCard();
         ChangeState(BlackjackState.None);
+    }
+
+    //모든 카드를 덱으로 되돌리고, 덱을 1회 셔플하며, 상태를 None으로 바꿔 정리함
+    public void ConfirmResult()
+    {
+        ReturnAllCard();
+        deckManager.ShuffleDeck();
+        ChangeResult(BlackjackResult.None);
+        ChangeState(BlackjackState.None);
+
     }
 
 
@@ -307,6 +325,15 @@ public class BlackjackManager : MonoBehaviour
         //이벤트 호출
         BlackjackStateChanged?.Invoke(currentState);
 
+    }
+
+    private void ChangeResult(BlackjackResult result)
+    {
+        if (currentResult == result) return;
+
+        currentResult = result;
+
+        BlackjackResultEvent?.Invoke(result);
     }
 
 }
