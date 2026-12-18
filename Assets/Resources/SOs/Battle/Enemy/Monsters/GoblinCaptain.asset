@@ -15,7 +15,7 @@ MonoBehaviour:
   unitTypeId: warrior
   displayName: "\uACE0\uBE14\uB9B0 \uB300\uC7A5"
   stats:
-    maxHealth: 500
+    maxHealth: 400
     attack: 35
     defense: 8
     speed: 9

@@ -15,8 +15,8 @@ MonoBehaviour:
   unitTypeId: archer
   displayName: "\uACE0\uBE14\uB9B0 \uAD81\uC218"
   stats:
-    maxHealth: 75
-    attack: 32
+    maxHealth: 105
+    attack: 45
     defense: 0
     speed: 11
     critChance: 5

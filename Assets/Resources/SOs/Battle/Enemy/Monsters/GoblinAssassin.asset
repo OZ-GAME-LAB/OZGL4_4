@@ -15,8 +15,8 @@ MonoBehaviour:
   unitTypeId: rogue
   displayName: "\uACE0\uBE14\uB9B0 \uC554\uC0B4\uC790"
   stats:
-    maxHealth: 70
-    attack: 25
+    maxHealth: 100
+    attack: 35
     defense: 0
     speed: 14
     critChance: 10
