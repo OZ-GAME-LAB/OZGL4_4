@@ -136,3 +136,9 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Team-only paid assets and SPUM's default editor output
+/Assets/Resources/TeamPaidAssets/
+/Assets/Resources/TeamPaidAssets.meta
+/Assets/SPUM/
+/Assets/SPUM.meta
