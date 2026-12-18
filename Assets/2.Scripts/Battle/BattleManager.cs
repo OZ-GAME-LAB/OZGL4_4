@@ -23,6 +23,7 @@ public class BattleManager : MonoBehaviour
     private BattleDeployment deployment;
     private EnemyParty enemies;
     private BattleFlow flow;
+    private EnemyTurnRunner enemyTurnRunner;
     private Guid roundId; // 배치를 시작한 코어 라운드. 전투 시작·결과를 알릴 때 돌려준다.
     private readonly List<AttackResult> legacyResults = new List<AttackResult>(BattleSkill.MaxAreaSize); // 옛 PlayEnemyTurn 전용
 
@@ -197,11 +198,12 @@ public class BattleManager : MonoBehaviour
         BattleField field = new BattleField(deployment.Grid, deployment.DeployedUnits, enemies.Grid, enemies.Units);
         flow = new BattleFlow(field, attack, skillCaster);
         flow.Finished += OnFlowFinished;
+        enemyTurnRunner = new EnemyTurnRunner(flow, enemies);
         return true;
     }
 
-    // 적 차례가 아니면 false. 그 밖엔 늘 차례가 넘어감
-    // results: 비우고 맞은 유닛을 채움
+    // 적 차례가 아니면 false. 그 밖엔 늘 차례가 넘어간다.
+    // results: 비우고 채움(공격이면 피해 한 줄 + 반격이 있으면 반격 한 줄)
     public bool PlayEnemyTurn(out EnemyAction action, List<AttackResult> results)
     {
         action = EnemyAction.Pass();
@@ -211,66 +213,14 @@ public class BattleManager : MonoBehaviour
             return false;
         }
 
-        results.Clear();
-        if (!IsEnemyTurn)
+        if (enemyTurnRunner == null)
         {
-            Debug.LogError("적 차례가 아닌데 적 행동을 실행하려 함", this);
+            results.Clear();
+            Debug.LogError("전투 중이 아닌데 적 행동을 실행하려 함", this);
             return false;
         }
 
-        if (!enemies.TryGetBehaviour(flow.CurrentUnit, out EnemyBehaviour behaviour))
-        {
-            flow.EndTurn();
-            return true;
-        }
-
-        EnemyAction chosen = behaviour.ChooseAction(flow);
-        if (chosen.HasMoved)
-        {
-            if (TryMoveEnemy(behaviour, chosen.MoveTo, out GridPosition moveFrom))
-            {
-                action = action.WithMove(moveFrom, chosen.MoveTo);
-                chosen = chosen.WithMove(moveFrom, chosen.MoveTo);
-            }
-            else
-            {
-                chosen = chosen.WithoutMove();
-            }
-        }
-
-        // 못 하는 행동이면 에러 남기고 넘김 (차례 멈춤 방지)
-        switch (chosen.Type)
-        {
-            case EnemyActionType.Attack:
-                if (!flow.TryGetAttackTarget(chosen.TargetPosition, out _))
-                {
-                    Debug.LogError($"{behaviour.name}이(가) 칠 수 없는 칸을 골라 차례를 넘김: {chosen}", behaviour);
-                    flow.EndTurn();
-                    return true;
-                }
-
-                flow.AttackWithCurrentUnit(chosen.TargetPosition, out AttackResult attackResult);
-                results.Add(attackResult);
-                action = chosen;
-                return true;
-
-            case EnemyActionType.Skill:
-                if (!flow.CanUseSkillAt(chosen.TargetPosition))
-                {
-                    Debug.LogError($"{behaviour.name}이(가) 쓸 수 없는 스킬 칸을 골라 차례를 넘김: {chosen}", behaviour);
-                    flow.EndTurn();
-                    return true;
-                }
-
-                flow.UseSkillWithCurrentUnit(chosen.TargetPosition, results);
-                action = chosen;
-                return true;
-
-            default:
-                action = chosen;
-                flow.EndTurn();
-                return true;
-        }
+        return enemyTurnRunner.PlayTurn(out action, results);
     }
 
     // 옛 모양 (코어 데모용). results는 다음 차례에 덮어씀
@@ -279,20 +229,6 @@ public class BattleManager : MonoBehaviour
     {
         results = legacyResults;
         return PlayEnemyTurn(out action, legacyResults);
-    }
-
-    private bool TryMoveEnemy(EnemyBehaviour behaviour, GridPosition to, out GridPosition from)
-    {
-        from = default;
-        if (!flow.CanMoveCurrentUnit(to))
-        {
-            Debug.LogError($"{behaviour.name}이(가) 갈 수 없는 칸을 골라 이동을 건너뜀: {to}", behaviour);
-            return false;
-        }
-
-        flow.TryGetPosition(flow.CurrentUnit, out from);
-        flow.MoveCurrentUnit(to);
-        return true;
     }
 
     public void EndBattle()
@@ -305,6 +241,7 @@ public class BattleManager : MonoBehaviour
         deployment = null;
         enemies = null;
         flow = null;
+        enemyTurnRunner = null;
     }
 
     private void OnFlowFinished(BattleResult result)

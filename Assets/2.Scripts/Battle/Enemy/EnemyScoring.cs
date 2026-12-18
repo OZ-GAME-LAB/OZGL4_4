@@ -71,6 +71,8 @@ public static class EnemyScoring
             GridPosition cell = GetCell(i);
             if (battle.CanUseSkillAtFrom(at, cell))
             {
+                // 맞히는 수는 옮기기 전 판으로 센다. 지금 스킬은 시전자 자리와 상관없어 괜찮지만,
+                // 자리에 따라 범위가 바뀌는 우리 편 스킬이 생기면 옮긴 뒤 판으로 세는 IBattleQuery 함수가 필요하다.
                 int hits = battle.CountSkillTargets(cell);
                 Consider(behaviour, new EnemyCandidate(WithMove(EnemyAction.Skill(cell), isMove, from, at), null, hits, teammateReach, guard), ref pick);
             }

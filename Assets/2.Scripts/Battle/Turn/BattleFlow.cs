@@ -9,6 +9,7 @@ public class BattleFlow : IBattleQuery
     private readonly BattleSkillCaster skillCaster;
     private readonly RoundStartEffects roundStartEffects = new RoundStartEffects();
     private readonly TurnOrder turnOrder = new TurnOrder();
+    private readonly List<AttackResult> legacyResults = new List<AttackResult>(2); // 옛 AttackWithCurrentUnit 전용
 
     private int round;
     private BattleUnit currentUnit;
@@ -123,21 +124,31 @@ public class BattleFlow : IBattleQuery
         return skillCaster.CountTargets(currentUnit, field, center);
     }
 
-    public bool AttackWithCurrentUnit(GridPosition targetPosition, out AttackResult result)
+    // results: 비우고 채움. [0] = 맞은 유닛의 피해, 반격이 있으면 [1] = 공격한 유닛이 받은 반격
+    public bool AttackWithCurrentUnit(GridPosition targetPosition, List<AttackResult> results)
     {
+        results.Clear();
         if (!TryGetAttackTarget(targetPosition, out BattleUnit target))
         {
             Debug.LogError($"공격할 수 없음: {currentUnit?.Team} ID {currentUnit?.Id}, {targetPosition}");
-            result = default;
             return false;
         }
 
-        result = attack.Attack(currentUnit, target);
+        attack.Attack(currentUnit, target, results);
         ResolveAfterAction();
         return true;
     }
 
-    // results: 비우고 맞은 유닛을 채움
+    // 옛 모양 (코어 데모용). 피해 줄만 돌려준다. 반격은 일어나지만 결과에는 안 담긴다.
+    [Obsolete("AttackWithCurrentUnit(targetPosition, List<AttackResult> results)를 쓸 것")]
+    public bool AttackWithCurrentUnit(GridPosition targetPosition, out AttackResult result)
+    {
+        bool attacked = AttackWithCurrentUnit(targetPosition, legacyResults);
+        result = attacked ? legacyResults[0] : default;
+        return attacked;
+    }
+
+    // results: 비우고 채움(스킬을 맞거나 받은 유닛마다 한 줄)
     public bool UseSkillWithCurrentUnit(GridPosition center, List<AttackResult> results)
     {
         results.Clear();
