@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -27,6 +28,9 @@ public class DeckManager : MonoBehaviour
     [SerializeField] private CardDataSO debugCard;
     [SerializeField] private bool debugCardOpened = true;
 
+
+    //패와 카드 인스턴스로 발행하는 이벤트
+    public event Action<Hand, CardInstance> OnHandChanged;
 
 
     public DeckBase Deck => deck;
@@ -116,6 +120,10 @@ public class DeckManager : MonoBehaviour
 
         //2. 매개변수에 해당하는 패에 추가
         hand.AddCardToHand(drawnCard);
+
+        //3. 특정 패에 특정 카드가 추가되었다는 이벤트 발행
+        OnHandChanged?.Invoke(hand, drawnCard);
+
         return drawnCard;
     }
 

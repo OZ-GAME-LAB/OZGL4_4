@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class UIBlackjackManager : MonoBehaviour
@@ -5,10 +6,46 @@ public class UIBlackjackManager : MonoBehaviour
     [Header("카드 프리팹 원본")]
     [SerializeField] private CardVisualizer cardVisualizer;
 
-    [Header("패")]
-    [SerializeField] private RectTransform playerHand;
-    [SerializeField] private RectTransform dealerHand;
+    [Header("덱, 패 위치")]
+    [SerializeField] private RectTransform deckPos;
+    [SerializeField] private RectTransform playerHandPos;
+    [SerializeField] private RectTransform dealerHandPos;
 
+    [Header("생성한 카드 리스트")]
+    [SerializeField] private List<GameObject> copiedPrefabs;
+
+    [Header("플레이어의 패 리스트")]
+    [SerializeField] private List<GameObject> playerHandList;
+
+    [Header("딜러의 패 리스트")]
+    [SerializeField] private List<GameObject> dealerHandList;
+
+
+
+    //시퀀스 캐싱
+    private void Awake()
+    {
+        
+    }
+
+
+    //이벤트 구독
+    private void Start()
+    {
+        if (BlackjackManager.Instance != null)
+        {
+            BlackjackManager.Instance.DeckManager.OnHandChanged += CreateCard;
+            BlackjackManager.Instance.BlackjackStateChanged += ClearField;
+        }
+
+        
+    }
+
+    private void OnDisable()
+    {
+        BlackjackManager.Instance.DeckManager.OnHandChanged -= CreateCard;
+        BlackjackManager.Instance.BlackjackStateChanged -= ClearField;
+    }
 
     public void OnClickedStartBlackjackButton()
     {
@@ -24,4 +61,92 @@ public class UIBlackjackManager : MonoBehaviour
     {
         BlackjackManager.Instance.PlayerStand();
     }
+
+    //DeckManager의 이벤트를 구독하여, 발행됐을 때 카드를 만들고 해당 위치로 이동시킬? 메서드
+    private void CreateCard(Hand hand, CardInstance cardInstance)
+    {
+        Debug.Log("[UIBlackjackManager] : 카드 프리팹 생성을 시도합니다.");
+
+
+        //여기서 검증해야 하는데?
+        if (deckPos == null || playerHandPos == null || dealerHandPos == null)
+        {
+            //Debug.Log("[UIBlackjackManager] : 카드 프리팹 생성 및 이동을 위한 위치가 비어있습니다");
+            return;
+        }
+
+        CardVisualizer copiedPrefab = Instantiate(cardVisualizer, deckPos.anchoredPosition, Quaternion.identity);
+        copiedPrefab.Initialize(cardInstance);
+
+        Debug.Log("[UIBlackjackManager] : 생성 및 초기화를 완료했습니다.");
+
+        if (hand == BlackjackManager.Instance.DeckManager.PlayerHand)
+        {
+            //이동 메서드
+            playerHandList.Add(copiedPrefab.gameObject);
+            copiedPrefab.transform.SetParent(playerHandPos.transform, false);
+            MoveCardToHand(playerHandPos, copiedPrefab, playerHandList);
+
+
+            
+        }
+        else if(hand == BlackjackManager.Instance.DeckManager.DealerHand)
+        {
+            //이동 메서드
+            dealerHandList.Add(copiedPrefab.gameObject);
+            copiedPrefab.transform.SetParent(dealerHandPos.transform, false);
+            MoveCardToHand(dealerHandPos, copiedPrefab, dealerHandList);
+
+            
+        }
+        else
+        {
+            Debug.Log($"[UIDeckManager] : 올바르지 않은 hand로 카드를 추가 시도했습니다.");
+            Destroy(copiedPrefab);
+            return;
+        }
+
+
+
+
+    }
+
+    //카드를 지정한 부모에게 이동시키는 메서드
+    //현 시점에서는 RectTransform을 매개변수로 받을 필요까진 없다. 왜냐하면 이미 부모로 설정해두기 때문이다.
+    private void MoveCardToHand(RectTransform handRect, CardVisualizer card, List<GameObject> gameObjects)
+    {
+        RectTransform cardRect;
+
+        if(!card.TryGetComponent<RectTransform>(out cardRect))
+        {
+            return;
+        }
+
+        cardRect.anchoredPosition = new Vector2((gameObjects.Count-2) * 150, handRect.anchoredPosition.y);
+
+    }
+
+
+    private void ClearField(BlackjackState state)
+    {
+        if (state == BlackjackState.None)
+        { 
+            for (int i = 0; i < playerHandList.Count; i++)
+            {
+                Destroy(playerHandList[i]);
+            }
+
+            playerHandList.Clear();
+
+            for (int i = 0; i < dealerHandList.Count; i++)
+            {
+                Destroy(dealerHandList[i]);
+            }
+
+            dealerHandList.Clear();
+
+        }
+    }
+
+
 }
