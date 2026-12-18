@@ -24,5 +24,5 @@ MonoBehaviour:
     shield: 8
     magicAttack: 0
     skillPower: 0
-  behaviour: {fileID: 11400000, guid: cce309700d2e4a03866eb5a570d7c9a1, type: 2}
-  skill: {fileID: 0}
+  behaviour: {fileID: 11400000, guid: 8e0c730b6c8ad03e3bc30fe308a582f7, type: 2}
+  skill: {fileID: 11400000, guid: 3ce5926170b1702761e29c77e557c7a3, type: 2}

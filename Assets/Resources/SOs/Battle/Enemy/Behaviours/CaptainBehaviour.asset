@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 78ab1cf7fd4d4e8c87bbc21c7bf00f41, type: 3}
-  m_Name: FinisherBehaviour
+  m_Name: CaptainBehaviour
   m_EditorClassIdentifier: Assembly-CSharp::EnemyBehaviour
   actWeight: 100000
-  skillWeight: 0
-  skillHitWeight: 0
+  skillWeight: -3500
+  skillHitWeight: 1000
   lowHealthWeight: 1
   backLineWeight: 0
   teammateReachWeight: 100000

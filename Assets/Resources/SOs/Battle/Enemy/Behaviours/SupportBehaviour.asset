@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SupportBehaviour
   m_EditorClassIdentifier: Assembly-CSharp::EnemyBehaviour
   actWeight: 100000
-  skillWeight: 0
+  skillWeight: 1000
   skillHitWeight: 0
   lowHealthWeight: 0
   backLineWeight: 0
