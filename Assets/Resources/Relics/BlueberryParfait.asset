@@ -17,4 +17,5 @@ MonoBehaviour:
   rarity: 0
   shopPrice: 30
   effectDescription: "\uCE74\uB4DC\uB85C \uC18C\uD658\uB418\uB294 \uBAA8\uB4E0 \uC720\uB2DB\uC758 \uBBFC\uCCA9\uC774 1 \uC99D\uAC00\uD55C\uB2E4."
+  icon: {fileID: 21300002, guid: 4b1dc91b06d14df781ee6a7190a91acd, type: 3}
   effect: {fileID: 11400000, guid: 95e267ffd42541b29322eacabe8554db, type: 2}

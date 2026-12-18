@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b321497bf2db43b5a6a04990300f1f9c, type: 3}
+  m_Name: MapToElDorado
+  m_EditorClassIdentifier: Assembly-CSharp::BlackjackRoguelike.Relics.RelicDataSO
+  relicId: map_to_el_dorado
+  displayName: "\uC5D8 \uB3C4\uB77C\uB3C4\uB85C \uD5A5\uD558\uB294 \uC9C0\uB3C4"
+  icon: {fileID: 0}
+  rarity: 3
+  shopPrice: 150
+  effectDescription: "\uC18C\uC9C0\uD558\uB294 \uB3D9\uC548 \uC0C1\uC810\uC744 \uC774\uC6A9\uD560 \uC218 \uC5C6\uB2E4. \uB77C\uC6B4\uB4DC\uB97C 3\uD68C \uD074\uB9AC\uC5B4\uD558\uBA74 \uD669\uAE08\uD5A5\uC758 \uC2EC\uC7A5\uC73C\uB85C \uBC14\uB010\uB2E4. \uB77C\uC6B4\uB4DC\uC5D0\uC11C \uD328\uBC30\uD558\uBA74 \uD30C\uAD34\uB418\uBA70 \uC0C1\uC810\uC5D0 \uB2E4\uC2DC \uB4F1\uC7A5\uD560 \uC218 \uC788\uB2E4."
+  effect: {fileID: 11400000, guid: 9b820b2c0a4c4ab89e18424ba35d3463, type: 2}
