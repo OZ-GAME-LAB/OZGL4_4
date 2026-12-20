@@ -5,10 +5,10 @@ using UnityEngine;
 //전역에서 접근 가능하게 설계됨
 //추후 GameManager 클래스를 경유하여 전역으로 접근하게 될 때는 해제할 것
 
-//TODO : 원하는 카드로 변경해서 디버깅할 수 있는 ContextMenu 메서드 만들기
+//TODO : PlayerHit, InitialHit, DealerAI의 DealerAct 메서드를 코루틴 기반으로 변환.
 
 
-public enum BlackjackResult { None, PlayerWin, DealerWin, Draw}
+public enum BlackjackResult { None, PlayerWin, DealerWin, Draw, PSpecialWin, DSpecialWin}
 public enum BlackjackState { None, Preparation, PlayerTurn, DealerTurn, Showdown, Result }
 
 public class BlackjackManager : MonoBehaviour
@@ -26,6 +26,9 @@ public class BlackjackManager : MonoBehaviour
     [Header("이번 블랙잭 결과")]
     [SerializeField] private BlackjackResult currentResult = BlackjackResult.None;
 
+    [Header("이번 판 배팅 금액")]
+    [SerializeField] private int bettingGold;
+
     public event Action<BlackjackState> BlackjackStateChanged;
 
     //추후에 배팅 기능이 들어갈 때, int형 매개변수도 같이 건네야 할 것
@@ -33,6 +36,7 @@ public class BlackjackManager : MonoBehaviour
     public BlackjackState CurrentState => currentState;
 
     public DeckManager DeckManager => deckManager;
+    public int BettingGold => bettingGold;
 
     private void Awake()
     {
@@ -88,6 +92,7 @@ public class BlackjackManager : MonoBehaviour
 
         CardInstance drawnCard = deckManager.Hit(deckManager.PlayerHand);
 
+
         if (drawnCard == null)
         {
             Debug.Log("[BlackjackManager] : 카드 지급 실패");
@@ -123,6 +128,14 @@ public class BlackjackManager : MonoBehaviour
 
         JudgeWinner();
 
+    }
+
+    public void Betting(int bettingGold)
+    {
+        //1. 플레이어 재화 매니저를 호출하여 재화를 일정 부분 차감한다. 차감에 실패하면 return한다.
+
+        //2. 차감한 금액만큼 더한다.
+        this.bettingGold = this.bettingGold + bettingGold;
     }
 
     //딜러의 행동이 완료된 뒤 실행되며, 플레이어의 패와 딜러의 패를 비교해서 승자를 가리는 메서드
@@ -219,19 +232,28 @@ public class BlackjackManager : MonoBehaviour
         FinishGame(result);
     }
 
+    //블랙잭 결과를 처리한다.
+    //배팅 골드 지급은 이 메서드가 호출한다.
+    //switch문을 빠져나간 이후에 bettingGold가 정리되어야 한다.
     private void FinishGame(BlackjackResult result)
     {
         switch (result)
         {
             case BlackjackResult.PlayerWin:
-                Debug.Log("플레이어 승리");
+                Debug.Log("플레이어 일반 승리");
                 break;
             case BlackjackResult.DealerWin:
-                Debug.Log("플레이어 패배");
+                Debug.Log("딜러 일반 승리");
                 break;
             case BlackjackResult.Draw:
                 Debug.Log("무승부");
                 break;
+            case BlackjackResult.PSpecialWin:
+                Debug.Log("플레이어 특수 승리");
+                break;
+            case BlackjackResult.DSpecialWin:
+                Debug.Log("딜러 특수 승리");
+                break;                
             default:
                 break;
         }
@@ -265,10 +287,13 @@ public class BlackjackManager : MonoBehaviour
             return false;
         }
 
+
+
         deckManager.Hit(deckManager.PlayerHand);
         deckManager.Hit(deckManager.DealerHand);
         deckManager.Hit(deckManager.PlayerHand);
         deckManager.Hit(deckManager.DealerHand, false);
+
         return true;
 
     }
