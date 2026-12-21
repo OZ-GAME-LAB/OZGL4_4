@@ -6,10 +6,14 @@ public class BattleUnit
     private readonly BattleUnitData data;
     private readonly BattleTeam team;
     private int currentHealth;
-    private int shield;
+    private int shield; // 기본 쉴드. 라운드마다 다시 채운다(ShieldRefillEffect)
+    private int bonusShield; // 스킬(호령 등)로 받은 쉴드. 다시 채우지 않는다
+    private int bonusShieldRounds; // 받은 쉴드 남은 라운드. 0이면 없음
     private int skillCooldown;
+    private float counterPercent;
+    private int counterRounds; // 반격 자세 남은 라운드. 0이면 자세가 아님
 
-    // 체력·쉴드·쿨타임이 실제로 바뀌었을 때만 알린다.
+    // 체력·쉴드(받은 쉴드 포함)·쿨타임·반격 자세가 실제로 바뀌었을 때만 알린다.
     public event Action Changed;
 
     public BattleUnit(BattleUnitData data, BattleTeam team)
@@ -33,10 +37,17 @@ public class BattleUnit
     public BattleTeam Team { get { return team; } }
     public BattleUnitData Data { get { return data; } }
     public int CurrentHealth { get { return currentHealth; } }
-    public int Shield { get { return shield; } }
+    // 기본 쉴드 + 받은 쉴드. 화면은 이 값만 본다.
+    public int Shield { get { return shield + bonusShield; } }
+    public int BonusShield { get { return bonusShield; } }
+    public int BonusShieldRounds { get { return bonusShieldRounds; } }
     public bool IsDead { get { return currentHealth <= 0; } }
     public int SkillCooldown { get { return skillCooldown; } }
     public bool IsSkillReady { get { return skillCooldown == 0; } }
+    public bool IsInCounterStance { get { return counterRounds > 0; } }
+    // 단위: %. 받은 피해의 몇 %를 되받아치는지
+    public float CounterPercent { get { return counterPercent; } }
+    public int CounterRounds { get { return counterRounds; } }
 
     public void TakeDamage(int damage)
     {
@@ -46,19 +57,25 @@ public class BattleUnit
             return;
         }
 
-        int absorbed = Mathf.Min(damage, shield);
-        int newHealth = Mathf.Max(currentHealth - (damage - absorbed), 0);
-        if (absorbed == 0 && newHealth == currentHealth)
+        // 다시 채워지는 기본 쉴드를 먼저 깎아서, 받은 쉴드가 오래 남게 한다.
+        int baseAbsorbed = Mathf.Min(damage, shield);
+        int bonusAbsorbed = Mathf.Min(damage - baseAbsorbed, bonusShield);
+        int healthDamage = damage - baseAbsorbed - bonusAbsorbed;
+        int newHealth = Mathf.Max(currentHealth - healthDamage, 0);
+        bool shieldChanged = baseAbsorbed > 0 || bonusAbsorbed > 0;
+        if (!shieldChanged && newHealth == currentHealth)
         {
             return; // 피해 0이거나 이미 쓰러진 유닛
         }
 
-        shield -= absorbed;
+        shield -= baseAbsorbed;
+        bonusShield -= bonusAbsorbed;
         currentHealth = newHealth;
         Changed?.Invoke();
     }
 
-    public void SetShield(int amount)
+    // 기본 쉴드만 바꾼다. 받은 쉴드는 그대로.
+    public void SetBaseShield(int amount)
     {
         int newShield = Mathf.Max(amount, 0);
         if (newShield == shield)
@@ -67,6 +84,78 @@ public class BattleUnit
         }
 
         shield = newShield;
+        Changed?.Invoke();
+    }
+
+    // rounds: 받은 라운드를 포함해 몇 라운드 동안인지. 라운드가 시작될 때 BonusShieldEffect가 1씩 줄인다.
+    // 남은 받은 쉴드가 있으면 더하지 않고 새 값으로 바꾼다.
+    public void StartBonusShield(int amount, int rounds)
+    {
+        if (amount <= 0 || rounds <= 0)
+        {
+            Debug.LogError($"받을 쉴드나 지속 라운드가 0 이하: {team} ID {Id}, 쉴드 {amount}, 라운드 {rounds}");
+            return;
+        }
+
+        if (amount == bonusShield && rounds == bonusShieldRounds)
+        {
+            return;
+        }
+
+        bonusShield = amount;
+        bonusShieldRounds = rounds;
+        Changed?.Invoke();
+    }
+
+    public void TickBonusShield()
+    {
+        if (bonusShieldRounds == 0)
+        {
+            return;
+        }
+
+        bonusShieldRounds--;
+        if (bonusShieldRounds == 0)
+        {
+            bonusShield = 0;
+        }
+
+        Changed?.Invoke();
+    }
+
+    // rounds: 쓴 라운드를 포함해 몇 라운드 동안인지. 라운드가 시작될 때 CounterStanceEffect가 1씩 줄인다.
+    // 이미 자세면 세기·남은 라운드를 새 값으로 바꾼다.
+    public void StartCounterStance(float percent, int rounds)
+    {
+        if (percent <= 0f || rounds <= 0)
+        {
+            Debug.LogError($"반격 세기나 지속 라운드가 0 이하: {team} ID {Id}, 세기 {percent}, 라운드 {rounds}");
+            return;
+        }
+
+        if (Mathf.Approximately(percent, counterPercent) && rounds == counterRounds)
+        {
+            return;
+        }
+
+        counterPercent = percent;
+        counterRounds = rounds;
+        Changed?.Invoke();
+    }
+
+    public void TickCounterStance()
+    {
+        if (counterRounds == 0)
+        {
+            return;
+        }
+
+        counterRounds--;
+        if (counterRounds == 0)
+        {
+            counterPercent = 0f;
+        }
+
         Changed?.Invoke();
     }
 

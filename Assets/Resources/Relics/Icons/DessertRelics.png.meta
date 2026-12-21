@@ -1,0 +1,153 @@
+fileFormatVersion: 2
+guid: 4b1dc91b06d14df781ee6a7190a91acd
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 21300000
+    second: StrawberryShortcake
+  - first:
+      213: 21300002
+    second: BlueberryParfait
+  - first:
+      213: 21300004
+    second: PistachioMacaron
+  - first:
+      213: 21300006
+    second: LemonTart
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    enableMipMap: 0
+    sRGBTexture: 1
+  isReadable: 0
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  spriteMode: 2
+  spriteMeshType: 0
+  spritePixelsToUnits: 100
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  textureType: 8
+  textureShape: 1
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    textureFormat: -1
+    textureCompression: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: StrawberryShortcake
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 637
+        width: 466
+        height: 535
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 289c2db74ab0486192b1973d4ec9057a
+      internalID: 21300000
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueberryParfait
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 634
+        width: 360
+        height: 607
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2145529b11204f838a6f8811fa73095d
+      internalID: 21300002
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PistachioMacaron
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 97
+        width: 517
+        height: 441
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e6db964a0314e8f9b55cf59b489eef9
+      internalID: 21300004
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LemonTart
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 85
+        width: 521
+        height: 482
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d15d6e078c334ee8aa5e79a36555e412
+      internalID: 21300006
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: b0bd87ebcc424776a3646e54b0a3108d
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      StrawberryShortcake: 21300000
+      BlueberryParfait: 21300002
+      PistachioMacaron: 21300004
+      LemonTart: 21300006
+  userData:
+  assetBundleName:
+  assetBundleVariant:

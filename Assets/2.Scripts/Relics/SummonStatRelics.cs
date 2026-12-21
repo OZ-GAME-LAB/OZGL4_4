@@ -33,10 +33,16 @@ namespace BlackjackRoguelike.Relics
             int agility = 0;
             int intelligence = 0;
             int luck = 0;
+            int aceBonusPercent = 0;
 
             foreach (RelicDataSO relic in ownedRelics)
             {
-                if (relic == null || relic.Effect is not SummonStatEffectSO effect)
+                if (relic == null)
+                    continue;
+
+                if (card.Rank == UnitSummonCard.CardRank.Ace && relic.Effect is QuestRewardEffectSO reward)
+                    aceBonusPercent = checked(aceBonusPercent + reward.AceSummonBonusPercent);
+                if (relic.Effect is not SummonStatEffectSO effect)
                     continue;
 
                 int bonus = effect.CalculateBonus(card);
@@ -60,7 +66,22 @@ namespace BlackjackRoguelike.Relics
                 }
             }
 
-            return new SummonStatBonus(strength, agility, intelligence, luck);
+            if (aceBonusPercent == 0)
+                return new SummonStatBonus(strength, agility, intelligence, luck);
+
+            // 에이스 강화는 카드 기본값과 다른 유물 보너스를 합친 수치에 적용한다.
+            int value = card.SummonValue;
+            return new SummonStatBonus(
+                AddAceBonus(strength, card.Suit == UnitSummonCard.CardSuit.Hearts ? value : 0, aceBonusPercent),
+                AddAceBonus(agility, card.Suit == UnitSummonCard.CardSuit.Spades ? value : 0, aceBonusPercent),
+                AddAceBonus(intelligence, card.Suit == UnitSummonCard.CardSuit.Diamonds ? value : 0, aceBonusPercent),
+                AddAceBonus(luck, card.Suit == UnitSummonCard.CardSuit.Clubs ? value : 0, aceBonusPercent));
+        }
+
+        private static int AddAceBonus(int bonus, int baseStat, int percent)
+        {
+            decimal increase = (baseStat + (decimal)bonus) * percent / 100m;
+            return checked(bonus + (int)Math.Round(increase, MidpointRounding.AwayFromZero));
         }
     }
 }

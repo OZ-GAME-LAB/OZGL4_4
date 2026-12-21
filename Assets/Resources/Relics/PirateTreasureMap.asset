@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b321497bf2db43b5a6a04990300f1f9c, type: 3}
+  m_Name: PirateTreasureMap
+  m_EditorClassIdentifier: Assembly-CSharp::BlackjackRoguelike.Relics.RelicDataSO
+  relicId: pirate_treasure_map
+  displayName: "\uD574\uC801\uC758 \uBCF4\uBB3C \uC9C0\uB3C4"
+  icon: {fileID: 0}
+  rarity: 2
+  shopPrice: 100
+  effectDescription: "\uC774 \uC720\uBB3C\uC744 \uC18C\uC9C0\uD55C \uCC44 \uB77C\uC6B4\uB4DC\uB97C 3\uD68C \uD074\uB9AC\uC5B4\uD558\uBA74 \uD574\uC801\uC655\uC758 \uBCF4\uBB3C \uC0C1\uC790\uB85C \uBC14\uB010\uB2E4."
+  effect: {fileID: 11400000, guid: ae2a604ec78944f1ba8224e0d814d34f, type: 2}

@@ -50,6 +50,9 @@ MonoBehaviour:
     - enemy: {fileID: 11400000, guid: e409766df1094541be13faeb0f67747b, type: 2}
       line: 1
       lane: 2
+    - enemy: {fileID: 11400000, guid: c5e346d5e3fc49daae6af05f8c9ed13c, type: 2}
+      line: 0
+      lane: 1
   - slots:
     - enemy: {fileID: 11400000, guid: 39e454cd9f3347398db8eb3922eb8e82, type: 2}
       line: 0

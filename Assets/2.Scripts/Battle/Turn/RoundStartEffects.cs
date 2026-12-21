@@ -9,6 +9,8 @@ public class RoundStartEffects
         // 모든 전투에 들어가는 기본 규칙. 적힌 순서대로 적용한다.
         effects.Add(new ShieldRefillEffect());
         effects.Add(new SkillCooldownEffect());
+        effects.Add(new CounterStanceEffect());
+        effects.Add(new BonusShieldEffect());
     }
 
     public void Apply(BattleField field)

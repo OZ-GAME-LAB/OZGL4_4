@@ -5,7 +5,7 @@ public class BattleField
 {
     private readonly BattleGrid allyGrid;
     private readonly BattleGrid enemyGrid;
-    // 두 팀 모두 넘겨받은 목록을 복사해 둔다. 부른 쪽이 목록을 바꿔도 전투가 흔들리지 않게
+    // 목록만 복사, 판은 넘겨받은 것을 그대로 씀
     private readonly List<BattleUnit> allies;
     private readonly List<BattleUnit> enemies;
 
