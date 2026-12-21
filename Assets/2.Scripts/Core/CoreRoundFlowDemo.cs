@@ -22,7 +22,12 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     [SerializeField] private TextMesh instructionLabel;
 
     private readonly List<PreparationUnitView> unitViews = new List<PreparationUnitView>();
+    private readonly List<AttackResult> attackResults = new List<AttackResult>();
+    private readonly HashSet<Guid> newlySummoned = new HashSet<Guid>();
+    private readonly Dictionary<CardInstance, float> sealRevealTimes = new();
+    private readonly PlaytestCardArt cardArt = new PlaytestCardArt();
     private readonly PlaytestDeckView deckView = new PlaytestDeckView();
+    private readonly PlaytestLobby lobby = new PlaytestLobby();
     private CardDataSO[] deckCards;
     private PlaytestRelicShop relicShop;
     private RunBlackjackBridge blackjack;
@@ -30,15 +35,17 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private int unitIndex;
     private bool FinalStageWon => gameManager.LastBattleWon == true
         && !battleManager.HasStage(gameManager.State.RoundNumber + 1);
-    private bool returnedFromDefeat;
+    private string lastRunStatus;
     private Guid? absorptionMaterial;
+    private Guid? absorptionRecipient;
     private bool viewsDirty;
     private float nextEnemyAction;
     private string battleMessage;
     private GUIStyle hudStyle;
     private GUIStyle headingStyle;
     private GUIStyle unitStatsStyle;
-    private GUIStyle cardStyle;
+    private GUIStyle centeredStyle;
+    private GUIStyle summonStatStyle;
     private Camera tableCamera;
     private SpriteRenderer tableBackdrop;
     private int selectedTableColor;
@@ -65,6 +72,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
         deckCards = Resources.LoadAll<CardDataSO>("SOs/Cards")
             .OrderBy(card => card.Suit).ThenBy(card => card.Rank).ToArray();
+        cardArt.Load(deckCards);
         relicShop = new PlaytestRelicShop(gameManager);
         blackjack = new RunBlackjackBridge(gameManager, blackjackManager);
         if (deckCards.Length < 4)
@@ -80,6 +88,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
     private void OnDestroy()
     {
+        blackjack?.Dispose();
         battleManager.BattleFinished -= OnBattleFinished;
         gameManager.PhaseChanged -= OnPhaseChanged;
         gameManager.UnitAbsorbed -= OnUnitAbsorbed;
@@ -88,6 +97,14 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private void Update()
     {
         Keyboard keyboard = Keyboard.current;
+        if (lobby.IsCodexOpen)
+        {
+            if (keyboard?.escapeKey.wasPressedThisFrame == true)
+            {
+                lobby.CloseCodex();
+            }
+            return;
+        }
         if (gameManager.IsDeckViewOpen)
         {
             if (keyboard?.escapeKey.wasPressedThisFrame == true)
@@ -133,8 +150,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             case RoundPhase.Result when keyboard?.spaceKey.wasPressedThisFrame == true:
                 ContinueRun();
                 break;
-            case RoundPhase.Inactive when deckCards.Length >= 4 &&
-                (PressedButton(StartRunButton) || keyboard?.spaceKey.wasPressedThisFrame == true):
+            case RoundPhase.Inactive when deckCards?.Length >= 4 && keyboard?.spaceKey.wasPressedThisFrame == true:
                 StartRunFromLobby();
                 break;
         }
@@ -177,11 +193,16 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             absorptionMaterial = null;
         }
 
+        newlySummoned.Remove(materialId);
+        absorptionRecipient = target.InstanceId;
+        battleMessage = $"{target.UnitTypeId} absorbed a unit. Check the updated stat bonuses.";
         viewsDirty = true;
     }
 
     private void StartBlackjack()
     {
+        newlySummoned.Clear();
+        sealRevealTimes.Clear();
         blackjack.TryDeal();
     }
 
@@ -199,14 +220,32 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
     private void SummonBlackjackHand()
     {
+        int previousCount = gameManager.State.OwnedUnits.Count;
         if (blackjack.TrySummon())
         {
+            for (int i = previousCount; i < gameManager.State.OwnedUnits.Count; i++)
+            {
+                newlySummoned.Add(gameManager.State.OwnedUnits[i].InstanceId);
+            }
+
             if (battleManager.Deployment != null)
             {
                 gameManager.State.RestoreStartingFormation(battleManager.Deployment);
             }
             cursor = new GridPosition(GridLine.Front, 0);
             unitIndex = 0;
+            if (battleManager.Deployment != null)
+            {
+                var units = battleManager.Deployment.Units;
+                for (int i = 0; i < units.Count; i++)
+                {
+                    if (Guid.TryParse(units[i].Id, out Guid id) && newlySummoned.Contains(id))
+                    {
+                        unitIndex = i;
+                        break;
+                    }
+                }
+            }
             viewsDirty = true;
             battleMessage = null;
         }
@@ -226,6 +265,18 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         ClearUnitViews();
         BattleDeployment deployment = battleManager.Deployment;
         IReadOnlyList<BattleUnit> roster = deployment.Units;
+        if (absorptionRecipient is Guid recipient)
+        {
+            for (int i = 0; i < roster.Count; i++)
+            {
+                if (roster[i].Id == recipient.ToString())
+                {
+                    unitIndex = i;
+                    break;
+                }
+            }
+            absorptionRecipient = null;
+        }
         unitIndex = Mathf.Clamp(unitIndex, 0, Mathf.Max(0, roster.Count - 1));
         int first = RosterPageStart;
         int end = Mathf.Min(first + RosterPageSize, roster.Count);
@@ -290,11 +341,14 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         {
             ReadAbsorptionSelection(deployment.Units[unitIndex]);
         }
+        else if (keyboard.escapeKey.wasPressedThisFrame && absorptionMaterial.HasValue)
+        {
+            absorptionMaterial = null;
+            battleMessage = null;
+        }
         else if (keyboard.spaceKey.wasPressedThisFrame)
         {
-            battleMessage = deployment.Place(deployment.Units[unitIndex], cursor)
-                ? null
-                : "Choose an empty slot or move a deployed unit.";
+            PlaceSelectedUnit(deployment);
         }
         else if (keyboard.backspaceKey.wasPressedThisFrame)
         {
@@ -318,6 +372,17 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         }
     }
 
+    private void PlaceSelectedUnit(BattleDeployment deployment)
+    {
+        if (unitIndex >= deployment.Units.Count)
+        {
+            return;
+        }
+        battleMessage = deployment.Place(deployment.Units[unitIndex], cursor)
+            ? null
+            : "Choose an empty slot or move a deployed unit.";
+    }
+
     private void ReadAbsorptionSelection(BattleUnit selected)
     {
         Guid selectedId = Guid.Parse(selected.Id);
@@ -331,9 +396,9 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             absorptionMaterial = null;
             battleMessage = null;
         }
-        else if (gameManager.TryAbsorb(selectedId, absorptionMaterial.Value))
+        else if (!gameManager.TryAbsorb(selectedId, absorptionMaterial.Value))
         {
-            battleMessage = "Unit absorbed.";
+            battleMessage = "This unit could not absorb the selected material.";
         }
     }
 
@@ -368,7 +433,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             return;
         }
 
-        if (battleManager.IsEnemyTurn)
+        if (acting.Team == BattleTeam.Enemy)
         {
             if (Time.unscaledTime >= nextEnemyAction)
             {
@@ -415,7 +480,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
     private void PlayEnemyTurn(BattleUnit acting)
     {
-        if (!battleManager.PlayEnemyTurn(out EnemyAction action, out IReadOnlyList<AttackResult> hits))
+        if (!battleManager.PlayEnemyTurn(out EnemyAction action, attackResults))
         {
             return;
         }
@@ -427,18 +492,26 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             return;
         }
 
-        string targets = string.Join(", ", hits.Select(hit => $"{UnitName(hit.Target)} ({hit.Damage})"));
-        battleMessage = $"{UnitName(acting)} {action.Type}: {targets}";
+        battleMessage = $"{UnitName(acting)} {action.Type}: {FormatAttackResults()}";
     }
 
     private void Attack(BattleFlow flow, BattleUnit acting, GridPosition target)
     {
-        if (flow.AttackWithCurrentUnit(target, out AttackResult result))
+        if (flow.AttackWithCurrentUnit(target, attackResults))
         {
-            battleMessage = $"{UnitName(acting)} hit {UnitName(result.Target)} for {result.Damage}.";
+            battleMessage = $"{UnitName(acting)} Attack: {FormatAttackResults()}";
             nextEnemyAction = Time.unscaledTime + EnemyTurnDelay;
         }
     }
+
+    private string FormatAttackResults() => string.Join(", ", attackResults.Select(result =>
+        result.Kind switch
+        {
+            AttackResultKind.Shield => $"{UnitName(result.Target)} +{result.Amount} shield",
+            AttackResultKind.Stance => $"{UnitName(result.Target)} took counter stance",
+            AttackResultKind.Counter => $"{UnitName(result.Target)} took {result.Amount} counter damage",
+            _ => $"{UnitName(result.Target)} took {result.Amount} damage"
+        }));
 
     private void ReadCursor(Keyboard keyboard)
     {
@@ -470,10 +543,9 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
     private void ReturnToLobbyAfterDefeat()
     {
-        if (gameManager.LastBattleWon == false && gameManager.TryEndRun())
+        if (gameManager.LastBattleWon == false)
         {
-            ClearRound();
-            returnedFromDefeat = true;
+            ReturnToLobby($"지난 런 · {gameManager.State.RoundNumber}스테이지 패배");
         }
     }
 
@@ -481,10 +553,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     {
         if (FinalStageWon)
         {
-            if (gameManager.TryEndRun())
-            {
-                ClearRound();
-            }
+            ReturnToLobby($"지난 런 · {gameManager.State.RoundNumber}스테이지 클리어");
             return;
         }
 
@@ -495,25 +564,39 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         }
     }
 
+    private void ReturnToLobby(string result)
+    {
+        if (gameManager.TryEndRun())
+        {
+            ClearRound();
+            lastRunStatus = result;
+        }
+    }
+
     private void StartRunFromLobby()
     {
         if (gameManager.TryStartRun(1, PlaytestStartingGold, deckCards))
         {
-            returnedFromDefeat = false;
+            lastRunStatus = null;
             ClearRound();
             relicShop.Reset();
             StartBlackjack();
         }
     }
 
-    private static Rect StartRunButton => new Rect(23, 86, 148, 32);
     private static Rect DefeatButton => new Rect(12, Mathf.Max(107, Screen.height - 48), 148, 34);
-    private static Rect DeckViewButton => new Rect(Screen.width - 142, 12, 130, 30);
+    private GUIStyle runPlate;
+    private GUIStyle runButton;
+    private GUIStyle primaryRunButton;
+    private GUIStyle runTitle;
+    private GUIStyle feltButton;
+    private GUIStyle selectedFeltButton;
+    private static Rect DeckViewButton => new Rect(Screen.width - 152, 10, 140, 36);
     private static Rect TableColorToolbar
     {
         get
         {
-            float width = Mathf.Min(248, Screen.width * 0.44f);
+            float width = Mathf.Min(278, Screen.width * 0.41f);
             return new Rect(DeckViewButton.x - width - 8, DeckViewButton.y, width, DeckViewButton.height);
         }
     }
@@ -535,7 +618,10 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         ClearUnitViews();
         battleManager.EndBattle();
         blackjack.Clear();
+        newlySummoned.Clear();
+        sealRevealTimes.Clear();
         absorptionMaterial = null;
+        absorptionRecipient = null;
         battleMessage = null;
         viewsDirty = false;
     }
@@ -556,12 +642,41 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
     private void OnGUI()
     {
-        DrawRunHud();
-        if (tableBackdrop != null)
+        if (gameManager.State == null)
         {
-            int choice = GUI.Toolbar(TableColorToolbar, selectedTableColor, TableColors);
-            if (choice != selectedTableColor)
-                SetTableColor(choice);
+            if (lobby.Draw(cardArt, deckCards?.Length >= 4, battleMessage ?? lastRunStatus))
+            {
+                StartRunFromLobby();
+            }
+            return;
+        }
+
+        DrawRunHud();
+        if (tableBackdrop != null && !gameManager.IsDeckViewOpen && !gameManager.IsRelicShopOpen)
+        {
+            DrawFeltButtons();
+        }
+    }
+
+    private void DrawFeltButtons()
+    {
+        feltButton ??= new GUIStyle(runPlate) { alignment = TextAnchor.MiddleCenter, fontSize = 12, normal = { textColor = Color.white } };
+        selectedFeltButton ??= new GUIStyle(PlaytestMenuSkin.Panel("F_UI_Panel_O_2", 11))
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = 12,
+            normal = { textColor = new Color(0.17f, 0.10f, 0.09f) }
+        };
+        Rect bar = TableColorToolbar;
+        float width = bar.width / TableColors.Length;
+        for (int i = 0; i < TableColors.Length; i++)
+        {
+            var button = new Rect(bar.x + i * width, bar.y + 3, width - 3, bar.height - 6);
+            if (GUI.Button(button, TableColors[i], i == selectedTableColor ? selectedFeltButton : feltButton) &&
+                i != selectedTableColor)
+            {
+                SetTableColor(i);
+            }
         }
     }
 
@@ -589,16 +704,12 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             normal = { textColor = Color.white }
         };
         headingStyle ??= new GUIStyle(hudStyle) { fontSize = 19, fontStyle = FontStyle.Bold };
-
-        float width = Mathf.Min(Screen.width - 24, 620);
-        if (gameManager.State == null)
-        {
-            DrawLobby(width);
-            return;
-        }
+        runPlate ??= PlaytestMenuSkin.Panel("F_UI_Panel_A", 9);
+        runButton ??= PlaytestMenuSkin.Button(null, "A", 1, 14);
+        primaryRunButton ??= PlaytestMenuSkin.Button(null, "B", 4, 14, highlighted: true);
 
         bool showingDeck = gameManager.IsDeckViewOpen;
-        if (GUI.Button(DeckViewButton, showingDeck ? "Close Deck (Esc)" : "View Deck"))
+        if (GUI.Button(DeckViewButton, showingDeck ? "Deck [Esc]" : "View Deck", runButton))
         {
             if (showingDeck)
             {
@@ -613,12 +724,12 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
         if (showingDeck)
         {
-            deckView.Draw(hudStyle, headingStyle);
+            deckView.Draw(hudStyle, headingStyle, runPlate, cardArt);
             return;
         }
         if (gameManager.IsRelicShopOpen)
         {
-            relicShop.Draw();
+            relicShop.Draw(runPlate, runButton, primaryRunButton);
             return;
         }
 
@@ -626,37 +737,49 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         string status = phase switch
         {
             RoundPhase.Preparation => "Blackjack  |  Ready",
-            RoundPhase.Blackjack or RoundPhase.BlackjackResolved => "Blackjack",
+            RoundPhase.Blackjack => "Blackjack",
+            RoundPhase.BlackjackResolved when blackjack.IsNaturalBlackjackWin => "Natural Blackjack",
+            RoundPhase.BlackjackResolved => $"Blackjack · {gameManager.LastBlackjackResult}",
             RoundPhase.Deployment => "Absorb & deploy",
             RoundPhase.Battle => $"Battle  |  Round {battleManager.Flow?.Round}",
             RoundPhase.Result when FinalStageWon => $"Run clear  |  Gold {gameManager.State.Gold}",
             RoundPhase.Result => gameManager.LastBattleWon == true ? $"Victory  |  Gold {gameManager.State.Gold}" : "Defeat",
             _ => "Core playtest"
         };
-        GUI.Box(new Rect(12, 12, width, 83), GUIContent.none);
-        float titleWidth = Mathf.Min(width - 22, TableColorToolbar.x - 31);
-        GUI.Label(new Rect(23, 18, titleWidth, 28), $"{status}  |  Stage {gameManager.State.RoundNumber}", headingStyle);
+        float width = Mathf.Min(435, TableColorToolbar.x - 22);
+        var title = new Rect(12, 10, width, 36);
+        GUI.Box(title, GUIContent.none, runPlate);
+        runTitle ??= new GUIStyle(headingStyle) { wordWrap = false, clipping = TextClipping.Clip };
+        runTitle.fontSize = width > 265 ? 19 : Mathf.Clamp(Mathf.FloorToInt(width / 13f), 10, 16);
+        GUI.Label(new Rect(title.x + 11, title.y + 5, title.width - 22, 26),
+            $"{status}  |  Stage {gameManager.State.RoundNumber}", runTitle);
+
+        if (phase is RoundPhase.Blackjack or RoundPhase.BlackjackResolved)
+        {
+            DrawBlackjackHud(phase == RoundPhase.BlackjackResolved);
+            return;
+        }
 
         string instructions = phase switch
         {
             RoundPhase.Preparation => "Space: deal cards",
-            RoundPhase.Blackjack or RoundPhase.BlackjackResolved => DrawBlackjackHud(),
-            RoundPhase.Deployment => "Absorb: drag or F twice. Tab: unit. Arrows: slot. Space: place / swap. Backspace: remove. Enter: battle.",
+            RoundPhase.Deployment => "Select a unit, then choose a slot. To absorb, pick a material first or drag it onto a unit.",
             RoundPhase.Battle => "Arrows: slot. M: move to ally slot. A: attack enemy slot. Space: wait. Enemy turns run automatically.",
             RoundPhase.Result when FinalStageWon => "Space: return to lobby",
             RoundPhase.Result => "Space: next stage",
             _ => battleMessage
         };
-        GUI.Label(new Rect(23, 50, width - 22, 42), instructions, hudStyle);
+        GUI.Label(new Rect(23, 51, Mathf.Min(620, Screen.width - 46), 43), instructions, hudStyle);
 
         if (gameManager.CanOpenRelicShop &&
-            GUI.Button(new Rect(23, 98, 150, 30), $"Relic Shop   |   {gameManager.State.Gold} G"))
+            GUI.Button(new Rect(12, 98, 169, 30), RelicShopLabel, runButton))
         {
             relicShop.Open();
         }
 
         if (phase == RoundPhase.Deployment && battleManager.Deployment != null)
         {
+            DrawDeploymentActions(battleManager.Deployment);
             DrawDeploymentUnitStats();
             DrawDeploymentHud(battleManager.Deployment);
         }
@@ -670,55 +793,129 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             float y = Mathf.Max(140, (Screen.height - 222) / 2f);
             DrawGrid(battleManager.Deployment.Grid, new Rect(x, y, boardWidth / 2 - 4, 222), "Allies");
             DrawGrid(battleManager.Enemies.Grid, new Rect(x + boardWidth / 2 + 4, y, boardWidth / 2 - 4, 222), "Enemies");
-            GUI.Button(DefeatButton, "Force defeat");
+            GUI.Button(DefeatButton, "Force defeat", runButton);
         }
     }
 
-    internal static Rect DrawOverlayPanel(float maxWidth, float maxHeight)
+    internal static Rect DrawOverlayPanel(float maxWidth, float maxHeight, GUIStyle style)
     {
         const float top = 52;
         float availableHeight = Screen.height - top - 12;
         float width = Mathf.Min(maxWidth, Screen.width - 24);
         float height = Mathf.Min(maxHeight, availableHeight);
         var panel = new Rect((Screen.width - width) / 2, top + (availableHeight - height) / 2, width, height);
-        Color color = GUI.color;
-        GUI.color = new Color(0.025f, 0.10f, 0.075f, 0.79f);
-        GUI.DrawTexture(panel, Texture2D.whiteTexture);
-        GUI.color = color;
+        GUI.Box(panel, GUIContent.none, style);
         return panel;
     }
 
-    private void DrawLobby(float width)
-    {
-        GUI.Box(new Rect(12, 12, width, 118), GUIContent.none);
-        GUI.Label(new Rect(23, 18, width - 22, 28), "Lobby", headingStyle);
-        bool ready = deckCards?.Length >= 4;
-        string description = ready
-            ? returnedFromDefeat ? "Defeat. Start a new run to reset units, gold, and relics." : "Start a new run when ready."
-            : battleMessage;
-        GUI.Label(new Rect(23, 50, width - 22, 29), description, hudStyle);
-        if (ready)
-        {
-            GUI.Button(StartRunButton, "Start Run");
-        }
-    }
+    private string RelicShopLabel => $"Relic Shop  ·  {gameManager.State.Gold} G";
 
-    private string DrawBlackjackHud()
+    private void DrawBlackjackHud(bool finished)
     {
         if (blackjack == null)
         {
-            return "";
+            return;
         }
 
-        bool finished = gameManager.CurrentPhase == RoundPhase.BlackjackResolved;
-        float rowHeight = Mathf.Clamp((Screen.height - 145) / 2f, 42, 124);
-        float top = Mathf.Max(134, (Screen.height - 2 * rowHeight) / 2f);
-        string dealerTotal = blackjack.Dealer.Hands.All(card => card.isOpened) ? $" ({blackjack.Dealer.CurrentSum})" : "";
-        DrawTableHand(blackjack.Dealer, $"Dealer{dealerTotal}", top, rowHeight);
-        DrawTableHand(blackjack.Player, $"You ({blackjack.Player.CurrentSum})", top + rowHeight, rowHeight);
-        return finished
-            ? $"Blackjack: {gameManager.LastBlackjackResult}  |  Space: summon your cards"
-            : blackjack.CanHit ? "H: hit   S: stand" : "S: stand";
+        Vector2 artSize = tableBackdrop != null && tableBackdrop.sprite != null
+            ? tableBackdrop.sprite.rect.size : new Vector2(1672, 941);
+        var table = new BlackjackTableLayout(new Vector2(Screen.width, Screen.height), artSize.x / artSize.y, finished);
+        string dealerTotal = blackjack.Dealer.Hands.All(card => card.isOpened) ? $"  {blackjack.Dealer.CurrentSum}" : "";
+        DrawTableHand(blackjack.Dealer.Hands, $"Dealer{dealerTotal}", table.DealerHand, table.HandLabelHeight);
+        string playerLabel = finished && gameManager.LastBlackjackResult == GameManager.BlackjackResult.Win
+            ? "Winning hand" : "Your hand";
+        string modifier = finished ? $"  ·  Main stat {blackjack.SummonStatModifierPercent:+0;-0;0}%" : "";
+        DrawTableHand(blackjack.PlayerCards, $"{playerLabel}  {blackjack.PlayerTotal}{modifier}",
+            table.PlayerHand, table.HandLabelHeight, showAll: finished);
+
+        if (finished)
+        {
+            var cards = blackjack.SummonCards;
+            Rect preview = table.SummonPreview;
+            float tileWidth = Mathf.Min(117, preview.width / Mathf.Max(1, cards.Count));
+            float x = preview.center.x - cards.Count * tileWidth / 2;
+            for (int i = 0; i < cards.Count; i++)
+            {
+                UnitSummonCard card = cards[i];
+                string type = OwnedUnit.GetUnitTypeId(card.Suit);
+                var tile = new Rect(x + i * tileWidth, preview.y, tileWidth - 4, preview.height);
+                GUI.Box(tile, GUIContent.none, runPlate);
+                DrawSummonPreview(tile, type, card);
+            }
+
+            Rect actions = table.Actions;
+            float half = Mathf.Min(206, (actions.width - 10) / 2);
+            if (GUI.Button(new Rect(actions.center.x - half - 5, actions.y, half, actions.height),
+                $"Summon {cards.Count}  [Space]", primaryRunButton))
+            {
+                SummonBlackjackHand();
+            }
+            else if (gameManager.CanOpenRelicShop &&
+                GUI.Button(new Rect(actions.center.x + 5, actions.y, half, actions.height), RelicShopLabel, runButton))
+            {
+                relicShop.Open();
+            }
+            return;
+        }
+
+        bool enabled = GUI.enabled;
+        GUI.enabled = enabled && blackjack.CanHit;
+        Rect controls = table.Actions;
+        float buttonWidth = Mathf.Min(148, (controls.width - 10) / 2);
+        bool hit = GUI.Button(new Rect(controls.center.x - buttonWidth - 5, controls.y, buttonWidth, controls.height), "Hit  [H]", runButton);
+        GUI.enabled = enabled;
+        if (hit) blackjack.Hit();
+        if (GUI.Button(new Rect(controls.center.x + 5, controls.y, buttonWidth, controls.height), "Stand  [S]", primaryRunButton))
+        {
+            blackjackManager.PlayerStand();
+        }
+    }
+
+    private void DrawSummonPreview(Rect tile, string type, UnitSummonCard card)
+    {
+        float lineHeight = tile.height / 2;
+        var unitLabel = new Rect(tile.x, tile.y, tile.width, lineHeight);
+        if (tile.width >= 84 && cardArt.DrawUnitIcon(new Rect(tile.x + 6, tile.y + 2, 16, lineHeight - 3), type))
+        {
+            unitLabel.xMin += 18;
+        }
+        GUI.Label(unitLabel, $"{char.ToUpperInvariant(type[0])}{type.Substring(1)}", centeredStyle);
+
+        summonStatStyle ??= new GUIStyle(centeredStyle) { richText = true, wordWrap = false, clipping = TextClipping.Clip };
+        summonStatStyle.fontSize = Mathf.Clamp(Mathf.FloorToInt(tile.width / 9), 9, 13);
+        string stats = "—";
+        if (gameManager.State.TryPreviewSummonPrimaryStat(card, out UnitStatBreakdown stat))
+        {
+            string statName = SummonStat(card.Suit);
+            if (stat.BlackjackAdjustment != 0)
+            {
+                int before = stat.Total - stat.BlackjackAdjustment;
+                string color = stat.BlackjackAdjustment < 0 ? "#FFABAB" : "#A8E6A2";
+                string change = $"<color={color}>{stat.Total} ({stat.BlackjackAdjustment:+0;-0})</color>";
+                stats = tile.width >= 103 ? $"{statName} {before} → {change}" : $"{statName} {change}";
+            }
+            else
+            {
+                stats = $"{statName} {stat.Total}";
+            }
+        }
+        GUI.Label(new Rect(tile.x + 3, tile.y + lineHeight, tile.width - 6, lineHeight), stats, summonStatStyle);
+    }
+
+    private static string SummonStat(UnitSummonCard.CardSuit suit) => suit switch
+    {
+        UnitSummonCard.CardSuit.Hearts => "STR",
+        UnitSummonCard.CardSuit.Spades => "AGI",
+        UnitSummonCard.CardSuit.Diamonds => "INT",
+        _ => "LCK"
+    };
+
+    private static void DrawPanel(Rect area, Color background)
+    {
+        Color previous = GUI.color;
+        GUI.color = background;
+        GUI.DrawTexture(area, Texture2D.whiteTexture);
+        GUI.color = previous;
     }
 
     private static bool UseCompactRoster => Screen.height < 720;
@@ -726,6 +923,23 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private int RosterPageStart => unitIndex / RosterPageSize * RosterPageSize;
 
     private static float DeploymentHudTop => Mathf.Max(112, Screen.height - 174);
+
+    private void DrawDeploymentActions(BattleDeployment deployment)
+    {
+        string absorbAction = absorptionMaterial.HasValue ? "Absorb into selected [F]" : "Pick material [F]";
+        bool enabled = GUI.enabled;
+        GUI.enabled = enabled && unitIndex < deployment.Units.Count;
+        if (GUI.Button(new Rect(181, 98, 174, 30), absorbAction, runButton))
+        {
+            ReadAbsorptionSelection(deployment.Units[unitIndex]);
+        }
+        GUI.enabled = enabled && battleManager.CanStartBattle;
+        if (GUI.Button(new Rect(355, 98, 166, 30), "Start battle [Enter]", primaryRunButton))
+        {
+            StartBattle();
+        }
+        GUI.enabled = enabled;
+    }
 
     private void DrawDeploymentUnitStats()
     {
@@ -760,7 +974,11 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             y = Mathf.Min(y, bottom - height);
             float x = Mathf.Clamp(anchor.x - width / 2, 6, Screen.width - width - 6);
             var panel = new Rect(x, y, width, height);
-            GUI.color = new Color(0.07f, 0.10f, 0.14f);
+            bool selected = unitIndex < battleManager.Deployment.Units.Count &&
+                battleManager.Deployment.Units[unitIndex].Id == view.Unit.InstanceId.ToString();
+            GUI.color = absorptionMaterial == view.Unit.InstanceId ? new Color(0.32f, 0.18f, 0.09f)
+                : selected ? new Color(0.09f, 0.25f, 0.25f)
+                : new Color(0.07f, 0.10f, 0.14f);
             GUI.DrawTexture(panel, Texture2D.whiteTexture);
             GUI.color = previousColor;
             GUI.Label(panel, unitStatsContent, unitStatsStyle);
@@ -773,7 +991,11 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         float width = Mathf.Min(Screen.width - 24, 620);
         float rightWidth = width * 0.53f;
         float leftWidth = width - rightWidth - 6;
-        GUI.Box(new Rect(12, y, leftWidth, 162), GUIContent.none);
+        var rosterPanel = new Rect(12, y, leftWidth, 162);
+        if (!cardArt.DrawPanel(rosterPanel))
+        {
+            DrawPanel(rosterPanel, new Color(0.035f, 0.085f, 0.09f, 0.96f));
+        }
         GUI.Label(new Rect(23, y + 5, leftWidth - 20, 20),
             $"Roster  |  {deployment.DeployedUnits.Count}/{deployment.MaxUnits} deployed", hudStyle);
         int first = RosterPageStart;
@@ -781,9 +1003,24 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         for (int i = first; i < end; i++)
         {
             BattleUnit unit = deployment.Units[i];
-            string marker = Guid.Parse(unit.Id) == absorptionMaterial ? "*" : " ";
-            GUI.Label(new Rect(23, y + 28 + (i - first) * 21, leftWidth - 20, 21),
-                $"{(i == unitIndex ? ">" : " ")}{marker} {RosterName(unit)}   ATK {unit.Data.Attack}   HP {unit.Data.MaxHealth}", hudStyle);
+            Guid id = Guid.Parse(unit.Id);
+            string marker = id == absorptionMaterial ? "Material" : newlySummoned.Contains(id) ? "New" : "";
+            var row = new Rect(19, y + 28 + (i - first) * 21, leftWidth - 14, 20);
+            if (i == unitIndex)
+            {
+                DrawPanel(row, new Color(0.15f, 0.34f, 0.33f));
+            }
+            if (GUI.Button(row, GUIContent.none, GUIStyle.none))
+            {
+                unitIndex = i;
+            }
+            var label = new Rect(row.x + 4, row.y, row.width - 59, row.height);
+            if (cardArt.DrawUnitIcon(new Rect(label.x, row.y + 2, 18, 16), unit.Data.UnitTypeId))
+            {
+                label.xMin += 20;
+            }
+            GUI.Label(label, RosterName(unit), hudStyle);
+            GUI.Label(new Rect(row.xMax - 59, row.y, 59, row.height), marker, hudStyle);
         }
         if (deployment.Units.Count > RosterPageSize)
         {
@@ -802,16 +1039,16 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
                 viewsDirty = true;
             }
         }
-        DrawGrid(deployment.Grid, new Rect(18 + leftWidth, y, rightWidth, 162), "Ally slots");
+        DrawGrid(deployment.Grid, new Rect(18 + leftWidth, y, rightWidth, 162), "Ally slots", deployment);
         if (!string.IsNullOrEmpty(battleMessage))
         {
             GUI.Label(new Rect(23, y - 23, width, 22), battleMessage, hudStyle);
         }
     }
 
-    private void DrawGrid(BattleGrid grid, Rect area, string title)
+    private void DrawGrid(BattleGrid grid, Rect area, string title, BattleDeployment deployment = null)
     {
-        GUI.Box(area, GUIContent.none);
+        GUI.Box(area, GUIContent.none, runPlate);
         GUI.Label(new Rect(area.x + 8, area.y + 4, area.width - 16, 23), title, headingStyle);
         float columnWidth = (area.width - 24) / 2;
         float rowHeight = (area.height - 57) / BattleGrid.LaneCount;
@@ -826,7 +1063,12 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
                 string prefix = cursor.Line == position.Line && cursor.Lane == lane ? "> " : "";
                 string label = unit == null ? "-" : $"{UnitName(unit)} {unit.CurrentHealth} HP";
                 var cell = new Rect(x, area.y + 49 + lane * rowHeight, columnWidth, rowHeight - 4);
-                GUI.Box(cell, GUIContent.none);
+                GUI.Box(cell, GUIContent.none, runPlate);
+                if (deployment != null && GUI.Button(cell, GUIContent.none, GUIStyle.none))
+                {
+                    cursor = position;
+                    PlaceSelectedUnit(deployment);
+                }
                 GUI.Label(new Rect(cell.x + 4, cell.y + 2, cell.width - 8, cell.height - 4), prefix + label, hudStyle);
             }
         }
@@ -840,28 +1082,35 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             : UnitName(battleUnit);
     }
 
-    private void DrawTableHand(Hand hand, string title, float y, float rowHeight)
+    private void DrawTableHand(IReadOnlyList<CardInstance> hand, string title, Rect area, float labelHeight, bool showAll = false)
     {
         const float gap = 6;
-        int count = hand.CardCount;
+        int count = hand.Count;
         if (count == 0) return;
-        float height = rowHeight - 30;
-        float width = Mathf.Min(height * 0.77f, (Screen.width - 32 - (count - 1) * gap) / count);
-        float x = (Screen.width - count * width - (count - 1) * gap) / 2;
-        GUI.Label(new Rect(x, y, Screen.width - x, 24), title, headingStyle);
-        cardStyle ??= new GUIStyle(hudStyle) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-        cardStyle.fontSize = Mathf.Clamp(Mathf.FloorToInt(width / 4), 10, 18);
-        Color previousColor = GUI.color;
-        foreach (CardInstance card in hand.Hands)
+        float height = area.height - labelHeight;
+        float width = Mathf.Min(height * (320f / 448f), (area.width - (count - 1) * gap) / count);
+        float x = area.center.x - (count * width + (count - 1) * gap) / 2;
+        centeredStyle ??= new GUIStyle(hudStyle) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+        float badgeWidth = Mathf.Min(272, area.width);
+        var badge = new Rect(area.center.x - badgeWidth / 2, area.y, badgeWidth, labelHeight);
+        GUI.Box(badge, GUIContent.none, runPlate);
+        GUI.Label(badge, title, centeredStyle);
+        foreach (CardInstance card in hand)
         {
-            var rect = new Rect(x, y + 24, width, height);
-            GUI.color = card.isOpened ? new Color(0.99f, 0.93f, 0.77f) : new Color(0.32f, 0.14f, 0.10f);
-            GUI.DrawTexture(rect, Texture2D.whiteTexture);
-            GUI.color = previousColor;
+            var rect = new Rect(x, area.y + labelHeight, width, height);
             Suit suit = blackjack.GetDealtSuit(card);
-            cardStyle.normal.textColor = !card.isOpened ? Color.white :
-                suit is Suit.Heart or Suit.Diamond ? new Color(0.58f, 0.07f, 0.06f) : Color.black;
-            GUI.Label(rect, card.isOpened ? $"{FormatRank(card.Data.Rank)}\n{suit}" : "?", cardStyle);
+            bool revealed = showAll || card.isOpened;
+            float sealElapsed = -1f;
+            if (revealed && suit != card.Data.Suit)
+            {
+                float now = Time.unscaledTime;
+                if (!sealRevealTimes.TryGetValue(card, out float revealedAt))
+                {
+                    sealRevealTimes[card] = revealedAt = now;
+                }
+                sealElapsed = now - revealedAt;
+            }
+            cardArt.Draw(rect, suit, card.Data.Rank, revealed, sealElapsed, centeredStyle);
             x += width + gap;
         }
     }

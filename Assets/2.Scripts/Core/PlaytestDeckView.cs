@@ -19,7 +19,7 @@ internal sealed class PlaytestDeckView
         scroll = Vector2.zero;
     }
 
-    public void Draw(GUIStyle label, GUIStyle heading)
+    public void Draw(GUIStyle label, GUIStyle heading, GUIStyle panelStyle, PlaytestCardArt cardArt)
     {
         rankStyle ??= new GUIStyle(heading) { alignment = TextAnchor.MiddleCenter, fontSize = 17 };
         changedSuitStyle ??= new GUIStyle(label)
@@ -27,7 +27,7 @@ internal sealed class PlaytestDeckView
             alignment = TextAnchor.MiddleCenter, fontSize = 11, normal = { textColor = new Color(1f, 0.83f, 0.51f) }
         };
 
-        Rect panel = CoreRoundFlowDemo.DrawOverlayPanel(720, 650);
+        Rect panel = CoreRoundFlowDemo.DrawOverlayPanel(720, 650, panelStyle);
         GUILayout.BeginArea(new Rect(panel.x + 14, panel.y + 12, panel.width - 28, panel.height - 24));
         GUILayout.BeginHorizontal();
         GUILayout.Label("Run Deck", heading);
@@ -42,13 +42,13 @@ internal sealed class PlaytestDeckView
         float cardWidth = gridWidth / columns - 5;
         foreach (var (suit, cards) in suitGroups)
         {
-            DrawSuit(suit, cards, columns, cardWidth, label);
+            DrawSuit(suit, cards, columns, cardWidth, label, cardArt);
         }
         GUILayout.EndScrollView();
         GUILayout.EndArea();
     }
 
-    private void DrawSuit(Suit suit, CardInstance[] cards, int columns, float width, GUIStyle label)
+    private void DrawSuit(Suit suit, CardInstance[] cards, int columns, float width, GUIStyle label, PlaytestCardArt cardArt)
     {
         GUILayout.Label($"{suit}   ·   {cards.Length}", label);
         for (int first = 0; first < cards.Length; first += columns)
@@ -58,12 +58,10 @@ internal sealed class PlaytestDeckView
             for (int i = first; i < end; i++)
             {
                 CardInstance card = cards[i];
-                GUILayout.BeginVertical(GUI.skin.box, GUILayout.Width(width), GUILayout.Height(40));
-                GUILayout.Label(CoreRoundFlowDemo.FormatRank(card.Data.Rank), rankStyle);
-                if (card.Data.Suit != suit)
-                {
-                    GUILayout.Label($"from {card.Data.Suit}", changedSuitStyle);
-                }
+                GUILayout.BeginVertical(GUILayout.Width(width));
+                Rect face = GUILayoutUtility.GetRect(width, width * 1.36f, GUILayout.ExpandWidth(false));
+                cardArt.Draw(face, suit, card.Data.Rank, true, -1f, rankStyle);
+                GUILayout.Label(card.Data.Suit != suit ? $"from {card.Data.Suit}" : " ", changedSuitStyle);
                 GUILayout.EndVertical();
             }
             GUILayout.EndHorizontal();

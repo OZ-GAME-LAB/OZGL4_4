@@ -27,6 +27,7 @@ public readonly struct UnitSummonCard
 
     public CardSuit Suit { get; }
     public CardRank Rank { get; }
+    internal int BlackjackStatPercent { get; }
 
     private readonly bool aceIsLow;
 
@@ -34,11 +35,12 @@ public readonly struct UnitSummonCard
     {
     }
 
-    internal UnitSummonCard(CardSuit suit, CardRank rank, bool aceIsLow)
+    internal UnitSummonCard(CardSuit suit, CardRank rank, bool aceIsLow, int blackjackStatPercent = 0)
     {
         Suit = suit;
         Rank = rank;
         this.aceIsLow = aceIsLow;
+        BlackjackStatPercent = blackjackStatPercent;
     }
 
     internal bool IsValid => (Suit is CardSuit.Hearts or CardSuit.Clubs or CardSuit.Spades or CardSuit.Diamonds)

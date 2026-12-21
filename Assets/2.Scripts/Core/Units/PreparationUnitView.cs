@@ -101,15 +101,20 @@ public sealed class PreparationUnitView : MonoBehaviour
     private static string FormatStat(string name, UnitStatBreakdown stat)
     {
         string total = $"{name} {stat.Total}";
-        if (stat.AbsorptionBonus == 0 && stat.RelicBonus == 0)
+        if (stat.AbsorptionBonus == 0 && stat.RelicBonus == 0 && stat.BlackjackAdjustment == 0)
         {
             return total;
         }
 
         string absorption = stat.AbsorptionBonus == 0 ? "" : $"<color=#92DDD0>{stat.AbsorptionBonus:+0;-0} Absorb</color>";
         string relics = stat.RelicBonus == 0 ? "" : $"<color=#FFD481>{stat.RelicBonus:+0;-0} Relic</color>";
-        string separator = absorption.Length > 0 && relics.Length > 0 ? " " : "";
-        return $"{total} ({absorption}{separator}{relics})";
+        string blackjack = stat.BlackjackAdjustment switch
+        {
+            < 0 => $"<color=#FFABAB>{stat.BlackjackAdjustment} Debuff</color>",
+            > 0 => $"<color=#A8E6A2>+{stat.BlackjackAdjustment} Buff</color>",
+            _ => ""
+        };
+        return $"{total} ({(absorption + " " + relics + " " + blackjack).Trim()})";
     }
 
     private static BattleUnit FindBattleUnit(BattleDeployment deployment, Guid instanceId)

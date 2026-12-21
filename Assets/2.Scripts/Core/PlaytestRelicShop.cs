@@ -50,10 +50,10 @@ internal sealed class PlaytestRelicShop
         game.CloseRelicShop();
     }
 
-    public void Draw()
+    public void Draw(GUIStyle panelStyle, GUIStyle buttonStyle, GUIStyle primaryStyle)
     {
         PrepareStyles();
-        Rect panel = CoreRoundFlowDemo.DrawOverlayPanel(720, 680);
+        Rect panel = CoreRoundFlowDemo.DrawOverlayPanel(720, 680, panelStyle);
 
         GUILayout.BeginArea(new Rect(panel.x + 14, panel.y + 12, panel.width - 28, panel.height - 24));
         bool choosingCards = pendingSeal != null;
@@ -61,17 +61,18 @@ internal sealed class PlaytestRelicShop
         GUILayout.Label(choosingCards ? "Choose cards" : "Relic Shop", heading);
         GUILayout.FlexibleSpace();
         GUILayout.Label($"{game.State.Gold} G", nameLabel);
-        bool goBack = GUILayout.Button(choosingCards ? "Back (Esc)" : "Close (Esc)", GUILayout.Width(100));
+        bool goBack = GUILayout.Button(choosingCards ? "Back (Esc)" : "Close (Esc)", buttonStyle,
+            GUILayout.Width(131), GUILayout.Height(30));
         GUILayout.EndHorizontal();
         GUILayout.Space(8);
 
         if (choosingCards)
         {
-            DrawCardSelection((SuitSealEffectSO)pendingSeal.Effect, panel.width);
+            DrawCardSelection((SuitSealEffectSO)pendingSeal.Effect, panel.width, buttonStyle, primaryStyle);
         }
         else
         {
-            DrawRelics();
+            DrawRelics(panelStyle, buttonStyle);
         }
 
         if (!string.IsNullOrEmpty(feedback))
@@ -86,7 +87,7 @@ internal sealed class PlaytestRelicShop
         }
     }
 
-    private void DrawRelics()
+    private void DrawRelics(GUIStyle panelStyle, GUIStyle buttonStyle)
     {
         string timing = game.CurrentPhase == RoundPhase.BlackjackResolved
             ? "Stat bonuses apply from this summon."
@@ -98,14 +99,14 @@ internal sealed class PlaytestRelicShop
         {
             bool owned = game.State.OwnsRelic(relic);
             bool canAfford = game.State.Gold >= relic.ShopPrice;
-            GUILayout.BeginVertical(GUI.skin.box);
+            GUILayout.BeginVertical(panelStyle);
             GUILayout.BeginHorizontal();
             GUILayout.Label(relic.DisplayName, nameLabel);
             GUILayout.FlexibleSpace();
             bool enabled = GUI.enabled;
             GUI.enabled = enabled && !owned && canAfford;
             string action = owned ? "Owned" : canAfford ? $"Buy {relic.ShopPrice} G" : $"Need {relic.ShopPrice} G";
-            if (GUILayout.Button(action, GUILayout.Width(100)))
+            if (GUILayout.Button(action, buttonStyle, GUILayout.Width(131), GUILayout.Height(30)))
             {
                 chosenRelic = relic;
             }
@@ -135,13 +136,13 @@ internal sealed class PlaytestRelicShop
         }
     }
 
-    private void DrawCardSelection(SuitSealEffectSO seal, float width)
+    private void DrawCardSelection(SuitSealEffectSO seal, float width, GUIStyle buttonStyle, GUIStyle primaryStyle)
     {
         int requiredCards = SuitSealRelic.RequiredCardCount;
         GUILayout.Label(pendingSeal.DisplayName, nameLabel);
         GUILayout.Label($"Select {requiredCards} cards to change to {seal.TargetSuit} from the next deal.", description);
         deckScroll = GUILayout.BeginScrollView(deckScroll);
-        int columns = Mathf.Clamp(Mathf.FloorToInt((width - 64) / 98), 2, 6);
+        int columns = Mathf.Clamp(Mathf.FloorToInt((width - 64) / 120), 1, 5);
         CardInstance[] eligibleCards = game.State.PlayerDeck
             .Where(card => game.State.GetEffectiveSuit(card) != seal.TargetSuit).ToArray();
         for (int first = 0; first < eligibleCards.Length; first += columns)
@@ -155,7 +156,8 @@ internal sealed class PlaytestRelicShop
                 string label = $"{(selected ? "+ " : "")}{CoreRoundFlowDemo.FormatRank(card.Data.Rank)} {game.State.GetEffectiveSuit(card)}";
                 bool enabled = GUI.enabled;
                 GUI.enabled = enabled && (selected || selectedCards.Count < requiredCards);
-                if (GUILayout.Button(label, GUILayout.Width((width - 64) / columns - 5)))
+                if (GUILayout.Button(label, selected ? primaryStyle : buttonStyle,
+                    GUILayout.Width((width - 64) / columns - 5), GUILayout.Height(29)))
                 {
                     if (selected)
                     {
@@ -177,7 +179,8 @@ internal sealed class PlaytestRelicShop
         GUILayout.FlexibleSpace();
         bool canConfirm = GUI.enabled;
         GUI.enabled = canConfirm && selectedCards.Count == requiredCards;
-        bool confirm = GUILayout.Button($"Confirm {pendingSeal.ShopPrice} G");
+        bool confirm = GUILayout.Button($"Confirm {pendingSeal.ShopPrice} G", primaryStyle,
+            GUILayout.Width(160), GUILayout.Height(32));
         GUI.enabled = canConfirm;
         GUILayout.EndHorizontal();
         if (confirm)

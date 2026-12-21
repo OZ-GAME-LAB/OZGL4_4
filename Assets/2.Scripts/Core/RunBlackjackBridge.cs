@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
-public sealed class RunBlackjackBridge
+public sealed class RunBlackjackBridge : IDisposable
 {
     private const int MaximumCards = 5;
     private readonly GameManager game;
@@ -9,9 +10,16 @@ public sealed class RunBlackjackBridge
     private readonly Dictionary<CardInstance, Suit> dealtSuits = new Dictionary<CardInstance, Suit>();
     private Guid roundId;
     private UnitSummonCard[] summonCards;
+    private CardInstance[] resolvedPlayerCards;
+    private int resolvedPlayerTotal;
 
     public Hand Player => manager.DeckManager.PlayerHand;
     public Hand Dealer => manager.DeckManager.DealerHand;
+    public IReadOnlyList<CardInstance> PlayerCards => resolvedPlayerCards ?? Player.Hands;
+    public int PlayerTotal => resolvedPlayerCards == null ? Player.CurrentSum : resolvedPlayerTotal;
+    public bool IsNaturalBlackjackWin { get; private set; }
+    public int SummonStatModifierPercent { get; private set; }
+    internal IReadOnlyList<UnitSummonCard> SummonCards => summonCards ?? Array.Empty<UnitSummonCard>();
     public bool CanHit => manager.CurrentState == BlackjackState.PlayerTurn
         && Player.CardCount < MaximumCards && manager.DeckManager.Deck.CardCount > 0;
 
@@ -39,7 +47,7 @@ public sealed class RunBlackjackBridge
         }
 
         // A natural can finish synchronously during the initial deal.
-        manager.BlackjackStateChanged += OnBlackjackStateChanged;
+        manager.BlackjackResultEvent += OnBlackjackResult;
         manager.StartBlackjack();
         return true;
     }
@@ -54,31 +62,40 @@ public sealed class RunBlackjackBridge
 
     public Suit GetDealtSuit(CardInstance card) => dealtSuits[card];
 
-    private void OnBlackjackStateChanged(BlackjackState state)
+    private void OnBlackjackResult(BlackjackResult outcome)
     {
-        if (state != BlackjackState.None)
+        GameManager.BlackjackResult? result = outcome switch
+        {
+            BlackjackResult.PlayerWin => GameManager.BlackjackResult.Win,
+            BlackjackResult.DealerWin => GameManager.BlackjackResult.Loss,
+            BlackjackResult.Draw => GameManager.BlackjackResult.Draw,
+            _ => null
+        };
+        if (result == null || game.CurrentPhase != RoundPhase.Blackjack || game.CurrentRoundId != roundId)
         {
             return;
         }
 
-        manager.BlackjackStateChanged -= OnBlackjackStateChanged;
+        Dispose();
+        resolvedPlayerCards = Player.Hands.ToArray();
+        resolvedPlayerTotal = Player.CurrentSum;
+        IsNaturalBlackjackWin = result == GameManager.BlackjackResult.Win && Player.IsBlackjack;
+        SummonStatModifierPercent = result switch
+        {
+            GameManager.BlackjackResult.Win => resolvedPlayerTotal == 21 ? 20 : 10,
+            GameManager.BlackjackResult.Loss => Player.IsBust ? -20 : -10,
+            _ => 0
+        };
         summonCards = CreateSummonCards();
-        game.TryResolveBlackjack(roundId, ReadResult());
+        game.TryResolveBlackjack(roundId, result.Value);
     }
 
-    // BlackjackManager logs its result but only publishes state. Read the settled hands
-    // without revealing a dealer card that DealerAI deliberately left face down.
-    private GameManager.BlackjackResult ReadResult()
+    public void Dispose()
     {
-        if (Player.IsBust) return GameManager.BlackjackResult.Loss;
-        if (Dealer.IsBust) return GameManager.BlackjackResult.Win;
-        if (Player.IsBlackjack != Dealer.IsBlackjack)
+        if (manager != null)
         {
-            return Player.IsBlackjack ? GameManager.BlackjackResult.Win : GameManager.BlackjackResult.Loss;
+            manager.BlackjackResultEvent -= OnBlackjackResult;
         }
-
-        if (Player.CurrentSum == Dealer.CurrentSum) return GameManager.BlackjackResult.Draw;
-        return Player.CurrentSum > Dealer.CurrentSum ? GameManager.BlackjackResult.Win : GameManager.BlackjackResult.Loss;
     }
 
     public bool TrySummon()
@@ -90,8 +107,13 @@ public sealed class RunBlackjackBridge
 
     public void Clear()
     {
-        manager.BlackjackStateChanged -= OnBlackjackStateChanged;
+        Dispose();
+        roundId = Guid.Empty;
         summonCards = null;
+        resolvedPlayerCards = null;
+        resolvedPlayerTotal = 0;
+        IsNaturalBlackjackWin = false;
+        SummonStatModifierPercent = 0;
         dealtSuits.Clear();
         while (Player.CardCount > 0) manager.DeckManager.ReturnCardToDeck(Player);
         while (Dealer.CardCount > 0) manager.DeckManager.ReturnCardToDeck(Dealer);
@@ -101,17 +123,17 @@ public sealed class RunBlackjackBridge
 
     private UnitSummonCard[] CreateSummonCards()
     {
-        var cards = new UnitSummonCard[Player.CardCount];
+        var cards = new UnitSummonCard[resolvedPlayerCards.Length];
         int baseTotal = 0;
-        foreach (CardInstance card in Player.Hands)
+        foreach (CardInstance card in resolvedPlayerCards)
         {
             baseTotal += card.Data.GetBaseValue();
         }
 
-        int lowAces = (baseTotal - Player.CurrentSum) / 10;
+        int lowAces = (baseTotal - resolvedPlayerTotal) / 10;
         for (int i = 0; i < cards.Length; i++)
         {
-            CardInstance card = Player.Hands[i];
+            CardInstance card = resolvedPlayerCards[i];
             Suit dealtSuit = GetDealtSuit(card);
             UnitSummonCard.CardSuit suit = dealtSuit switch
             {
@@ -128,7 +150,8 @@ public sealed class RunBlackjackBridge
                 lowAces--;
             }
 
-            cards[i] = new UnitSummonCard(suit, (UnitSummonCard.CardRank)card.Data.Rank, aceIsLow);
+            cards[i] = new UnitSummonCard(suit, (UnitSummonCard.CardRank)card.Data.Rank,
+                aceIsLow, SummonStatModifierPercent);
         }
 
         return cards;
