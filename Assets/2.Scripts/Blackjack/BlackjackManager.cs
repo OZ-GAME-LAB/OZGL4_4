@@ -29,6 +29,10 @@ public class BlackjackManager : MonoBehaviour
     [Header("이번 판 배팅 금액")]
     [SerializeField] private int bettingGold;
 
+
+    [Header("게임 매니저")]
+    [SerializeField] private GameManager gameManager;
+
     public event Action<BlackjackState> BlackjackStateChanged;
 
     //추후에 배팅 기능이 들어갈 때, int형 매개변수도 같이 건네야 할 것
@@ -132,10 +136,29 @@ public class BlackjackManager : MonoBehaviour
 
     public void Betting(int bettingGold)
     {
+        if(gameManager == null)
+        {
+            Debug.Log("[BlackjackManager] : 게임매니저 참조가 null입니다.");
+            return;
+        }
+
+        if(currentState != BlackjackState.PlayerTurn)
+        {
+            Debug.Log("[BlackjackManager] : 배팅은 플레이어 턴에서만 할 수 있습니다");
+            return;
+        }
+
         //1. 플레이어 재화 매니저를 호출하여 재화를 일정 부분 차감한다. 차감에 실패하면 return한다.
+        if(!gameManager.TrySpendGold(bettingGold))
+        {
+            Debug.Log("[BlackjackManager] : 재화가 부족하여 배팅이 불가합니다.");
+            return;
+        }
+
 
         //2. 차감한 금액만큼 더한다.
         this.bettingGold = this.bettingGold + bettingGold;
+        Debug.Log($"[BlackjackManager] : 배팅성공, 현재 소지금 :{gameManager.State.Gold}");
     }
 
     //딜러의 행동이 완료된 뒤 실행되며, 플레이어의 패와 딜러의 패를 비교해서 승자를 가리는 메서드
@@ -162,12 +185,12 @@ public class BlackjackManager : MonoBehaviour
             }
             else
             {
-                result = BlackjackResult.PlayerWin;
+                result = BlackjackResult.PSpecialWin;
             }
         }
         else if (dealerHand.IsBlackjack)
         {
-            result = BlackjackResult.DealerWin;
+            result = BlackjackResult.DSpecialWin;
         }
         else if (playerHand.CurrentSum > dealerHand.CurrentSum)
         {
@@ -237,26 +260,43 @@ public class BlackjackManager : MonoBehaviour
     //switch문을 빠져나간 이후에 bettingGold가 정리되어야 한다.
     private void FinishGame(BlackjackResult result)
     {
+        int reward;
+
         switch (result)
         {
             case BlackjackResult.PlayerWin:
                 Debug.Log("플레이어 일반 승리");
+                reward = bettingGold * 2;
                 break;
             case BlackjackResult.DealerWin:
                 Debug.Log("딜러 일반 승리");
+                reward = 0;
                 break;
             case BlackjackResult.Draw:
                 Debug.Log("무승부");
+                reward = bettingGold;
                 break;
             case BlackjackResult.PSpecialWin:
                 Debug.Log("플레이어 특수 승리");
+                reward = bettingGold * 2;
                 break;
             case BlackjackResult.DSpecialWin:
                 Debug.Log("딜러 특수 승리");
+                reward = 0;
                 break;                
             default:
+                reward = bettingGold;
                 break;
         }
+
+        //결과에 따른 골드 지급
+        if(gameManager != null)
+        {
+            gameManager.State.TryGrantGold(reward);
+            Debug.Log($"[BlackjackManager] : 1회 종료. 현재 소지금 :{gameManager.State.Gold}");
+        }
+
+      
 
 
         ChangeResult(result);
@@ -269,6 +309,7 @@ public class BlackjackManager : MonoBehaviour
     {
         ReturnAllCard();
         deckManager.ShuffleDeck();
+        bettingGold = 0;
         ChangeResult(BlackjackResult.None);
         ChangeState(BlackjackState.None);
 

@@ -7,6 +7,8 @@ public class BlackjackDebugPanel : MonoBehaviour
     [SerializeField] private TMP_Text blackjackStateText;
     [Header("블랙잭 결과")]
     [SerializeField] private TMP_Text blackjackResultText;
+    [Header("현재 소지금")]
+    [SerializeField] private TMP_Text currentGoldText;
 
     private void Start()
     {

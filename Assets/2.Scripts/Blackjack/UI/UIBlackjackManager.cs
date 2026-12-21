@@ -68,6 +68,11 @@ public class UIBlackjackManager : MonoBehaviour
         BlackjackManager.Instance.PlayerStand();
     }
 
+    public void OnClickedBettingButton(int bettingGold)
+    {
+        BlackjackManager.Instance.Betting(bettingGold);
+    }
+
     //DeckManager의 이벤트를 구독하여, 발행됐을 때 카드를 만들고 해당 위치로 이동시킬? 메서드
     private void CreateCard(Hand hand, CardInstance cardInstance)
     {
