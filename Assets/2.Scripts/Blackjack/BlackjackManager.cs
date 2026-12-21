@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 //블랙잭 시작, 드로우, 승패판정을 담당하는 매니저
@@ -33,6 +34,10 @@ public class BlackjackManager : MonoBehaviour
     [Header("게임 매니저")]
     [SerializeField] private GameManager gameManager;
 
+    [Header("카드 지급 주기")]
+    [SerializeField] private float hitTime = 1.5f;
+    [SerializeField] private WaitForSeconds wait;
+
     public event Action<BlackjackState> BlackjackStateChanged;
 
     //추후에 배팅 기능이 들어갈 때, int형 매개변수도 같이 건네야 할 것
@@ -45,12 +50,14 @@ public class BlackjackManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+
+        wait = new WaitForSeconds(hitTime);
     }
 
     public void StartBlackjack()
     {
-        //이 조건문 어떻게 바꿔야 할지?
-        if (currentState == BlackjackState.Preparation || currentState == BlackjackState.PlayerTurn || currentState == BlackjackState.DealerTurn || currentState == BlackjackState.Showdown)
+        //이 조건문 어떻게 바꿔야 할지? 그냥 currentState != BlackjackState.None 하면 될 듯?
+        if (currentState != BlackjackState.None)
         {
             Debug.Log("[BlackjackManager] : 현재 플레이 중입니다.");
             return;
@@ -136,15 +143,15 @@ public class BlackjackManager : MonoBehaviour
 
     public void Betting(int bettingGold)
     {
-        if(gameManager == null)
+        if(gameManager == null || gameManager.State == null)
         {
-            Debug.Log("[BlackjackManager] : 게임매니저 참조가 null입니다.");
+            Debug.Log("[BlackjackManager] : 게임매니저 참조가 null이거나 RunState 객체가 없습니다.");
             return;
         }
 
-        if(currentState != BlackjackState.PlayerTurn)
+        if(currentState != BlackjackState.None)
         {
-            Debug.Log("[BlackjackManager] : 배팅은 플레이어 턴에서만 할 수 있습니다");
+            Debug.Log("[BlackjackManager] : 배팅은 게임이 시작되기 전에만 할 수 있습니다");
             return;
         }
 
@@ -290,13 +297,13 @@ public class BlackjackManager : MonoBehaviour
         }
 
         //결과에 따른 골드 지급
-        if(gameManager != null)
+        if(gameManager != null && gameManager.State != null )
         {
             gameManager.State.TryGrantGold(reward);
             Debug.Log($"[BlackjackManager] : 1회 종료. 현재 소지금 :{gameManager.State.Gold}");
         }
 
-      
+                              
 
 
         ChangeResult(result);
@@ -329,7 +336,7 @@ public class BlackjackManager : MonoBehaviour
         }
 
 
-
+        //StartCoroutine(InitialHitCo());
         deckManager.Hit(deckManager.PlayerHand);
         deckManager.Hit(deckManager.DealerHand);
         deckManager.Hit(deckManager.PlayerHand);
@@ -337,6 +344,18 @@ public class BlackjackManager : MonoBehaviour
 
         return true;
 
+    }
+
+    
+    private IEnumerator InitialHitCo()
+    {
+        deckManager.Hit(deckManager.PlayerHand);
+        yield return wait;
+        deckManager.Hit(deckManager.DealerHand);
+        yield return wait;
+        deckManager.Hit(deckManager.PlayerHand);
+        yield return wait;
+        deckManager.Hit(deckManager.DealerHand, false);
     }
 
     //양쪽 패의 카드를 전부 덱으로 반환함.
@@ -358,28 +377,27 @@ public class BlackjackManager : MonoBehaviour
             cardNumber++;
         }
 
-        Debug.Log($"[BlackjackManager] : 반환한 카드 수 {cardNumber}");
+
+        if(cardNumber > 0)
+        {
+            Debug.Log($"[BlackjackManager] : 반환한 카드 수 {cardNumber}");
+        }
     }
 
 
     //최초 히트된 패를 확인하여, 플레이어의 패가 블랙잭일 경우 바로 승리할 수 있도록
     private void CheckInitialBlackjack()
     {
-
         if (deckManager.PlayerHand.IsBlackjack)
         {
             //자동 스탠드
-            PlayerStand();
-            
+            PlayerStand();            
         }
         else
         {
             ChangeState(BlackjackState.PlayerTurn);
         }
-
     }
-
-
 
     //상태에 따른 이벤트를 발행하는 메서드
     private void ChangeState(BlackjackState nextState)
@@ -401,5 +419,25 @@ public class BlackjackManager : MonoBehaviour
 
         BlackjackResultEvent?.Invoke(result);
     }
+
+
+    #region(최종 빌드 시 지울 것)
+    //테스트를 위한 RunState 초기화 메서드.
+    //Blackjack 작업 씬에서만 이용하고, 최종 빌드에선 지우도록 한다.
+    [ContextMenu("Text_CreateRunState")]
+    private void Test_CreateRunState()
+    {
+        if(gameManager.State == null)
+        {
+            Debug.Log("[BlackjackManager] : 테스트용 RunState 객체를 생성합니다.");
+            gameManager.TryStartRun(10, 2000);
+        }
+        else
+        {
+            Debug.Log("[BlackjackManager] : 이미 RunState 객체가 있습니다.");
+            return;
+        }
+    }
+    #endregion
 
 }

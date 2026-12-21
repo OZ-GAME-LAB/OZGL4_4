@@ -1217,6 +1217,7 @@ MonoBehaviour:
   currentResult: 0
   bettingGold: 0
   gameManager: {fileID: 488291945}
+  hitTime: 0.5
 --- !u!114 &488291944
 MonoBehaviour:
   m_ObjectHideFlags: 0

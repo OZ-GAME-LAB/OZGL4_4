@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
-//[12/18] 현재 이 스크립트는 BlackjackManager와 같은 게임 오브젝트에 붙어있다.
-//UI 패널에 따로 붙인 다음, 이하의 RectTransform 오브젝트들을 자식으로 두고 인스펙터에 할당하여 프리팹화해야 다른 씬에서 쓰기 편할 것이다.
+
+
 public class UIBlackjackManager : MonoBehaviour
 {
     [Header("카드 프리팹 원본")]
