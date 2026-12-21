@@ -301,7 +301,7 @@ public class BlackjackManager : MonoBehaviour
 
         ChangeResult(result);
         //ReturnAllCard();
-        ChangeState(BlackjackState.None);
+        ChangeState(BlackjackState.Result);
     }
 
     //모든 카드를 덱으로 되돌리고, 덱을 1회 셔플하며, 상태를 None으로 바꿔 정리함
