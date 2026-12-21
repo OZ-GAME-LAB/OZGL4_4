@@ -119,6 +119,75 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!114 &635806400 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5356877418586379646, guid: e5e7ade7508ef4544ba0c8ae7d3b2cbb, type: 3}
+  m_PrefabInstance: {fileID: 5185201657393724200}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3e14c140ad990e468c0e8635a81e685, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BattleGridView
+--- !u!1 &895569073
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 895569075}
+  - component: {fileID: 895569074}
+  m_Layer: 0
+  m_Name: BattleFieldTester
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &895569074
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 895569073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d24081ea76cf7c4f83313d8a2371ca2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BattleFieldTester
+  gameManager: {fileID: 1300000002}
+  battle: {fileID: 2005295609}
+  allyView: {fileID: 1137304416}
+  enemyView: {fileID: 635806400}
+  markerPrefab: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
+  allyBodies:
+  - unitTypeId: warrior
+    prefab: {fileID: 7693149461269702839, guid: 372d290701eab0e478cc204b1cf0b1a3, type: 3}
+  - unitTypeId: archer
+    prefab: {fileID: 1401490554329410781, guid: b4632daf10522334c8c850a47bbddead, type: 3}
+  - unitTypeId: rogue
+    prefab: {fileID: 2271749141496782214, guid: b6835dd45611e954597a4c74475540d4, type: 3}
+  - unitTypeId: mage
+    prefab: {fileID: 4037964538686556162, guid: f499921aa24e0e64e8bf5a239cea2751, type: 3}
+--- !u!4 &895569075
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 895569073}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &921385557
 GameObject:
   m_ObjectHideFlags: 0
@@ -246,6 +315,17 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!114 &1137304416 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7636319405967603556, guid: e5e7ade7508ef4544ba0c8ae7d3b2cbb, type: 3}
+  m_PrefabInstance: {fileID: 5185201657393724200}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3e14c140ad990e468c0e8635a81e685, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BattleGridView
 --- !u!1 &1300000001
 GameObject:
   m_ObjectHideFlags: 0
@@ -500,3 +580,4 @@ SceneRoots:
   - {fileID: 5185201657393724200}
   - {fileID: 2005295610}
   - {fileID: 1300000003}
+  - {fileID: 895569075}
