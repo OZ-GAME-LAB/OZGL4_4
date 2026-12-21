@@ -7,21 +7,49 @@ public class BlackjackResultPanel : MonoBehaviour
 {
     [SerializeField] private TMP_Text blackjackResultText;
 
+    [Header("임시 : 플레이어가 뽑은 카드 표시")]
+    [SerializeField] private TMP_Text blackjackDrewText;
+
 
     private void Start()
     {
         BlackjackManager.Instance.BlackjackResultEvent += ShowResult;
+
+        gameObject.SetActive(false);
+    }
+
+    private void OnDestroy()
+    {
+        BlackjackManager.Instance.BlackjackResultEvent -= ShowResult;
     }
 
     public void ShowResult(BlackjackResult result)
     {
-        if(result == BlackjackResult.None)
+        if (blackjackResultText == null || blackjackDrewText == null)
+        {
+            Debug.Log("[BlackjackResultPanel] : 표시할 출력부 중 하나 이상에 문제가 있습니다.");
+            return;
+        }
+
+        if (result == BlackjackResult.None)
         {
             return;
         }
 
         gameObject.SetActive(true);
         blackjackResultText.text = result.ToString();
+
+
+        //플레이어가 뽑았던 카드들을 표시한다.
+        //현 시점에서는 텍스트로만 구현되어있지만, 비슷한 방식으로 초상화 프리팹 등을 만들어 띄우도록 한다.
+        string text = "You Drew : ";
+
+        for (int i = 0; i < BlackjackManager.Instance.DeckManager.PlayerHand.CardCount; i++)
+        {
+            text = text + BlackjackManager.Instance.DeckManager.PlayerHand.Hands[i].Data.CardID + "\n";
+        }
+
+        blackjackDrewText.text = text;
     }
 
     public void OnclickedConfirmButton()
@@ -33,7 +61,16 @@ public class BlackjackResultPanel : MonoBehaviour
 
     public void ClearResult()
     {
+        if(blackjackResultText == null || blackjackDrewText == null)
+        {
+            Debug.Log("[BlackjackResultPanel] : 표시할 출력부 중 하나 이상에 문제가 있습니다.");
+            return;
+        }
+
+
+
         blackjackResultText.text = "";
+        blackjackDrewText.text = "";
     }
 
 

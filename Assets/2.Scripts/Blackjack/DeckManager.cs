@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -84,6 +85,7 @@ public class DeckManager : MonoBehaviour
     //딜러와 플레이어 둘 다 공유할 수 있는 메서드로 쓰기 위해 매개변수를 받는다.
     //매개변수는 DeckManager의 프로퍼티이다.
     //BlackjackManager 등의 클래스에서 확인하기 위해 반환값을 갖는다.
+
     public CardInstance Hit(Hand hand, bool isOpened = true)
     {
         if (hand == null)
