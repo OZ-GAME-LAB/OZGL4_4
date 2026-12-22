@@ -8,6 +8,8 @@ public class ArcaneBurst : BattleSkill
     [Min(0)]
     [SerializeField] private float basePower = 100f;
 
+    public override bool UsesMagicAttack { get { return true; } }
+
     // 가운데 칸, 그 위아래 칸, 같은 높이의 맞은편 열(전열↔후열) 칸
     public override int GetArea(GridPosition center, GridPosition[] cells)
     {
