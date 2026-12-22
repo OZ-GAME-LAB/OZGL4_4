@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+
+
+
 public class UIBlackjackManager : MonoBehaviour
 {
     [Header("카드 프리팹 원본")]
@@ -10,9 +13,6 @@ public class UIBlackjackManager : MonoBehaviour
     [SerializeField] private RectTransform deckPos;
     [SerializeField] private RectTransform playerHandPos;
     [SerializeField] private RectTransform dealerHandPos;
-
-    [Header("생성한 카드 리스트")]
-    [SerializeField] private List<GameObject> copiedPrefabs;
 
     [Header("플레이어의 패 리스트")]
     [SerializeField] private List<GameObject> playerHandList;
@@ -37,14 +37,20 @@ public class UIBlackjackManager : MonoBehaviour
             BlackjackManager.Instance.DeckManager.OnHandChanged += CreateCard;
             BlackjackManager.Instance.BlackjackStateChanged += ClearField;
         }
-
-        
+        else
+        {
+            Debug.Log("[UIBlackjackManager] : BlackjackManager의 인스턴스를 찾을 수 없습니다.");
+            enabled = false;
+        }        
     }
 
-    private void OnDisable()
+    private void OnDestroy()
     {
-        BlackjackManager.Instance.DeckManager.OnHandChanged -= CreateCard;
-        BlackjackManager.Instance.BlackjackStateChanged -= ClearField;
+        if(BlackjackManager.Instance != null)
+        {
+            BlackjackManager.Instance.DeckManager.OnHandChanged -= CreateCard;
+            BlackjackManager.Instance.BlackjackStateChanged -= ClearField;
+        } 
     }
 
     public void OnClickedStartBlackjackButton()
@@ -62,16 +68,19 @@ public class UIBlackjackManager : MonoBehaviour
         BlackjackManager.Instance.PlayerStand();
     }
 
+    public void OnClickedBettingButton(int bettingGold)
+    {
+        BlackjackManager.Instance.Betting(bettingGold);
+    }
+
     //DeckManager의 이벤트를 구독하여, 발행됐을 때 카드를 만들고 해당 위치로 이동시킬? 메서드
     private void CreateCard(Hand hand, CardInstance cardInstance)
     {
         Debug.Log("[UIBlackjackManager] : 카드 프리팹 생성을 시도합니다.");
 
-
-        //여기서 검증해야 하는데?
         if (deckPos == null || playerHandPos == null || dealerHandPos == null)
         {
-            //Debug.Log("[UIBlackjackManager] : 카드 프리팹 생성 및 이동을 위한 위치가 비어있습니다");
+            Debug.Log("[UIBlackjackManager] : 카드 프리팹 생성 및 이동을 위한 위치가 비어있습니다");
             return;
         }
 
@@ -113,7 +122,7 @@ public class UIBlackjackManager : MonoBehaviour
 
     //카드를 지정한 부모에게 이동시키는 메서드
     //현 시점에서는 RectTransform을 매개변수로 받을 필요까진 없다. 왜냐하면 이미 부모로 설정해두기 때문이다.
-    private void MoveCardToHand(RectTransform handRect, CardVisualizer card, List<GameObject> gameObjects)
+    private void MoveCardToHand(RectTransform handRect, CardVisualizer card, List<GameObject> targetHandList)
     {
         RectTransform cardRect;
 
@@ -122,7 +131,7 @@ public class UIBlackjackManager : MonoBehaviour
             return;
         }
 
-        cardRect.anchoredPosition = new Vector2((gameObjects.Count-2) * 150, handRect.anchoredPosition.y);
+        cardRect.anchoredPosition = new Vector2((targetHandList.Count-2) * 150, 0);
 
     }
 

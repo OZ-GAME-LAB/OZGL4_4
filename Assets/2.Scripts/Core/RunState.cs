@@ -92,6 +92,20 @@ public sealed class RunState
         return true;
     }
 
+    internal bool TryPreviewSummonPrimaryStat(UnitSummonCard card, out UnitStatBreakdown stat)
+    {
+        try
+        {
+            stat = OwnedUnit.PreviewPrimaryStat(card, SummonStatRelics.CalculateBonus(card, ownedRelics));
+            return true;
+        }
+        catch (OverflowException)
+        {
+            stat = default;
+            return false;
+        }
+    }
+
     internal bool TryAddSummonedUnits(IReadOnlyList<UnitSummonCard> cards)
     {
         if (cards == null)

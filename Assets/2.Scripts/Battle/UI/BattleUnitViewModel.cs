@@ -37,8 +37,27 @@ public class BattleUnitViewModel : IDisposable
     public float SkillPower { get { return unit.Data.SkillPower; } } // 단위: %
 
     public bool HasSkill { get { return unit.Data.Skill != null; } }
+    public bool UsesMagicAttack { get { return HasSkill && unit.Data.Skill.UsesMagicAttack; } }
     public int SkillCooldown { get { return unit.SkillCooldown; } }
     public bool IsSkillReady { get { return HasSkill && unit.IsSkillReady; } }
+
+    public const int MaxStatuses = 4;
+
+    public int GetStatuses(UnitStatusEntry[] statuses)
+    {
+        int count = 0;
+        if (unit.CounterRounds > 0)
+        {
+            statuses[count++] = new UnitStatusEntry(UnitStatusKind.CounterStance, unit.CounterRounds);
+        }
+
+        if (unit.BonusShieldRounds > 0)
+        {
+            statuses[count++] = new UnitStatusEntry(UnitStatusKind.BonusShield, unit.BonusShieldRounds);
+        }
+
+        return count;
+    }
 
     public void Dispose()
     {
