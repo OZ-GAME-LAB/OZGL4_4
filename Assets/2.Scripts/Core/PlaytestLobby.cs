@@ -70,7 +70,7 @@ internal sealed class PlaytestLobby
         GUI.Label(new Rect(28, 37, 220, 32), "로비", menuStyle);
         bool enabled = GUI.enabled;
         GUI.enabled = enabled && canStart;
-        bool start = MenuButton(86, "새 게임", skin.NewGameButton, MenuChoice.NewGame)
+        bool start = MenuButton(86, "새 게임", skin.LobbyButton, MenuChoice.NewGame)
             && Activate(MenuChoice.NewGame, canStart);
         GUI.enabled = false;
         MenuButton(140, "이어하기", skin.LobbyButton);
@@ -111,9 +111,11 @@ internal sealed class PlaytestLobby
     private bool MenuButton(float y, string label, GUIStyle style, MenuChoice? choice = null)
     {
         var button = new Rect(22, y, 232, 43);
-        bool clicked = GUI.Button(button, label, style);
-        if (GUI.enabled && choice == menuChoice) PlaytestMenuSkin.DrawFocus(button);
-        return clicked;
+        if (GUI.enabled && choice == menuChoice)
+        {
+            style = choice == MenuChoice.Exit ? skin.FocusedExitButton : skin.FocusedLobbyButton;
+        }
+        return GUI.Button(button, label, style);
     }
 
     private void DrawTitle(PlaytestCardArt cards)

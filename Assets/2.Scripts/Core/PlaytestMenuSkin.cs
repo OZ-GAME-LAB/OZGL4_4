@@ -8,9 +8,10 @@ internal sealed class PlaytestMenuSkin
     internal GUIStyle LobbyPanel { get; }
     internal GUIStyle CodexPanel { get; }
     internal GUIStyle CodexEntry { get; }
-    internal GUIStyle NewGameButton { get; }
     internal GUIStyle LobbyButton { get; }
+    internal GUIStyle FocusedLobbyButton { get; }
     internal GUIStyle ExitButton { get; }
+    internal GUIStyle FocusedExitButton { get; }
     internal GUIStyle CodexButton { get; }
     internal GUIStyle SelectedCodexTab { get; }
 
@@ -21,9 +22,10 @@ internal sealed class PlaytestMenuSkin
         CodexEntry = Panel("F_UI_Panel_A", 9);
         CodexEntry.padding = new RectOffset(14, 14, 10, 10);
 
-        NewGameButton = Button(font, "B", 4, 19, highlighted: true);
         LobbyButton = Button(font, "B", 1, 18);
+        FocusedLobbyButton = Button(font, "B", 4, 18, highlighted: true);
         ExitButton = Button(font, "B", 2, 18);
+        FocusedExitButton = Button(font, "B", 2, 18, highlighted: true);
         CodexButton = Button(font, "A", 1, 15);
         SelectedCodexTab = Button(font, "A", 3, 15, highlighted: true);
     }
@@ -52,10 +54,10 @@ internal sealed class PlaytestMenuSkin
 
         string path = PlaytestCardArt.PixelQuest + $"Menu Buttons And Switch/Menu Buttons/Buttons {series}/Button{series}";
         Texture2D idle = Resources.Load<Texture2D>(path + "_Idle");
+        Texture2D pressed = idle != null ? Resources.Load<Texture2D>(path + $"{variant}_Pressed") : null;
         if (idle != null)
         {
             Texture2D hover = Resources.Load<Texture2D>(path + $"{variant}_Hoover") ?? idle;
-            Texture2D pressed = Resources.Load<Texture2D>(path + $"{variant}_Pressed");
             // Leave the ornaments and transparent outer margins at their source width.
             style.border = new RectOffset(35, 35, 9, 9);
             style.normal.background = highlighted ? pressed ?? idle : idle;
@@ -64,6 +66,11 @@ internal sealed class PlaytestMenuSkin
             style.hover.textColor = style.normal.textColor;
             style.active.background = pressed ?? hover;
             style.active.textColor = pressed != null ? darkText : lightText;
+        }
+        if (highlighted && pressed == null)
+        {
+            style.normal.textColor = new Color(1f, 0.80f, 0.37f);
+            style.hover.textColor = style.normal.textColor;
         }
         return style;
     }

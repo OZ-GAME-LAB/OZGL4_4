@@ -162,6 +162,11 @@ MonoBehaviour:
   archerTemplate: {fileID: 1778613517}
   mageTemplate: {fileID: 1660766384}
   instructionLabel: {fileID: 401363224}
+  battleWarriorPrefab: {fileID: 1974246322830680363, guid: 372d290701eab0e478cc204b1cf0b1a3, type: 3}
+  battleRoguePrefab: {fileID: 7935553581144380442, guid: b6835dd45611e954597a4c74475540d4, type: 3}
+  battleArcherPrefab: {fileID: 7121730348883961153, guid: b4632daf10522334c8c850a47bbddead, type: 3}
+  battleMagePrefab: {fileID: 5309703709336207774, guid: f499921aa24e0e64e8bf5a239cea2751, type: 3}
+  battleHudPrefab: {fileID: 2226442403843283743, guid: 7e0ae4848f4a4c647982058740f82eba, type: 3}
 --- !u!114 &104588
 MonoBehaviour:
   m_ObjectHideFlags: 0
