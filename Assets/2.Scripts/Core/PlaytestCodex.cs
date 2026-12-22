@@ -43,6 +43,21 @@ internal sealed class PlaytestCodex
         scroll = Vector2.zero;
     }
 
+    internal void Navigate(Vector2Int direction)
+    {
+        SelectTab(tabIndex + direction.x);
+        scroll.y = Mathf.Max(0, scroll.y + direction.y * 64f);
+    }
+
+    private void SelectTab(int index)
+    {
+        index = Mathf.Clamp(index, 0, tabs.Length - 1);
+        if (index == tabIndex) return;
+
+        tabIndex = index;
+        scroll = Vector2.zero;
+    }
+
     internal bool Draw(Font font, PlaytestCardArt cardArt, PlaytestMenuSkin skin)
     {
         title ??= new GUIStyle(GUI.skin.label)
@@ -75,14 +90,15 @@ internal sealed class PlaytestCodex
         {
             var tab = new Rect(panel.x + 22 + i * tabWidth, panel.y + 66, tabWidth, 36);
             GUIStyle style = i == tabIndex ? skin.SelectedCodexTab : skin.CodexButton;
-            if (GUI.Button(tab, tabs[i], style) && i != tabIndex)
+            if (GUI.Button(tab, tabs[i], style))
             {
-                tabIndex = i;
-                scroll = Vector2.zero;
+                SelectTab(i);
             }
+            if (i == tabIndex) PlaytestMenuSkin.DrawFocus(tab);
         }
 
-        GUILayout.BeginArea(new Rect(panel.x + 30, panel.y + 113, width - 60, panel.height - 140));
+        GUI.Label(new Rect(panel.x + 30, panel.y + 105, width - 60, 24), "← / →  분류 이동    ↑ / ↓  스크롤", details);
+        GUILayout.BeginArea(new Rect(panel.x + 30, panel.y + 133, width - 60, panel.height - 160));
         scroll = GUILayout.BeginScrollView(scroll);
         if (entries[tabIndex].Length == 0)
         {

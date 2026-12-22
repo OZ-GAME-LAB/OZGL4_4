@@ -2,6 +2,8 @@ using UnityEngine;
 
 internal sealed class PlaytestLobby
 {
+    private enum MenuChoice { NewGame, Codex, Exit }
+
     private static readonly Color gold = new Color(0.94f, 0.76f, 0.48f);
     private static readonly Color ink = new Color(0.94f, 0.93f, 0.85f);
     private readonly PlaytestCodex codex = new PlaytestCodex();
@@ -10,8 +12,23 @@ internal sealed class PlaytestLobby
     private GUIStyle titleStyle;
     private GUIStyle cardLabel;
     private GUIStyle statusStyle;
+    private MenuChoice menuChoice;
 
-    internal bool IsCodexOpen { get; private set; }
+    private bool IsCodexOpen { get; set; }
+
+    internal bool Navigate(Vector2Int direction, bool confirm, bool back, bool canStart)
+    {
+        if (IsCodexOpen)
+        {
+            if (back) IsCodexOpen = false;
+            else codex.Navigate(direction);
+            return false;
+        }
+
+        menuChoice = (MenuChoice)Mathf.Clamp((int)menuChoice + direction.y,
+            (int)(canStart ? MenuChoice.NewGame : MenuChoice.Codex), (int)MenuChoice.Exit);
+        return confirm && Activate(menuChoice, canStart);
+    }
 
     internal bool Draw(PlaytestCardArt cards, bool canStart, string status)
     {
@@ -20,7 +37,7 @@ internal sealed class PlaytestLobby
         {
             if (codex.Draw(menuStyle.font, cards, skin))
             {
-                CloseCodex();
+                IsCodexOpen = false;
             }
             return false;
         }
@@ -38,7 +55,8 @@ internal sealed class PlaytestLobby
 
             bool start = DrawMenu(canStart);
             DrawTitle(cards);
-            GUI.Label(new Rect(320, 334, 422, 26), status ?? "", statusStyle);
+            GUI.Label(new Rect(320, 320, 422, 26), status ?? "", statusStyle);
+            GUI.Label(new Rect(320, 352, 422, 26), "↑ / ↓  메뉴 이동    Enter  선택", statusStyle);
             return start;
         }
         finally
@@ -47,25 +65,39 @@ internal sealed class PlaytestLobby
         }
     }
 
-    internal void CloseCodex() => IsCodexOpen = false;
-
     private bool DrawMenu(bool canStart)
     {
         GUI.Label(new Rect(28, 37, 220, 32), "로비", menuStyle);
         bool enabled = GUI.enabled;
         GUI.enabled = enabled && canStart;
-        bool start = MenuButton(86, "새 게임", skin.NewGameButton);
+        bool start = MenuButton(86, "새 게임", skin.NewGameButton, MenuChoice.NewGame)
+            && Activate(MenuChoice.NewGame, canStart);
         GUI.enabled = false;
         MenuButton(140, "이어하기", skin.LobbyButton);
         MenuButton(194, "설정", skin.LobbyButton);
         GUI.enabled = enabled;
-        if (MenuButton(248, "도감", skin.LobbyButton))
+        if (MenuButton(248, "도감", skin.LobbyButton, MenuChoice.Codex))
+        {
+            Activate(MenuChoice.Codex, canStart);
+        }
+
+        if (MenuButton(302, "종료", skin.ExitButton, MenuChoice.Exit))
+        {
+            Activate(MenuChoice.Exit, canStart);
+        }
+        return start;
+    }
+
+    private bool Activate(MenuChoice choice, bool canStart)
+    {
+        menuChoice = choice;
+        if (choice == MenuChoice.NewGame) return canStart;
+        if (choice == MenuChoice.Codex)
         {
             codex.Open();
             IsCodexOpen = true;
         }
-
-        if (MenuButton(302, "종료", skin.ExitButton))
+        else
         {
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
@@ -73,11 +105,16 @@ internal sealed class PlaytestLobby
             Application.Quit();
 #endif
         }
-        return start;
+        return false;
     }
 
-    private static bool MenuButton(float y, string label, GUIStyle style) =>
-        GUI.Button(new Rect(22, y, 232, 43), label, style);
+    private bool MenuButton(float y, string label, GUIStyle style, MenuChoice? choice = null)
+    {
+        var button = new Rect(22, y, 232, 43);
+        bool clicked = GUI.Button(button, label, style);
+        if (GUI.enabled && choice == menuChoice) PlaytestMenuSkin.DrawFocus(button);
+        return clicked;
+    }
 
     private void DrawTitle(PlaytestCardArt cards)
     {

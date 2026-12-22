@@ -19,6 +19,8 @@ internal sealed class PlaytestDeckView
         scroll = Vector2.zero;
     }
 
+    internal void Scroll(int direction) => scroll.y = Mathf.Max(0, scroll.y + direction * 64f);
+
     public void Draw(GUIStyle label, GUIStyle heading, GUIStyle panelStyle, PlaytestCardArt cardArt)
     {
         rankStyle ??= new GUIStyle(heading) { alignment = TextAnchor.MiddleCenter, fontSize = 17 };
@@ -34,6 +36,7 @@ internal sealed class PlaytestDeckView
         GUILayout.FlexibleSpace();
         GUILayout.Label($"{cardCount} cards", label);
         GUILayout.EndHorizontal();
+        GUILayout.Label("↑ / ↓  Scroll   ·   Esc  Back", label);
         GUILayout.Space(8);
 
         scroll = GUILayout.BeginScrollView(scroll);

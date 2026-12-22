@@ -242,6 +242,7 @@ MonoBehaviour:
   dealerAI: {fileID: 104594}
   deckManager: {fileID: 104593}
   currentState: 0
+  gameManager: {fileID: 104589}
 --- !u!114 &104593
 MonoBehaviour:
   m_ObjectHideFlags: 0

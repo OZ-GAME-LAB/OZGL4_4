@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using BlackjackRoguelike.Relics;
@@ -9,6 +10,11 @@ internal sealed class PlaytestRelicShop
     private readonly RelicDataSO[] relics;
     private readonly List<CardInstance> selectedCards = new List<CardInstance>();
     private RelicDataSO pendingSeal;
+    private CardInstance[] eligibleCards = Array.Empty<CardInstance>();
+    private int relicIndex;
+    private int cardIndex;
+    private bool confirmFocused;
+    private bool revealFocus;
     private Vector2 shopScroll;
     private Vector2 deckScroll;
     private string feedback;
@@ -26,13 +32,15 @@ internal sealed class PlaytestRelicShop
 
     public void Open()
     {
-        game.TryOpenRelicShop();
+        revealFocus |= game.TryOpenRelicShop();
     }
 
     public void Reset()
     {
         pendingSeal = null;
         selectedCards.Clear();
+        eligibleCards = Array.Empty<CardInstance>();
+        relicIndex = 0;
         shopScroll = Vector2.zero;
         feedback = null;
     }
@@ -43,11 +51,71 @@ internal sealed class PlaytestRelicShop
         {
             pendingSeal = null;
             selectedCards.Clear();
+            eligibleCards = Array.Empty<CardInstance>();
+            revealFocus = true;
             feedback = null;
             return;
         }
 
         game.CloseRelicShop();
+    }
+
+    internal void Navigate(Vector2Int direction, bool confirm, bool back)
+    {
+        if (back)
+        {
+            GoBack();
+            return;
+        }
+
+        if (pendingSeal == null)
+        {
+            if (relics.Length == 0) return;
+
+            int next = Mathf.Clamp(relicIndex + direction.y, 0, relics.Length - 1);
+            revealFocus |= next != relicIndex;
+            relicIndex = next;
+            if (confirm) ChooseRelic(relics[relicIndex]);
+            return;
+        }
+
+        if (confirmFocused)
+        {
+            if (direction.y < 0 && eligibleCards.Length > 0)
+            {
+                confirmFocused = false;
+                revealFocus = true;
+            }
+        }
+        else if (eligibleCards.Length > 0)
+        {
+            int columns = CardColumns(Mathf.Min(Screen.width - 24, 720));
+            int last = eligibleCards.Length - 1;
+            int row = cardIndex / columns;
+            if (direction.y > 0 && row == last / columns)
+            {
+                confirmFocused = true;
+            }
+            else if (direction != Vector2Int.zero)
+            {
+                int next = direction.x != 0
+                    ? cardIndex + direction.x
+                    : cardIndex + direction.y * columns;
+                next = Mathf.Clamp(next, 0, last);
+                revealFocus |= next != cardIndex;
+                cardIndex = next;
+            }
+        }
+
+        if (!confirm) return;
+        if (confirmFocused)
+        {
+            if (selectedCards.Count == SuitSealRelic.RequiredCardCount) Buy(pendingSeal);
+        }
+        else if (eligibleCards.Length > 0)
+        {
+            ToggleCard(eligibleCards[cardIndex]);
+        }
     }
 
     public void Draw(GUIStyle panelStyle, GUIStyle buttonStyle, GUIStyle primaryStyle)
@@ -92,11 +160,14 @@ internal sealed class PlaytestRelicShop
         string timing = game.CurrentPhase == RoundPhase.BlackjackResolved
             ? "Stat bonuses apply from this summon."
             : "Stat bonuses apply from the next summon.";
+        GUILayout.Label("↑ / ↓  Choose relic   ·   Enter  Buy or choose cards", description);
         GUILayout.Label($"Owned {game.State.OwnedRelics.Count}/{relics.Length}  |  {timing} Suit changes take effect next deal.", description);
         shopScroll = GUILayout.BeginScrollView(shopScroll);
-        RelicDataSO chosenRelic = null;
-        foreach (RelicDataSO relic in relics)
+        int chosenIndex = -1;
+        Rect focusedRow = default;
+        for (int i = 0; i < relics.Length; i++)
         {
+            RelicDataSO relic = relics[i];
             bool owned = game.State.OwnsRelic(relic);
             bool canAfford = game.State.Gold >= relic.ShopPrice;
             GUILayout.BeginVertical(panelStyle);
@@ -108,43 +179,63 @@ internal sealed class PlaytestRelicShop
             string action = owned ? "Owned" : canAfford ? $"Buy {relic.ShopPrice} G" : $"Need {relic.ShopPrice} G";
             if (GUILayout.Button(action, buttonStyle, GUILayout.Width(131), GUILayout.Height(30)))
             {
-                chosenRelic = relic;
+                chosenIndex = i;
             }
             GUI.enabled = enabled;
             GUILayout.EndHorizontal();
             GUILayout.Label(relic.EffectDescription, description);
             GUILayout.EndVertical();
+            if (i == relicIndex && Event.current.type == EventType.Repaint)
+            {
+                focusedRow = GUILayoutUtility.GetLastRect();
+                PlaytestMenuSkin.DrawFocus(focusedRow);
+            }
         }
         if (relics.Length == 0)
         {
             GUILayout.Label("No relic assets were found.", description);
         }
         GUILayout.EndScrollView();
+        RevealSelection(focusedRow, ref shopScroll);
 
-        if (chosenRelic != null)
+        if (chosenIndex >= 0)
         {
-            if (chosenRelic.Effect is SuitSealEffectSO)
-            {
-                pendingSeal = chosenRelic;
-                deckScroll = Vector2.zero;
-                feedback = null;
-            }
-            else
-            {
-                Buy(chosenRelic);
-            }
+            relicIndex = chosenIndex;
+            ChooseRelic(relics[chosenIndex]);
         }
     }
+
+    private void ChooseRelic(RelicDataSO relic)
+    {
+        if (game.State.OwnsRelic(relic) || game.State.Gold < relic.ShopPrice) return;
+
+        if (relic.Effect is SuitSealEffectSO seal)
+        {
+            pendingSeal = relic;
+            eligibleCards = game.State.PlayerDeck.Where(card => game.State.GetEffectiveSuit(card) != seal.TargetSuit).ToArray();
+            cardIndex = 0;
+            confirmFocused = eligibleCards.Length == 0;
+            revealFocus = false;
+            deckScroll = Vector2.zero;
+            feedback = null;
+        }
+        else
+        {
+            Buy(relic);
+        }
+    }
+
+    private static int CardColumns(float width) => Mathf.Clamp(Mathf.FloorToInt((width - 64) / 120), 1, 5);
 
     private void DrawCardSelection(SuitSealEffectSO seal, float width, GUIStyle buttonStyle, GUIStyle primaryStyle)
     {
         int requiredCards = SuitSealRelic.RequiredCardCount;
         GUILayout.Label(pendingSeal.DisplayName, nameLabel);
         GUILayout.Label($"Select {requiredCards} cards to change to {seal.TargetSuit} from the next deal.", description);
+        GUILayout.Label("Arrows  Choose card   ·   Enter  Toggle   ·   ↓ from last row  Confirm", description);
         deckScroll = GUILayout.BeginScrollView(deckScroll);
-        int columns = Mathf.Clamp(Mathf.FloorToInt((width - 64) / 120), 1, 5);
-        CardInstance[] eligibleCards = game.State.PlayerDeck
-            .Where(card => game.State.GetEffectiveSuit(card) != seal.TargetSuit).ToArray();
+        int columns = CardColumns(width);
+        Rect focusedRow = default;
         for (int first = 0; first < eligibleCards.Length; first += columns)
         {
             GUILayout.BeginHorizontal();
@@ -159,20 +250,21 @@ internal sealed class PlaytestRelicShop
                 if (GUILayout.Button(label, selected ? primaryStyle : buttonStyle,
                     GUILayout.Width((width - 64) / columns - 5), GUILayout.Height(29)))
                 {
-                    if (selected)
-                    {
-                        selectedCards.Remove(card);
-                    }
-                    else
-                    {
-                        selectedCards.Add(card);
-                    }
+                    cardIndex = i;
+                    confirmFocused = false;
+                    ToggleCard(card);
                 }
                 GUI.enabled = enabled;
+                if (!confirmFocused && i == cardIndex && Event.current.type == EventType.Repaint)
+                {
+                    focusedRow = GUILayoutUtility.GetLastRect();
+                    PlaytestMenuSkin.DrawFocus(focusedRow);
+                }
             }
             GUILayout.EndHorizontal();
         }
         GUILayout.EndScrollView();
+        RevealSelection(focusedRow, ref deckScroll);
 
         GUILayout.BeginHorizontal();
         GUILayout.Label($"{selectedCards.Count}/{requiredCards} selected", description);
@@ -182,11 +274,31 @@ internal sealed class PlaytestRelicShop
         bool confirm = GUILayout.Button($"Confirm {pendingSeal.ShopPrice} G", primaryStyle,
             GUILayout.Width(160), GUILayout.Height(32));
         GUI.enabled = canConfirm;
+        if (confirmFocused && Event.current.type == EventType.Repaint)
+        {
+            PlaytestMenuSkin.DrawFocus(GUILayoutUtility.GetLastRect());
+        }
         GUILayout.EndHorizontal();
         if (confirm)
         {
             Buy(pendingSeal);
         }
+    }
+
+    private void ToggleCard(CardInstance card)
+    {
+        if (!selectedCards.Remove(card) && selectedCards.Count < SuitSealRelic.RequiredCardCount)
+        {
+            selectedCards.Add(card);
+        }
+    }
+
+    private void RevealSelection(Rect row, ref Vector2 scroll)
+    {
+        if (!revealFocus || Event.current.type != EventType.Repaint) return;
+
+        PlaytestMenuSkin.RevealRow(row, GUILayoutUtility.GetLastRect(), ref scroll);
+        revealFocus = false;
     }
 
     private void Buy(RelicDataSO relic)
@@ -195,6 +307,7 @@ internal sealed class PlaytestRelicShop
         {
             pendingSeal = null;
             selectedCards.Clear();
+            eligibleCards = Array.Empty<CardInstance>();
             feedback = $"Purchased {relic.DisplayName}";
         }
         else

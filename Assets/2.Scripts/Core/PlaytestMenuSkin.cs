@@ -67,4 +67,27 @@ internal sealed class PlaytestMenuSkin
         }
         return style;
     }
+
+    internal static void DrawFocus(Rect area)
+    {
+        if (Event.current.type != EventType.Repaint) return;
+
+        const float edge = 2f;
+        Color previous = GUI.color;
+        GUI.color = new Color(1f, 0.80f, 0.37f);
+        GUI.DrawTexture(new Rect(area.x, area.y, area.width, edge), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(area.x, area.yMax - edge, area.width, edge), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(area.x, area.y, edge, area.height), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(area.xMax - edge, area.y, edge, area.height), Texture2D.whiteTexture);
+        GUI.color = previous;
+    }
+
+    internal static void RevealRow(Rect row, Rect viewport, ref Vector2 scroll)
+    {
+        if (row.height <= 0 || viewport.height <= 0) return;
+
+        float top = Mathf.Max(0, row.yMin);
+        float bottom = Mathf.Clamp(row.yMax - viewport.height, 0, top);
+        scroll.y = Mathf.Clamp(scroll.y, bottom, top);
+    }
 }
