@@ -51,14 +51,38 @@ public class EnemyParty
 
     public bool TryGetBehaviour(BattleUnit unit, out EnemyBehaviour behaviour)
     {
-        if (unit == null || !definitions.TryGetValue(unit, out EnemyDefinition definition))
+        bool found = TryGetDefinition(unit, out EnemyDefinition definition);
+        behaviour = found ? definition.Behaviour : null;
+        return found;
+    }
+
+    public bool TryGetBody(BattleUnit unit, out UnitMotionAnimator body)
+    {
+        body = null;
+        if (!TryGetDefinition(unit, out EnemyDefinition definition))
         {
-            Debug.LogError($"이 무리에 없는 유닛의 AI를 찾음: {unit?.Team} ID {unit?.Id}");
-            behaviour = null;
             return false;
         }
 
-        behaviour = definition.Behaviour;
+        if (definition.Body == null)
+        {
+            Debug.LogError($"몸 프리팹이 연결되지 않은 몬스터: {definition.name}", definition);
+            return false;
+        }
+
+        body = definition.Body;
+        return true;
+    }
+
+    private bool TryGetDefinition(BattleUnit unit, out EnemyDefinition definition)
+    {
+        if (unit == null || !definitions.TryGetValue(unit, out definition))
+        {
+            Debug.LogError($"이 무리에 없는 유닛: {unit?.Team} ID {unit?.Id}");
+            definition = null;
+            return false;
+        }
+
         return true;
     }
 
