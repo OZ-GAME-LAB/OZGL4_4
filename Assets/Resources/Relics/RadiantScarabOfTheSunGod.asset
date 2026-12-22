@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BlackjackRoguelike.Relics.RelicDataSO
   relicId: radiant_scarab_of_the_sun_god
   displayName: "\uD0DC\uC591\uC2E0\uC758 \uCC2C\uB780\uD55C \uC2A4\uCE74\uB77C\uBCA0"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 3149793882a4499aa850bedc0d4e4e09, type: 3}
   rarity: 4
   shopPrice: 0
   effectDescription: "\uD68D\uB4DD \uC989\uC2DC \uD604\uC7AC \uD328\uC758 \uC5D0\uC774\uC2A4\uAC00 \uC544\uB2CC \uCE74\uB4DC \uC911 \uCD5C\uB300 4\uC7A5\uC744 \uACE8\uB77C \uAC19\uC740 \uBB38\uC591\uC758 \uC5D0\uC774\uC2A4\uB85C \uBC14\uAFBC\uB2E4. \uC5D0\uC774\uC2A4\uB85C \uC18C\uD658\uB41C \uC720\uB2DB\uC758 \uBAA8\uB4E0 \uC2A4\uD0EF\uC774 50% \uC99D\uAC00\uD55C\uB2E4."
