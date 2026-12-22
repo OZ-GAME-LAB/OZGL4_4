@@ -20,11 +20,13 @@ public class UIBlackjackManager : MonoBehaviour
     [Header("딜러의 패 리스트")]
     [SerializeField] private List<GameObject> dealerHandList;
 
-    [Header("스타트,히트, 스탠드 버튼")]
+    [Header("블랙잭 관련 버튼들")]
     [SerializeField] private RectTransform startButton;
     [SerializeField] private RectTransform hitButton;
     [SerializeField] private RectTransform standButton;
-
+    [SerializeField] private RectTransform toBlackjackButton;
+    [SerializeField] private RectTransform bet10Button;
+    [SerializeField] private RectTransform bet100Button;
 
 
     //시퀀스 캐싱
@@ -42,6 +44,10 @@ public class UIBlackjackManager : MonoBehaviour
             BlackjackManager.Instance.DeckManager.OnHandChanged += CreateCard;
             BlackjackManager.Instance.BlackjackStateChanged += ClearField;
             BlackjackManager.Instance.DeckManager.OnHandRevealed += OpenCard;
+            BlackjackManager.Instance.BlackjackStateChanged += ToggleButtonsOnState;
+
+            //이벤트 구독 시점이 늦을 수 있으므로 강제실행
+            ToggleButtonsOnState(BlackjackState.None);
         }
         else
         {
@@ -57,6 +63,7 @@ public class UIBlackjackManager : MonoBehaviour
             BlackjackManager.Instance.DeckManager.OnHandChanged -= CreateCard;
             BlackjackManager.Instance.BlackjackStateChanged -= ClearField;
             BlackjackManager.Instance.DeckManager.OnHandRevealed -= OpenCard;
+            BlackjackManager.Instance.BlackjackStateChanged -= ToggleButtonsOnState;
         } 
     }
 
@@ -79,6 +86,63 @@ public class UIBlackjackManager : MonoBehaviour
     {
         BlackjackManager.Instance.Betting(bettingGold);
     }
+
+    public void OnClickedToBlackjackButton()
+    {
+        BlackjackManager.Instance.StartBet();
+    }
+
+
+
+    //이벤트를 통해, BlackjackManager의 상태에 따라 필요한 버튼만 켜두게 하는 메서드
+    private void ToggleButtonsOnState(BlackjackState state)
+    {
+        SetAllButtons(false);
+
+
+        switch (state)
+        {
+            case BlackjackState.None:
+                toBlackjackButton.gameObject.SetActive(true);
+                break;
+            case BlackjackState.Bet:
+                bet10Button.gameObject.SetActive(true);
+                bet100Button.gameObject.SetActive(true);
+                startButton.gameObject.SetActive(true);
+                break;
+            case BlackjackState.Preparation:
+                break;
+            case BlackjackState.PlayerTurn:
+                hitButton.gameObject.SetActive(true);
+                standButton.gameObject.SetActive(true);
+                break;
+            case BlackjackState.DealerTurn:
+                break;
+            case BlackjackState.Showdown:
+                break;
+            case BlackjackState.Result:
+                break;
+            default:
+                break;
+        }
+    }
+
+
+    //모든 버튼들을 켜고 끌 메서드
+    private void SetAllButtons(bool toggle)
+    {
+        startButton.gameObject.SetActive(toggle);
+        hitButton.gameObject.SetActive(toggle);
+        standButton.gameObject.SetActive(toggle);
+        toBlackjackButton.gameObject.SetActive(toggle);
+        bet10Button.gameObject.SetActive(toggle);
+        bet100Button.gameObject.SetActive(toggle);
+    }
+
+
+
+
+
 
     //DeckManager의 이벤트를 구독하여, 발행됐을 때 카드를 만들고 해당 위치로 이동시킬? 메서드
     private void CreateCard(Hand hand, CardInstance cardInstance)
@@ -121,10 +185,6 @@ public class UIBlackjackManager : MonoBehaviour
             Destroy(copiedPrefab);
             return;
         }
-
-
-
-
     }
 
     //카드를 지정한 부모에게 이동시키는 메서드
@@ -193,6 +253,8 @@ public class UIBlackjackManager : MonoBehaviour
 
         }
     }
+
+    
 
 
 }
