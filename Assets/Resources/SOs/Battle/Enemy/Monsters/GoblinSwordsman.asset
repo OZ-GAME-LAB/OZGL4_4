@@ -26,3 +26,4 @@ MonoBehaviour:
     skillPower: 0
   behaviour: {fileID: 11400000, guid: e0c4d372b6c1463f9672e32202d745c7, type: 2}
   skill: {fileID: 0}
+  body: {fileID: 2612334752245787646, guid: d8375b86bc0e5fd41912cd8af1698bf9, type: 3}
