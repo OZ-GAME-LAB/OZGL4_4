@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BlackjackRoguelike.Relics.RelicDataSO
   relicId: lucky_coin
   displayName: "\uD589\uC6B4\uC758 \uB3D9\uC804"
+  icon: {fileID: 21300000, guid: a259fdfb258e49cb9c8b81a0407429a4, type: 3}
   rarity: 1
   shopPrice: 50
   effectDescription: "\uD074\uB85C\uBC84 \uCE74\uB4DC\uB85C \uC18C\uD658\uB418\uB294 \uC720\uB2DB\uC758 \uAE30\uBCF8 \uD589\uC6B4\uC774 30% \uC99D\uAC00\uD55C\uB2E4."

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BlackjackRoguelike.Relics.RelicDataSO
   relicId: suit_seal_diamond
   displayName: "\uB2E4\uC774\uC544\uBAAC\uB4DC \uBB38\uC591 \uC778\uC7A5"
+  icon: {fileID: 21300000, guid: d78e93dcae73491e994b07e20f492067, type: 3}
   rarity: 1
   shopPrice: 50
   effectDescription: "\uB371\uC5D0\uC11C \uB2E4\uC774\uC544\uBAAC\uB4DC\uAC00 \uC544\uB2CC \uCE74\uB4DC 3\uC7A5\uC744 \uC120\uD0DD\uD574 \uB2E4\uC774\uC544\uBAAC\uB4DC\uB85C \uBC14\uAFBC\uB2E4."
