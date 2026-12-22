@@ -17,6 +17,9 @@ public abstract class BattleSkill : ScriptableObject
     // 우리 편 스킬은 가운데 칸이 늘 시전자 자신의 칸이고, 공격 자리 규칙(전열만 등)을 보지 않는다.
     public virtual SkillTargetSide TargetSide { get { return SkillTargetSide.Opponent; } }
 
+    // 피해를 마법 공격력으로 계산하는 스킬이면 true. 화면이 마법 공격력을 보여 줄지 정할 때 본다.
+    public virtual bool UsesMagicAttack { get { return false; } }
+
     protected GridPosition[] AreaBuffer { get { return areaBuffer; } }
 
     // 가운데를 이 칸으로 겨눴을 때 맞는 칸들을 cells에 채우고 개수를 돌려준다. 판 밖이면 0.
