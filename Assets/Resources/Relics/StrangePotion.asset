@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b321497bf2db43b5a6a04990300f1f9c, type: 3}
+  m_Name: StrangePotion
+  m_EditorClassIdentifier: Assembly-CSharp::BlackjackRoguelike.Relics.RelicDataSO
+  relicId: strange_potion
+  displayName: "\uAE30\uBB18\uD55C \uBB3C\uC57D"
+  icon: {fileID: 21300000, guid: 02ba93aa78784be7b379bd337c19831a, type: 3}
+  rarity: 1
+  shopPrice: 50
+  effectDescription: "\uB371\uC5D0\uC11C \uC5D0\uC774\uC2A4\uC640 2\uB97C \uC81C\uC678\uD55C \uCE74\uB4DC 3\uC7A5\uC744 \uACE8\uB77C \uC22B\uC790\uB97C 2 \uB0AE\uCD98\uB2E4. \uCD5C\uC19F\uAC12\uC740 2\uC774\uBA70 J\u00B7Q\u00B7K\uB294 10\uC73C\uB85C \uACC4\uC0B0\uD574 8\uB85C \uBC14\uB010\uB2E4."
+  effect: {fileID: 11400000, guid: 4418a339ec244f35930574be6316bd8a, type: 2}

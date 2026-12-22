@@ -10,9 +10,9 @@ namespace BlackjackRoguelike.Relics
         private readonly Dictionary<RelicDataSO, int> winsByRelic = new();
         private readonly HashSet<(Guid RoundId, QuestRelicGoal Goal)> resolvedResults = new();
         private readonly HashSet<string> completedQuestIds = new();
-        private readonly HashSet<CardInstance> convertedAces = new();
         private int pendingAceLimit;
 
+        public CardRankRelics CardRanks { get; } = new();
         public bool HasPendingAceConversion => pendingAceLimit > 0;
 
         public int GetProgress(RelicDataSO relic) => winsByRelic.TryGetValue(relic, out int wins) ? wins : 0;
@@ -67,7 +67,7 @@ namespace BlackjackRoguelike.Relics
             }
         }
 
-        public Rank GetEffectiveRank(CardInstance card) => convertedAces.Contains(card) ? Rank.Ace : card.Data.Rank;
+        public Rank GetEffectiveRank(CardInstance card) => CardRanks.GetEffectiveRank(card);
 
         public int GetAceSelectionCount(IReadOnlyList<CardInstance> hand) =>
             Math.Min(pendingAceLimit, EligibleCards(hand).Count);
@@ -84,7 +84,9 @@ namespace BlackjackRoguelike.Relics
                 return false;
 
             // 카드 데이터와 문양을 유지하고 이 런에서 숫자만 에이스로 읽는다.
-            convertedAces.UnionWith(selected);
+            foreach (CardInstance card in selected)
+                CardRanks.SetRank(card, Rank.Ace);
+
             pendingAceLimit = 0;
             return true;
         }
