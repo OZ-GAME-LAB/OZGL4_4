@@ -10,6 +10,8 @@ public class CardVisualizer : MonoBehaviour
     [SerializeField] TMP_Text cardSuitText;
     [SerializeField] TMP_Text cardRankText;
 
+    public CardInstance CardInstance => cardInstance;
+
     //초기화하면서, 동시에 카드의 명칭을 필드에 표기한다.
     public void Initialize(CardInstance cardInstance)
     {

@@ -20,6 +20,11 @@ public class UIBlackjackManager : MonoBehaviour
     [Header("딜러의 패 리스트")]
     [SerializeField] private List<GameObject> dealerHandList;
 
+    [Header("스타트,히트, 스탠드 버튼")]
+    [SerializeField] private RectTransform startButton;
+    [SerializeField] private RectTransform hitButton;
+    [SerializeField] private RectTransform standButton;
+
 
 
     //시퀀스 캐싱
@@ -36,6 +41,7 @@ public class UIBlackjackManager : MonoBehaviour
         {
             BlackjackManager.Instance.DeckManager.OnHandChanged += CreateCard;
             BlackjackManager.Instance.BlackjackStateChanged += ClearField;
+            BlackjackManager.Instance.DeckManager.OnHandRevealed += OpenCard;
         }
         else
         {
@@ -50,6 +56,7 @@ public class UIBlackjackManager : MonoBehaviour
         {
             BlackjackManager.Instance.DeckManager.OnHandChanged -= CreateCard;
             BlackjackManager.Instance.BlackjackStateChanged -= ClearField;
+            BlackjackManager.Instance.DeckManager.OnHandRevealed -= OpenCard;
         } 
     }
 
@@ -133,6 +140,36 @@ public class UIBlackjackManager : MonoBehaviour
 
         cardRect.anchoredPosition = new Vector2((targetHandList.Count-2) * 150, 0);
 
+    }
+
+    //덱매니저의 카드 공개 이벤트를 수신할 메서드
+    private void OpenCard(Hand hand, CardInstance card)
+    {
+        List<GameObject> targetHand;
+
+        if(hand == BlackjackManager.Instance.DeckManager.DealerHand)
+        {
+            targetHand = dealerHandList;
+        }
+        else if (hand == BlackjackManager.Instance.DeckManager.PlayerHand)
+        {
+            targetHand = playerHandList;
+        }
+        else
+        {
+            Debug.Log("[UIBlackjackManager] : 잘못된 Hand 클래스를 전달받았습니다.");
+            return;
+        }
+
+        for (int i = 0; i < targetHand.Count; i++)
+        {
+            CardVisualizer visualizer = targetHand[i].GetComponent<CardVisualizer>();
+            
+            if(visualizer != null && visualizer.CardInstance != null)
+            {
+                visualizer.RefreshCardText();
+            }
+        }
     }
 
 

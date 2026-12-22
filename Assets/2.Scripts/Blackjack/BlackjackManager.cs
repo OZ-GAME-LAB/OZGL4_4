@@ -35,8 +35,11 @@ public class BlackjackManager : MonoBehaviour
     [SerializeField] private GameManager gameManager;
 
     [Header("카드 지급 주기")]
-    [SerializeField] private float hitTime = 1.5f;
+    [SerializeField] private float hitTime = 0.5f;
     [SerializeField] private WaitForSeconds wait;
+
+
+    private bool isHit;
 
     public event Action<BlackjackState> BlackjackStateChanged;
 
@@ -81,11 +84,35 @@ public class BlackjackManager : MonoBehaviour
         ReturnAllCard();
         deckManager.ShuffleDeck();
 
-        if (!InitialHit())
+        if (!CanInitialHit())
         {
+            ChangeState(BlackjackState.None);
             return;
         }
 
+        //여기 쯤에서 스타트코루틴하는 게?
+        StartCoroutine(StartBlackjackCo());
+
+
+        //ChangeState(BlackjackState.PlayerTurn);
+
+        //CheckInitialBlackjack();
+
+        //Debug.Log($"현재 플레이어의 패 : {deckManager.PlayerHand.CurrentSum}");
+        //Debug.Log($"현재 딜러의 패 : {deckManager.DealerHand.CurrentSum}");
+    }
+
+    private IEnumerator StartBlackjackCo()
+    {        
+        yield return wait;
+        deckManager.Hit(deckManager.PlayerHand);
+        yield return wait;
+        deckManager.Hit(deckManager.DealerHand);
+        yield return wait;
+        deckManager.Hit(deckManager.PlayerHand);
+        yield return wait;
+        deckManager.Hit(deckManager.DealerHand, false);
+        yield return wait;
         ChangeState(BlackjackState.PlayerTurn);
 
         CheckInitialBlackjack();
@@ -98,25 +125,58 @@ public class BlackjackManager : MonoBehaviour
     {
         if (currentState != BlackjackState.PlayerTurn)
         {
+            Debug.Log("[BlackjackManager] : 카드를 뽑을 수 있는 상태가 아닙니다.");
             return;
         }
 
-        CardInstance drawnCard = deckManager.Hit(deckManager.PlayerHand);
+        if (isHit == true)
+        {
+            Debug.Log("[BlackjackManager] : 현재 카드를 뽑고 있는 상황입니다.");
+            return;
+        }
 
+       StartCoroutine(PlayerHitCo());
+
+        //CardInstance drawnCard = deckManager.Hit(deckManager.PlayerHand);
+
+
+        //if (drawnCard == null)
+        //{
+        //    Debug.Log("[BlackjackManager] : 카드 지급 실패");
+        //    return;
+        //}
+
+
+        ////히트했을 때 21이상이라면 자동으로 Stand.
+        //if (deckManager.PlayerHand.CurrentSum >= 21)
+        //{
+        //    PlayerStand();
+
+        //}
+    }
+
+    private IEnumerator PlayerHitCo()
+    {
+        yield return wait;
+
+        CardInstance drawnCard = deckManager.Hit(deckManager.PlayerHand);
 
         if (drawnCard == null)
         {
             Debug.Log("[BlackjackManager] : 카드 지급 실패");
-            return;
+            isHit = false;
+            yield break;
         }
 
+        yield return wait;
 
         //히트했을 때 21이상이라면 자동으로 Stand.
         if (deckManager.PlayerHand.CurrentSum >= 21)
         {
             PlayerStand();
-
         }
+
+        isHit = false;
     }
 
     //스탠드가 진행되면, 딜러의 턴이 시작되고 딜러의 턴이 종료되면 쇼다운 상태로 변경되어야 한다.
@@ -124,21 +184,40 @@ public class BlackjackManager : MonoBehaviour
     {
         if (currentState != BlackjackState.PlayerTurn)
         {
+            Debug.Log("[BlackjackManager] : 스탠드할 수 있는 상태가 아닙니다.");
             return;
         }
 
         ChangeState(BlackjackState.DealerTurn);
+        StartCoroutine(PlayerStandCo());
 
-        if (dealerAI != null)
+        #region(코루틴 적용 이전)
+        //if (dealerAI != null)
+        //{
+
+        //    dealerAI.DealerTurn(currentState);
+
+        //}
+
+        //ChangeState(BlackjackState.Showdown);
+
+        //JudgeWinner();
+        #endregion
+
+    }
+
+    private IEnumerator PlayerStandCo()
+    {
+        if(dealerAI != null)
         {
-
-            dealerAI.DealerTurn(currentState);
+            //딜러의 public 코루틴을 실행하고, 그것이 끝날 때까지 기다린다.
+            yield return StartCoroutine(dealerAI.DealerTurnCo(currentState));
         }
 
         ChangeState(BlackjackState.Showdown);
+        yield return wait;
 
         JudgeWinner();
-
     }
 
     public void Betting(int bettingGold)
@@ -314,6 +393,7 @@ public class BlackjackManager : MonoBehaviour
     //모든 카드를 덱으로 되돌리고, 덱을 1회 셔플하며, 상태를 None으로 바꿔 정리함
     public void ConfirmResult()
     {
+        isHit = false;
         ReturnAllCard();
         deckManager.ShuffleDeck();
         bettingGold = 0;
@@ -326,38 +406,19 @@ public class BlackjackManager : MonoBehaviour
     //TODO : 덱에 카드가 부족할 경우 어떻게 처리할 것인지?
     //최소 10장 이상은 카드를 남길 수 있도록?
     //딜러에게 추가되는 패 중 하나는 false로 하여, 가려진 상태로 추가된다.
-    private bool InitialHit()
+    private bool CanInitialHit()
     {
-        if (deckManager.Deck.CardCount < 4)
+        if (deckManager == null || deckManager.Deck == null || deckManager.Deck.CardCount < 4)
         {
-            Debug.Log("[BlackjackManager] : 카드가 부족하여 시작할 수 없습니다.");
-            ChangeState(BlackjackState.None);
+            Debug.Log("[BlackjackManager] : 카드가 부족하거나, 덱이 올바르게 설정되지 않아 시작할 수 없습니다.");
             return false;
         }
-
-
-        //StartCoroutine(InitialHitCo());
-        deckManager.Hit(deckManager.PlayerHand);
-        deckManager.Hit(deckManager.DealerHand);
-        deckManager.Hit(deckManager.PlayerHand);
-        deckManager.Hit(deckManager.DealerHand, false);
 
         return true;
 
     }
 
     
-    private IEnumerator InitialHitCo()
-    {
-        deckManager.Hit(deckManager.PlayerHand);
-        yield return wait;
-        deckManager.Hit(deckManager.DealerHand);
-        yield return wait;
-        deckManager.Hit(deckManager.PlayerHand);
-        yield return wait;
-        deckManager.Hit(deckManager.DealerHand, false);
-    }
-
     //양쪽 패의 카드를 전부 덱으로 반환함.
     //블랙잭을 시작할 때, 종료할 때 모두 호출하여 반환처리되지 않는 카드가 없도록 할 것
     //순차적으로 반환하는 효과를 주기 위해서는 코루틴 사용을 고려한다.
