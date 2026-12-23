@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BlackjackRoguelike.Relics.RelicDataSO
   relicId: steel_helmet
   displayName: "\uAC15\uCCA0 \uD22C\uAD6C"
+  icon: {fileID: 21300000, guid: b4853087909745e5ba63a6029c9cbff1, type: 3}
   rarity: 1
   shopPrice: 50
   effectDescription: "\uD558\uD2B8 \uCE74\uB4DC\uB85C \uC18C\uD658\uB418\uB294 \uC720\uB2DB\uC758 \uAE30\uBCF8 \uD798\uC774 30% \uC99D\uAC00\uD55C\uB2E4."

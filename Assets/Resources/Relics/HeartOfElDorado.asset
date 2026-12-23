@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BlackjackRoguelike.Relics.RelicDataSO
   relicId: heart_of_el_dorado
   displayName: "\uD669\uAE08\uD5A5\uC758 \uC2EC\uC7A5"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 28d9d0549aa741539ae56480bf7ae6da, type: 3}
   rarity: 4
   shopPrice: 0
   effectDescription: "\uB77C\uC6B4\uB4DC \uC885\uB8CC \uC2DC \uBCF4\uC720 \uACE8\uB4DC\uC758 20%\uB97C \uD68D\uB4DD\uD55C\uB2E4. \uBCF4\uC720 \uACE8\uB4DC 30 G\uB2F9 \uBAA8\uB4E0 \uC544\uAD70\uC774 \uC785\uD788\uB294 \uD53C\uD574\uB7C9\uC774 1% \uC99D\uAC00\uD55C\uB2E4."
