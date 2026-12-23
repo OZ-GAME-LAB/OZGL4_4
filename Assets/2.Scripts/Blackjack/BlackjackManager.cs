@@ -10,7 +10,7 @@ using UnityEngine;
 
 
 public enum BlackjackResult { None, PlayerWin, DealerWin, Draw, PSpecialWin, DSpecialWin}
-public enum BlackjackState { None, Bet, Preparation, PlayerTurn, DealerTurn, Showdown, Result }
+public enum BlackjackState { None, Preparation, PlayerTurn, DealerTurn, Showdown, Result }
 
 public class BlackjackManager : MonoBehaviour
 {
@@ -58,49 +58,49 @@ public class BlackjackManager : MonoBehaviour
     }
 
 
-    public void StartBet()
-    {
-        if(currentState != BlackjackState.None)
-        {
-            Debug.Log("[BlackjackManager] : 블랙잭 베팅을 시작할 수 없는 상황입니다.");
-            return;
-        }
+    //public void StartBet()
+    //{
+    //    if(currentState != BlackjackState.None)
+    //    {
+    //        Debug.Log("[BlackjackManager] : 블랙잭 베팅을 시작할 수 없는 상황입니다.");
+    //        return;
+    //    }
 
 
-        ChangeState(BlackjackState.Bet);
-    }
+    //    ChangeState(BlackjackState.Bet);
+    //}
 
 
     //베팅 단계에서 블랙잭 진행을 하지 않고 None상태로 되돌아가게 할 메서드
-    public void CancelBlackjack()
-    {
-        if(CurrentState != BlackjackState.Bet)
-        {
-            Debug.Log("[BlackjackManager] : 블랙잭 포기를 할 수 있는 단계가 아닙니다.");
-            return;
-        }
+    //public void CancelBlackjack()
+    //{
+    //    if(CurrentState != BlackjackState.Bet)
+    //    {
+    //        Debug.Log("[BlackjackManager] : 블랙잭 포기를 할 수 있는 단계가 아닙니다.");
+    //        return;
+    //    }
 
-        Debug.Log("[BlackjackManager] : 블랙잭을 포기합니다.");
+    //    Debug.Log("[BlackjackManager] : 블랙잭을 포기합니다.");
 
-        if (bettingGold > 0)
-        {
-            if(gameManager != null && gameManager.State != null)
-            {
-                gameManager.State.TryGrantGold(bettingGold);
-                Debug.Log($"[BlackjackManager] : 베팅한 금액 {bettingGold}를 돌려받습니다. 현재 소지금 {gameManager.State.Gold}");
-            }
-            bettingGold = 0;
-        }
+    //    if (bettingGold > 0)
+    //    {
+    //        if(gameManager != null && gameManager.State != null)
+    //        {
+    //            gameManager.State.TryGrantGold(bettingGold);
+    //            Debug.Log($"[BlackjackManager] : 베팅한 금액 {bettingGold}를 돌려받습니다. 현재 소지금 {gameManager.State.Gold}");
+    //        }
+    //        bettingGold = 0;
+    //    }
 
-        ChangeState(BlackjackState.None);
-    }
+    //    ChangeState(BlackjackState.None);
+    //}
 
     public void StartBlackjack()
     {
         //이 조건문 어떻게 바꿔야 할지? 그냥 currentState != BlackjackState.None 하면 될 듯?
-        if (currentState != BlackjackState.Bet)
+        if (currentState != BlackjackState.None)
         {
-            Debug.Log("[BlackjackManager] : 블랙잭 시작은 베팅 단계에서만 할 수 있습니다.");
+            Debug.Log("[BlackjackManager] : 현재 블랙잭이 진행중입니다.");
             return;
         }
 
@@ -173,7 +173,8 @@ public class BlackjackManager : MonoBehaviour
             return;
         }
 
-       StartCoroutine(PlayerHitCo());
+
+        StartCoroutine(PlayerHitCo());
 
         //CardInstance drawnCard = deckManager.Hit(deckManager.PlayerHand);
 
@@ -195,6 +196,8 @@ public class BlackjackManager : MonoBehaviour
 
     private IEnumerator PlayerHitCo()
     {
+        isHit = true;
+
         yield return wait;
 
         CardInstance drawnCard = deckManager.Hit(deckManager.PlayerHand);
@@ -266,12 +269,12 @@ public class BlackjackManager : MonoBehaviour
             return;
         }
 
-        if(currentState != BlackjackState.Bet)
+        if(currentState != BlackjackState.None)
         {
-            Debug.Log("[BlackjackManager] : 배팅은 카드배분 전에만 할 수 있습니다");
+            Debug.Log("[BlackjackManager] : 배팅은 시작 전에만 할 수 있습니다");
             return;
         }
-
+        
         //1. 플레이어 재화 매니저를 호출하여 재화를 일정 부분 차감한다. 차감에 실패하면 return한다.
         if(!gameManager.TrySpendGold(bettingGold))
         {
@@ -310,9 +313,9 @@ public class BlackjackManager : MonoBehaviour
             return;
         }
 
-        if (currentState != BlackjackState.Bet)
+        if (currentState != BlackjackState.None)
         {
-            Debug.Log("[BlackjackManager] : 배팅은 카드배분 전에만 할 수 있습니다");
+            Debug.Log("[BlackjackManager] : 배팅은 시작 전에만 할 수 있습니다");
             return;
         }
 
