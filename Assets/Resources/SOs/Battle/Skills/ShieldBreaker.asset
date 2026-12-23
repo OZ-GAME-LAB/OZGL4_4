@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ShieldBreaker
   m_EditorClassIdentifier: Assembly-CSharp::ShieldBreaker
   cooldown: 3
+  fx: {fileID: 11400000, guid: 61eb36981d0f7b8a3ac7c2e4570f15e8, type: 2}
   power: 100
   shieldBonusPercent: 50
   defenseDownAmount: 10

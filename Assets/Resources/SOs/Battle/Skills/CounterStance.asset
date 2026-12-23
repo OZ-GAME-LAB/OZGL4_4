@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: CounterStance
   m_EditorClassIdentifier: Assembly-CSharp::CounterStance
   cooldown: 3
+  fx: {fileID: 0}
   counterPercent: 30
   durationRounds: 2
   stanceStatus: {fileID: 11400000, guid: fd60c85632dccb949b600d808e6c04c2, type: 2}
