@@ -211,8 +211,8 @@ public class BattleFlow : IBattleQuery
         }
 
         round++;
+        roundStartEffects.Apply(field); // 끝난 속도 버프가 순서에 남지 않게, 상태를 먼저 줄이고 차례를 정한다.
         turnOrder.StartRound(field.Allies, field.Enemies);
-        roundStartEffects.Apply(field);
 
         if (!turnOrder.TryGetNext(out currentUnit))
         {

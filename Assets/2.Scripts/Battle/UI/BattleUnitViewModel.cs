@@ -28,32 +28,35 @@ public class BattleUnitViewModel : IDisposable
     public int Shield { get { return unit.Shield; } }
     public bool IsDead { get { return unit.IsDead; } }
 
-    public int Attack { get { return unit.Data.Attack; } }
-    public int MagicAttack { get { return unit.Data.MagicAttack; } }
-    public int Defense { get { return unit.Data.Defense; } }
-    public int Speed { get { return unit.Data.Speed; } }
-    public float CritChance { get { return unit.Data.CritChance; } } // 단위: %
+    public int Attack { get { return unit.Attack; } }
+    public int MagicAttack { get { return unit.MagicAttack; } }
+    public int Defense { get { return unit.Defense; } }
+    public int Speed { get { return unit.Speed; } }
+    public float CritChance { get { return unit.CritChance; } }
     public float CritDamage { get { return unit.Data.CritDamage; } } // 단위: %
     public float SkillPower { get { return unit.Data.SkillPower; } } // 단위: %
+
+    public int AttackTrend { get { return Math.Sign(unit.Attack - unit.Data.Attack); } }
+    public int MagicAttackTrend { get { return Math.Sign(unit.MagicAttack - unit.Data.MagicAttack); } }
 
     public bool HasSkill { get { return unit.Data.Skill != null; } }
     public bool UsesMagicAttack { get { return HasSkill && unit.Data.Skill.UsesMagicAttack; } }
     public int SkillCooldown { get { return unit.SkillCooldown; } }
     public bool IsSkillReady { get { return HasSkill && unit.IsSkillReady; } }
 
-    public const int MaxStatuses = 4;
-
-    public int GetStatuses(UnitStatusEntry[] statuses)
+    public int GetStatuses(bool isDebuff, UnitStatusEntry[] statuses)
     {
         int count = 0;
-        if (unit.CounterRounds > 0)
+        for (int i = 0; i < unit.StatusCount && count < statuses.Length; i++)
         {
-            statuses[count++] = new UnitStatusEntry(UnitStatusKind.CounterStance, unit.CounterRounds);
-        }
+            StatusInstance status = unit.GetStatus(i);
+            if (status.Effect.IsDebuff != isDebuff)
+            {
+                continue;
+            }
 
-        if (unit.BonusShieldRounds > 0)
-        {
-            statuses[count++] = new UnitStatusEntry(UnitStatusKind.BonusShield, unit.BonusShieldRounds);
+            statuses[count] = new UnitStatusEntry(status.Effect, status.Rounds);
+            count++;
         }
 
         return count;
