@@ -1,6 +1,5 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "BonusShieldStatus", menuName = "Battle/Status/Bonus Shield")]
 public class BonusShieldStatus : StatusEffect
 {
     public override int GetShield(in StatusInstance status)

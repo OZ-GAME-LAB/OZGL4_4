@@ -3,7 +3,6 @@ using UnityEngine;
 /// <summary>
 /// 주스탯을 전투 수치로 바꿀 때 쓰는 설정표.
 /// </summary>
-[CreateAssetMenu(fileName = "CombatValueTable", menuName = "Battle/Combat Value Table")]
 public class CombatValueTable : ScriptableObject
 {
     [Header("직업별 기본 수치")]

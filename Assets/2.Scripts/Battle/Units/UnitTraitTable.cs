@@ -1,6 +1,5 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "UnitTraitTable", menuName = "Battle/Unit Trait Table")]
 public class UnitTraitTable : ScriptableObject
 {
     [SerializeField] private UnitTraits[] unitTypes;

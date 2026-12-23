@@ -2,45 +2,45 @@ using System;
 using UnityEngine;
 
 // 점수 판정 AI: 성격은 가중치로, 특수 판단은 Score 덮어쓰기
-[CreateAssetMenu(fileName = "EnemyBehaviour", menuName = "Battle/Enemy AI/Enemy Behaviour")]
+[CreateAssetMenu(fileName = "EnemyBehaviour", menuName = "Battle/Enemy/Behaviour")]
 public class EnemyBehaviour : ScriptableObject
 {
     [Serializable]
     private struct SkillWeights
     {
         public BattleSkill skill;
-        [Tooltip("이 스킬 후보면 더한다")]
+        [Tooltip("이 스킬의 기본 점수")]
         public int weight;
-        [Tooltip("이 스킬이 맞히는 유닛 1명당 더한다")]
+        [Tooltip("맞히는 유닛 1명당 +")]
         public int hitWeight;
-        [Tooltip("겨눈 적의 남은 체력 1당 뺀다. 1이면 체력이 낮은 적부터 겨눈다")]
+        [Tooltip("대상의 남은 체력 1당 -")]
         public int lowHealthWeight;
-        [Tooltip("겨눈 적에게 추가 효과가 있으면 더한다 (예: 방패 부수기는 쉴드가 있는 적)")]
+        [Tooltip("추가 효과가 있는 대상이면 + (예: 쉴드)")]
         public int bonusTargetWeight;
     }
 
     [Header("행동")]
-    [Tooltip("공격하거나 스킬을 쓰면 더한다. 넘기면 0. 아래 항목들을 다 더한 것보다 크게 둔다")]
+    [Tooltip("공격·스킬이면 +. 아래 합보다 크게")]
     [SerializeField] private int actWeight = 100000;
-    [Tooltip("스킬 후보면 더한다. 행동함만큼 주면 스킬을 쓸 수 있을 때 늘 스킬을 쓴다")]
+    [Tooltip("스킬이면 +. 행동 점수만큼 주면 늘 스킬 먼저")]
     [SerializeField] private int skillWeight;
-    [Tooltip("스킬이 맞히는 유닛 1명당 더한다")]
+    [Tooltip("스킬이 맞히는 유닛 1명당 +")]
     [SerializeField] private int skillHitWeight;
-    [Tooltip("스킬마다 점수를 다르게 줄 때만 적는다. 여기 적은 스킬은 위의 두 값 대신 이 값을 쓴다")]
+    [Tooltip("스킬별 점수. 적은 스킬은 위의 두 값 대신 씀")]
     [SerializeField] private SkillWeights[] skillWeights = Array.Empty<SkillWeights>();
 
     [Header("공격 대상")]
-    [Tooltip("대상의 남은 체력 1당 뺀다. 1이면 체력이 낮은 대상부터 친다")]
+    [Tooltip("대상의 남은 체력 1당 -")]
     [SerializeField] private int lowHealthWeight;
-    [Tooltip("대상이 후열이면 더한다. 체력 차이보다 크게 두어야 후열부터 친다")]
+    [Tooltip("후열이면 +. 체력 차이보다 크게")]
     [SerializeField] private int backLineWeight;
 
     [Header("이동")]
-    [Tooltip("자리를 바꾼 동료가 공격할 수 있게 되면 더하고, 못 하게 되면 뺀다. 보통 행동함과 같게")]
+    [Tooltip("자리를 바꾼 동료가 공격할 수 있게 되면 +, 못 하게 되면 -")]
     [SerializeField] private int teammateReachWeight = 100000;
-    [Tooltip("앞이 빈 우리 후열 동료를 하나 더 막아 줄 때마다 더한다")]
+    [Tooltip("막아 주는 후열 동료 1명당 +")]
     [SerializeField] private int guardWeight;
-    [Tooltip("움직이지 않으면 더한다. 점수가 같을 때 제자리에 있게 한다")]
+    [Tooltip("움직이지 않으면 +")]
     [SerializeField] private int stayWeight = 1;
 
     public virtual EnemyAction ChooseAction(IBattleQuery battle)

@@ -6,13 +6,16 @@ public abstract class BattleSkill : ScriptableObject
 {
     public const int MaxAreaSize = BattleGrid.LineCount * BattleGrid.LaneCount; // GetArea에 넘길 배열은 이 크기 이상
 
-    [Tooltip("쓴 뒤 다시 쓸 수 있을 때까지의 라운드 수. 3이면 쓴 뒤 2라운드를 쉬고, 그다음 라운드에 다시 쓴다.")]
+    [Tooltip("다시 쓸 때까지의 라운드 수. 3이면 2라운드 쉼")]
     [Min(1)]
     [SerializeField] private int cooldown = 1;
+    [Tooltip("비우면 효과 없이 바로 맞음")]
+    [SerializeField] private ActionFx fx;
 
     private readonly GridPosition[] areaBuffer = new GridPosition[MaxAreaSize]; // 한 번 부를 때만 쓰는 임시 칸. 호출 사이에 값을 남기지 않는다
 
     public int Cooldown { get { return cooldown; } }
+    public ActionFx Fx { get { return fx; } }
 
     // 우리 편 스킬은 가운데 칸이 늘 시전자 자신의 칸이고, 공격 자리 규칙(전열만 등)을 보지 않는다.
     public virtual SkillTargetSide TargetSide { get { return SkillTargetSide.Opponent; } }
