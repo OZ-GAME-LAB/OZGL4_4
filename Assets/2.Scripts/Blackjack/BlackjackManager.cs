@@ -46,6 +46,7 @@ public class BlackjackManager : MonoBehaviour
     //추후에 배팅 기능이 들어갈 때, int형 매개변수도 같이 건네야 할 것
     public event Action<BlackjackResult> BlackjackResultEvent;
     public BlackjackState CurrentState => currentState;
+    public BlackjackResult CurrentResult => currentResult;
 
     public DeckManager DeckManager => deckManager;
     public int BettingGold => bettingGold;
@@ -214,6 +215,7 @@ public class BlackjackManager : MonoBehaviour
         //히트했을 때 21이상이라면 자동으로 Stand.
         if (deckManager.PlayerHand.CurrentSum >= 21)
         {
+            isHit = false;
             PlayerStand();
         }
 
@@ -226,6 +228,12 @@ public class BlackjackManager : MonoBehaviour
         if (currentState != BlackjackState.PlayerTurn)
         {
             Debug.Log("[BlackjackManager] : 스탠드할 수 있는 상태가 아닙니다.");
+            return;
+        }
+
+        if (isHit == true)
+        {
+            Debug.Log("[BlackjackManager] : 아직 히트중입니다.");
             return;
         }
 

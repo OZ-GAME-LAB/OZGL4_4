@@ -21,13 +21,10 @@ public class UIBlackjackManager : MonoBehaviour
     [Header("딜러의 패 리스트")]
     [SerializeField] private List<GameObject> dealerHandList;
 
-    [Header("블랙잭 관련 버튼들")]
-    [SerializeField] private ButtonEffector startButton;
-    [SerializeField] private ButtonEffector hitButton;
-    [SerializeField] private ButtonEffector standButton;
-    [SerializeField] private ButtonEffector bet10Button;
-    [SerializeField] private ButtonEffector bet100Button;
-
+    [Header("블랙잭 관련 패널")]
+    [SerializeField] private BlackjackNonePanel nonePanel;
+    [SerializeField] private BlackjackPlayerTurnPanel playerTurnPanel;    
+    [SerializeField] private BlackjackResultPanel resultPanel;
 
 
     //이벤트 구독
@@ -38,77 +35,52 @@ public class UIBlackjackManager : MonoBehaviour
             BlackjackManager.Instance.DeckManager.OnHandChanged += CreateCard;
             BlackjackManager.Instance.BlackjackStateChanged += ClearField;
             BlackjackManager.Instance.DeckManager.OnHandRevealed += OpenCard;
-            //BlackjackManager.Instance.BlackjackStateChanged += ToggleButtonsOnState;
+            BlackjackManager.Instance.BlackjackStateChanged += TogglePanelsOnState;
 
             //이벤트 구독 시점이 늦을 수 있으므로 강제실행
-            //ToggleButtonsOnState(BlackjackState.None);
+            TogglePanelsOnState(BlackjackState.None);
         }
         else
         {
             Debug.Log("[UIBlackjackManager] : BlackjackManager의 인스턴스를 찾을 수 없습니다.");
             enabled = false;
-        }        
+        }
     }
 
     private void OnDestroy()
     {
-        if(BlackjackManager.Instance != null)
+        if (BlackjackManager.Instance != null)
         {
             BlackjackManager.Instance.DeckManager.OnHandChanged -= CreateCard;
             BlackjackManager.Instance.BlackjackStateChanged -= ClearField;
             BlackjackManager.Instance.DeckManager.OnHandRevealed -= OpenCard;
-            BlackjackManager.Instance.BlackjackStateChanged -= ToggleButtonsOnState;
-        } 
+            BlackjackManager.Instance.BlackjackStateChanged -= TogglePanelsOnState;
+        }
     }
-
-    public void OnClickedStartBlackjackButton()
-    {
-        BlackjackManager.Instance.StartBlackjack();
-    }
-
-    public void OnClickedHitButton()
-    {
-        BlackjackManager.Instance.PlayerHit();
-    }
-
-    public void OnClickedStandButton()
-    {
-        BlackjackManager.Instance.PlayerStand();
-    }
-
-    public void OnClickedBettingButton(int bettingGold)
-    {
-        BlackjackManager.Instance.Betting(bettingGold);
-    }
-
-    //public void OnClickedToBlackjackButton()
-    //{
-    //    BlackjackManager.Instance.StartBet();
-    //}
-
 
 
     //이벤트를 통해, BlackjackManager의 상태에 따라 필요한 버튼만 켜두게 하는 메서드
-    private void ToggleButtonsOnState(BlackjackState state)
+    private void TogglePanelsOnState(BlackjackState state)
     {
-        SetAllButtons(false);
+        SetAllPanels(false);
 
 
         switch (state)
         {
             case BlackjackState.None:
+                nonePanel.gameObject.SetActive(true);
                 break;  
             case BlackjackState.Preparation:
                 break;
             case BlackjackState.PlayerTurn:
-                hitButton.gameObject.SetActive(true);
-                standButton.gameObject.SetActive(true);
+                playerTurnPanel.gameObject.SetActive(true);
                 break;
             case BlackjackState.DealerTurn:
                 break;
             case BlackjackState.Showdown:
                 break;
             case BlackjackState.Result:
+                resultPanel.gameObject.SetActive(true);
                 break;
             default:
                 break;
@@ -116,15 +88,12 @@ public class UIBlackjackManager : MonoBehaviour
     }
 
 
-    //모든 버튼들을 켜고 끌 메서드
-    private void SetAllButtons(bool toggle)
+    //모든 패널들을 켜두거나 끌 메서드
+    private void SetAllPanels(bool toggle)
     {
-        startButton.gameObject.SetActive(toggle);
-        hitButton.gameObject.SetActive(toggle);
-        standButton.gameObject.SetActive(toggle);
-
-        bet10Button.gameObject.SetActive(toggle);
-        bet100Button.gameObject.SetActive(toggle);
+        nonePanel.gameObject.SetActive(toggle);
+        playerTurnPanel.gameObject.SetActive(toggle);
+        resultPanel.gameObject.SetActive(toggle);
 
     }
 
