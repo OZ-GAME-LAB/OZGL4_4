@@ -47,7 +47,7 @@ internal sealed class CoreBattlePresentation : IDisposable
     private float animationTimeout;
 
     internal CoreBattlePresentation(Transform parent, Camera camera, float depth, BattleDeployment deployment,
-        EnemyParty enemyParty, Func<BattleUnit, GameObject> prefabFor, UnitStatusView hudPrefab)
+        EnemyParty enemyParty, Func<BattleUnit, GameObject> defaultPrefabFor, UnitStatusView hudPrefab)
     {
         this.camera = camera;
         this.depth = depth;
@@ -55,8 +55,8 @@ internal sealed class CoreBattlePresentation : IDisposable
         enemies = enemyParty.Grid;
         root = new GameObject("Core battle units");
         root.transform.SetParent(parent, false);
-        AddTeam(deployment.DeployedUnits, allies, prefabFor, hudPrefab);
-        AddTeam(enemyParty.Units, enemies, prefabFor, hudPrefab);
+        AddTeam(deployment.DeployedUnits, allies, defaultPrefabFor, hudPrefab);
+        AddTeam(enemyParty.Units, enemies, defaultPrefabFor, hudPrefab, enemyParty);
     }
 
     internal bool IsBusy
@@ -75,16 +75,24 @@ internal sealed class CoreBattlePresentation : IDisposable
         }
     }
 
-    private void AddTeam(IReadOnlyList<BattleUnit> units, BattleGrid grid, Func<BattleUnit, GameObject> prefabFor,
-        UnitStatusView hudPrefab)
+    private void AddTeam(IReadOnlyList<BattleUnit> units, BattleGrid grid, Func<BattleUnit, GameObject> defaultPrefabFor,
+        UnitStatusView hudPrefab, EnemyParty enemyParty = null)
     {
         foreach (BattleUnit unit in units)
         {
             if (!grid.TryGetPosition(unit, out GridPosition position)) continue;
 
+            GameObject prefab = defaultPrefabFor(unit);
+            bool tintDefaultBody = enemyParty != null;
+            if (enemyParty != null && enemyParty.TryGetBody(unit, out UnitMotionAnimator enemyBody))
+            {
+                prefab = enemyBody.gameObject;
+                tintDefaultBody = false;
+            }
+
             var group = new GameObject($"{unit.Team} · {unit.Data.DisplayName}");
             group.transform.SetParent(root.transform, false);
-            GameObject body = UnityEngine.Object.Instantiate(prefabFor(unit), group.transform, false);
+            GameObject body = UnityEngine.Object.Instantiate(prefab, group.transform, false);
             UnitMotionAnimator motion = body.GetComponentInChildren<UnitMotionAnimator>();
             Animator animator = body.GetComponentInChildren<Animator>();
             animator.updateMode = AnimatorUpdateMode.UnscaledTime;
@@ -92,14 +100,17 @@ internal sealed class CoreBattlePresentation : IDisposable
             if (unit.Team == BattleTeam.Enemy)
             {
                 motion.LookLeft();
-                foreach (SpriteRenderer sprite in body.GetComponentsInChildren<SpriteRenderer>(true))
-                {
-                    sprite.color *= new Color(1f, 0.72f, 0.68f);
-                }
             }
             else
             {
                 motion.LookRight();
+            }
+            if (tintDefaultBody)
+            {
+                foreach (SpriteRenderer sprite in body.GetComponentsInChildren<SpriteRenderer>(true))
+                {
+                    sprite.color *= new Color(1f, 0.72f, 0.68f);
+                }
             }
 
             UnitStatusView hud = UnityEngine.Object.Instantiate(hudPrefab, group.transform, false);

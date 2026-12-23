@@ -1192,7 +1192,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         bool playingFinalAction = phase == RoundPhase.Result && battlePresentation?.IsBusy == true;
         if (phase == RoundPhase.Result && !playingFinalAction)
         {
-            var button = new Rect(12, 98, 184, 36);
+            Rect button = ResultActionBounds(new Vector2(Screen.width, Screen.height));
             if (GUI.Button(button, FinalStageWon ? "Lobby [Enter]" : "Next stage [Enter]", primaryRunButton))
             {
                 ContinueRun();
@@ -1224,6 +1224,13 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             }
             if (phase == RoundPhase.Battle) GUI.Button(DefeatButton, "Force defeat", runButton);
         }
+    }
+
+    private static Rect ResultActionBounds(Vector2 viewport)
+    {
+        const float height = 40f;
+        float width = Mathf.Min(224f, viewport.x - 32f);
+        return new Rect((viewport.x - width) / 2f, viewport.y * 0.78f - height / 2f, width, height);
     }
 
     private static Rect BattleBoardArea(BattleTeam team, bool expanded)
