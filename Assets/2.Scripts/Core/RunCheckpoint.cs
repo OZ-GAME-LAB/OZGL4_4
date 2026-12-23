@@ -22,6 +22,7 @@ internal sealed class RunCheckpoint
     public bool stageWon;
     public string[] cardIds;
     public RelicPurchase[] relics;
+    public int[] aceCardIndices;
     public UnitEntry[] units;
     public FormationEntry[] formation;
 
@@ -30,6 +31,7 @@ internal sealed class RunCheckpoint
     {
         public string relicId;
         public int[] cardIndices;
+        public int questWins;
     }
 
     [Serializable]

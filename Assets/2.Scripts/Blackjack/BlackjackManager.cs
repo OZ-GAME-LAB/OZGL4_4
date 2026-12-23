@@ -299,7 +299,7 @@ public class BlackjackManager : MonoBehaviour
         //결과에 따른 골드 지급
         if(gameManager != null && gameManager.State != null )
         {
-            gameManager.State.TryGrantGold(reward);
+            gameManager.State.TryGrantGold(reward, Math.Min(bettingGold, reward));
             Debug.Log($"[BlackjackManager] : 1회 종료. 현재 소지금 :{gameManager.State.Gold}");
         }
 
