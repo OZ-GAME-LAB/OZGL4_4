@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15015432fe230ef4f9de6b78936f3080, type: 3}
+  m_Name: ShieldBreaker
+  m_EditorClassIdentifier: Assembly-CSharp::ShieldBreaker
+  cooldown: 3
+  power: 100
+  shieldBonusPercent: 50
+  defenseDownAmount: 10
+  defenseDownRounds: 3
+  defenseDownStatus: {fileID: 11400000, guid: 936a58f21da4cc54d8ede240d0623522, type: 2}

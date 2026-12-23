@@ -15,3 +15,4 @@ MonoBehaviour:
   cooldown: 3
   counterPercent: 30
   durationRounds: 2
+  stanceStatus: {fileID: 11400000, guid: fd60c85632dccb949b600d808e6c04c2, type: 2}
