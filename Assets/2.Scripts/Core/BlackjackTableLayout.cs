@@ -17,7 +17,7 @@ internal readonly struct BlackjackTableLayout
         float imageTop = (viewport.y - imageHeight) / 2;
         float inset = Mathf.Max(12, (viewport.x - imageWidth) / 2 + 0.06f * imageWidth);
         float top = Mathf.Max(62, imageTop + 0.155f * imageHeight);
-        float bottom = Mathf.Min(viewport.y - 14, imageTop + 0.89f * imageHeight);
+        float bottom = Mathf.Min(viewport.y - 30, imageTop + 0.89f * imageHeight);
         float available = Mathf.Max(0, bottom - top);
         float gap = Mathf.Min(10, available * 0.026f);
         float label = Mathf.Min(24, available * 0.075f);

@@ -2,13 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using BlackjackRoguelike.Relics;
+using UnityEngine;
 
 public sealed class RunState
 {
     private readonly List<OwnedUnit> ownedUnits = new List<OwnedUnit>();
     private readonly List<RelicDataSO> ownedRelics = new List<RelicDataSO>();
+    private readonly List<RunCheckpoint.RelicPurchase> relicPurchases = new();
     private readonly SuitSealRelic suitSeals = new SuitSealRelic();
+    private readonly CardRankRelics cardRanks = new CardRankRelics();
     private readonly List<(string UnitId, GridPosition Slot)> startingFormation = new();
+    private Dictionary<(Suit Suit, Rank Rank), CardDataSO> cardDataByFace;
 
     public int RoundNumber { get; private set; } = 1;
     public int Chips { get; private set; }
@@ -39,7 +43,125 @@ public sealed class RunState
         PlayerDeck = playerDeck.AsReadOnly();
     }
 
+    internal RunCheckpoint CaptureCheckpoint(bool stageWon) => new RunCheckpoint
+    {
+        roundNumber = RoundNumber,
+        chips = Chips,
+        gold = Gold,
+        stageWon = stageWon,
+        cardIds = PlayerDeck.Select(card => card.Data.CardID).ToArray(),
+        relics = relicPurchases.ToArray(),
+        units = ownedUnits.Select(unit => unit.CaptureCheckpoint()).ToArray(),
+        formation = startingFormation.Select(entry => new RunCheckpoint.FormationEntry
+        {
+            unitId = entry.UnitId,
+            line = entry.Slot.Line,
+            lane = entry.Slot.Lane
+        }).ToArray()
+    };
+
+    internal static bool TryRestoreCheckpoint(RunCheckpoint checkpoint, IReadOnlyList<CardDataSO> cardCatalog,
+        out RunState state)
+    {
+        state = null;
+        if (checkpoint == null || checkpoint.roundNumber < 1 || checkpoint.gold < 0 || checkpoint.chips < 0
+            || (!checkpoint.stageWon && checkpoint.chips == 0) || checkpoint.cardIds is not { Length: >= 4 }
+            || checkpoint.relics == null || checkpoint.units == null || checkpoint.formation == null)
+        {
+            return false;
+        }
+
+        var cardsById = cardCatalog.ToLookup(card => card.CardID, StringComparer.Ordinal);
+        var deck = new CardDataSO[checkpoint.cardIds.Length];
+        for (int i = 0; i < deck.Length; i++)
+        {
+            var matches = cardsById[checkpoint.cardIds[i]];
+            if (matches.Count() != 1) return false;
+            deck[i] = matches.First();
+        }
+        var restored = new RunState(checkpoint.chips, checkpoint.gold, deck) { RoundNumber = checkpoint.roundNumber };
+
+        var relicsById = Resources.LoadAll<RelicDataSO>("Relics").ToLookup(relic => relic.RelicId, StringComparer.Ordinal);
+        foreach (RunCheckpoint.RelicPurchase purchase in checkpoint.relics)
+        {
+            if (purchase?.cardIndices == null || string.IsNullOrEmpty(purchase.relicId)
+                || purchase.cardIndices.Any(index => index < 0 || index >= deck.Length))
+            {
+                return false;
+            }
+
+            var matches = relicsById[purchase.relicId];
+            if (matches.Count() != 1) return false;
+            RelicDataSO relic = matches.First();
+            var cards = purchase.cardIndices.Select(index => restored.PlayerDeck[index]).ToArray();
+            if (restored.OwnsRelic(relic) || !restored.TryApplyRelic(relic.Effect, cards)) return false;
+            restored.ownedRelics.Add(relic);
+            restored.relicPurchases.Add(purchase);
+        }
+
+        var unitIds = new HashSet<string>();
+        try
+        {
+            foreach (RunCheckpoint.UnitEntry entry in checkpoint.units)
+            {
+                OwnedUnit unit = OwnedUnit.RestoreCheckpoint(entry);
+                if (unit == null || !unitIds.Add(unit.InstanceId.ToString())) return false;
+                restored.ownedUnits.Add(unit);
+            }
+        }
+        catch (OverflowException)
+        {
+            return false;
+        }
+
+        var slots = new HashSet<GridPosition>();
+        foreach (RunCheckpoint.FormationEntry entry in checkpoint.formation)
+        {
+            var slot = new GridPosition(entry.line, entry.lane);
+            if (!unitIds.Remove(entry.unitId) || entry.line is not (GridLine.Front or GridLine.Back)
+                || entry.lane < 0 || entry.lane >= BattleGrid.LaneCount || !slots.Add(slot))
+            {
+                return false;
+            }
+            restored.startingFormation.Add((entry.unitId, slot));
+        }
+
+        state = restored;
+        return true;
+    }
+
     public Suit GetEffectiveSuit(CardInstance card) => suitSeals.GetEffectiveSuit(card);
+
+    public Rank GetEffectiveRank(CardInstance card) => cardRanks.GetEffectiveRank(card);
+
+    internal bool TryPreviewRankChange(CardInstance card, CardRankEffectSO effect, out Rank changedRank)
+    {
+        changedRank = default;
+        return card?.Data != null && effect.TryGetChangedRank(GetEffectiveRank(card), out changedRank)
+            && (changedRank == card.Data.Rank || CardDataByFace.ContainsKey((card.Data.Suit, changedRank)));
+    }
+
+    internal CardDataSO GetDealingCardData(CardInstance card)
+    {
+        Rank rank = GetEffectiveRank(card);
+        return rank == card.Data.Rank ? card.Data : CardDataByFace[(card.Data.Suit, rank)];
+    }
+
+    private Dictionary<(Suit Suit, Rank Rank), CardDataSO> CardDataByFace
+    {
+        get
+        {
+            if (cardDataByFace == null)
+            {
+                cardDataByFace = new();
+                foreach (CardDataSO data in Resources.LoadAll<CardDataSO>("SOs/Cards"))
+                {
+                    cardDataByFace.TryAdd((data.Suit, data.Rank), data);
+                }
+            }
+            return cardDataByFace;
+        }
+    }
 
     internal void RememberStartingFormation(BattleDeployment deployment)
     {
@@ -76,21 +198,33 @@ public sealed class RunState
             return false;
         }
 
-        bool applied = relic.Effect switch
-        {
-            SummonStatEffectSO => true,
-            SuitSealEffectSO seal => suitSeals.TryApply(PlayerDeck, selectedCards, seal),
-            _ => false
-        };
-        if (!applied)
+        if (!TryApplyRelic(relic.Effect, selectedCards))
         {
             return false;
         }
 
+        int[] affectedCards = Array.Empty<int>();
+        if (relic.Effect is SuitSealEffectSO or CardRankEffectSO)
+        {
+            var deck = PlayerDeck.ToArray();
+            affectedCards = selectedCards.Select(card => Array.IndexOf(deck, card)).ToArray();
+        }
+
         Gold -= relic.ShopPrice;
         ownedRelics.Add(relic);
+        relicPurchases.Add(new RunCheckpoint.RelicPurchase { relicId = relic.RelicId, cardIndices = affectedCards });
         return true;
     }
+
+    private bool TryApplyRelic(RelicEffectSO effect, IReadOnlyList<CardInstance> selectedCards) => effect switch
+    {
+        SummonStatEffectSO => true,
+        SuitSealEffectSO seal => suitSeals.TryApply(PlayerDeck, selectedCards, seal),
+        CardRankEffectSO rank => selectedCards?.Count == CardRankRelics.RequiredCardCount
+            && selectedCards.All(card => TryPreviewRankChange(card, rank, out _))
+            && cardRanks.TryApply(PlayerDeck, selectedCards, rank),
+        _ => false
+    };
 
     internal bool TryPreviewSummonPrimaryStat(UnitSummonCard card, out UnitStatBreakdown stat)
     {
