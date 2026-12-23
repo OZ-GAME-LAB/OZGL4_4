@@ -13,6 +13,10 @@ public class EnemyBehaviour : ScriptableObject
         public int weight;
         [Tooltip("이 스킬이 맞히는 유닛 1명당 더한다")]
         public int hitWeight;
+        [Tooltip("겨눈 적의 남은 체력 1당 뺀다. 1이면 체력이 낮은 적부터 겨눈다")]
+        public int lowHealthWeight;
+        [Tooltip("겨눈 적에게 추가 효과가 있으면 더한다 (예: 방패 부수기는 쉴드가 있는 적)")]
+        public int bonusTargetWeight;
     }
 
     [Header("행동")]
@@ -76,10 +80,28 @@ public class EnemyBehaviour : ScriptableObject
         {
             if (skillWeights[i].skill == candidate.Skill)
             {
-                return skillWeights[i].weight + candidate.SkillHits * skillWeights[i].hitWeight;
+                return ScoreListedSkill(skillWeights[i], candidate);
             }
         }
 
         return skillWeight + candidate.SkillHits * skillHitWeight;
+    }
+
+    private static int ScoreListedSkill(in SkillWeights weights, in EnemyCandidate candidate)
+    {
+        int score = weights.weight + candidate.SkillHits * weights.hitWeight;
+        BattleUnit target = candidate.Target;
+        if (target == null)
+        {
+            return score;
+        }
+
+        score -= target.CurrentHealth * weights.lowHealthWeight;
+        if (candidate.Skill.HasBonusAgainst(target))
+        {
+            score += weights.bonusTargetWeight;
+        }
+
+        return score;
     }
 }

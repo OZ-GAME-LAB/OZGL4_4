@@ -20,6 +20,11 @@ public abstract class StatusEffect : ScriptableObject
         return 0f;
     }
 
+    public virtual float GetStatAmount(StatKind kind, in StatusInstance status)
+    {
+        return 0f;
+    }
+
     public virtual int GetShield(in StatusInstance status)
     {
         return 0;

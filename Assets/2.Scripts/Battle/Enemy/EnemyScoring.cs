@@ -72,7 +72,7 @@ public static class EnemyScoring
                     // 자리에 따라 범위가 바뀌는 우리 편 스킬이 생기면 옮긴 뒤 판으로 세는 IBattleQuery 함수가 필요하다.
                     int hits = battle.CountSkillTargets(skillIndex, cell);
                     EnemyAction action = WithMove(EnemyAction.Skill(skillIndex, cell), isMove, from, at);
-                    Consider(behaviour, new EnemyCandidate(action, null, unit.Data.GetSkill(skillIndex), hits, teammateReach, guard), ref pick);
+                    Consider(behaviour, new EnemyCandidate(action, battle.GetSkillTarget(skillIndex, cell), unit.Data.GetSkill(skillIndex), hits, teammateReach, guard), ref pick);
                 }
             }
         }

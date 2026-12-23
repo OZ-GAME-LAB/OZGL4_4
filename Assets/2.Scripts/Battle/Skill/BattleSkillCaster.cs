@@ -81,6 +81,18 @@ public class BattleSkillCaster
         return skill.CountTargets(GetTargetGrid(skill, caster, field), center);
     }
 
+    // 상대 편 스킬이 겨눈 칸의 유닛. 우리 편 스킬이거나 빈 칸이면 null
+    public BattleUnit GetTarget(BattleUnit caster, int skillIndex, BattleField field, GridPosition center)
+    {
+        if (caster == null || !HasSkill(caster, skillIndex) || !BattleGrid.IsInside(center))
+        {
+            return null;
+        }
+
+        BattleSkill skill = caster.Data.GetSkill(skillIndex);
+        return skill.TargetSide == SkillTargetSide.Opponent ? GetTargetGrid(skill, caster, field).GetUnit(center) : null;
+    }
+
     // 결과는 results를 비우고 채운다. 스킬 쪽은 더하기만 하면 된다.
     public void Cast(BattleUnit caster, int skillIndex, BattleField field, GridPosition center, List<AttackResult> results)
     {

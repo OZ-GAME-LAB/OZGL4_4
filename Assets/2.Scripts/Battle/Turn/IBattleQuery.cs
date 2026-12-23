@@ -15,4 +15,6 @@ public interface IBattleQuery
     bool CanUseSkillAtFrom(int skillIndex, GridPosition from, GridPosition center);
 
     int CountSkillTargets(int skillIndex, GridPosition center);
+
+    BattleUnit GetSkillTarget(int skillIndex, GridPosition center);
 }

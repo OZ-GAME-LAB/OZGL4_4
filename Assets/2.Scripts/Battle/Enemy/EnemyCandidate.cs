@@ -19,7 +19,7 @@ public readonly struct EnemyCandidate
     }
 
     public EnemyAction Action { get { return action; } }
-    // 스킬·넘김이면 null
+    // 공격 대상이나 스킬이 겨눈 칸의 적. 우리 편 스킬·넘김이면 null
     public BattleUnit Target { get { return target; } }
     public BattleSkill Skill { get { return skill; } }
     public int SkillHits { get { return skillHits; } }

@@ -131,6 +131,11 @@ public class BattleFlow : IBattleQuery
         return skillCaster.CountTargets(currentUnit, skillIndex, field, center);
     }
 
+    public BattleUnit GetSkillTarget(int skillIndex, GridPosition center)
+    {
+        return skillCaster.GetTarget(currentUnit, skillIndex, field, center);
+    }
+
     // results: 비우고 채움. [0] = 맞은 유닛의 피해, 반격이 있으면 [1] = 공격한 유닛이 받은 반격
     public bool AttackWithCurrentUnit(GridPosition targetPosition, List<AttackResult> results)
     {

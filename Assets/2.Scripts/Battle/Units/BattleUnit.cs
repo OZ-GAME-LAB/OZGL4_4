@@ -236,17 +236,17 @@ public class BattleUnit
 
     private void RecalculateStats()
     {
-        attack = ApplyPercent(data.Attack, StatKind.Attack);
-        magicAttack = ApplyPercent(data.MagicAttack, StatKind.MagicAttack);
-        defense = ApplyPercent(data.Defense, StatKind.Defense);
-        speed = ApplyPercent(data.Speed, StatKind.Speed);
-        critChance = Mathf.Max(data.CritChance + SumStatPercent(StatKind.CritChance), 0f);
+        attack = ApplyStatuses(data.Attack, StatKind.Attack);
+        magicAttack = ApplyStatuses(data.MagicAttack, StatKind.MagicAttack);
+        defense = ApplyStatuses(data.Defense, StatKind.Defense);
+        speed = ApplyStatuses(data.Speed, StatKind.Speed);
+        critChance = Mathf.Max(data.CritChance + SumStatPercent(StatKind.CritChance) + SumStatAmount(StatKind.CritChance), 0f);
     }
 
-    private int ApplyPercent(int baseValue, StatKind kind)
+    private int ApplyStatuses(int baseValue, StatKind kind)
     {
-        float percent = SumStatPercent(kind);
-        return Mathf.Max(Mathf.FloorToInt(baseValue * (100f + percent) / 100f + 0.5f), 0);
+        float value = baseValue * (100f + SumStatPercent(kind)) / 100f + SumStatAmount(kind);
+        return Mathf.Max(Mathf.FloorToInt(value + 0.5f), 0);
     }
 
     private float SumStatPercent(StatKind kind)
@@ -255,6 +255,17 @@ public class BattleUnit
         for (int i = 0; i < statuses.Count; i++)
         {
             total += statuses[i].Effect.GetStatPercent(kind, statuses[i]);
+        }
+
+        return total;
+    }
+
+    private float SumStatAmount(StatKind kind)
+    {
+        float total = 0f;
+        for (int i = 0; i < statuses.Count; i++)
+        {
+            total += statuses[i].Effect.GetStatAmount(kind, statuses[i]);
         }
 
         return total;

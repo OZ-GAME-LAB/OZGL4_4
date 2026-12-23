@@ -20,6 +20,12 @@ public abstract class BattleSkill : ScriptableObject
     // 피해를 마법 공격력으로 계산하는 스킬이면 true. 화면이 마법 공격력을 보여 줄지 정할 때 본다.
     public virtual bool UsesMagicAttack { get { return false; } }
 
+    // 이 유닛을 맞히면 효과가 더 큰지. 적 AI가 대상을 고를 때 본다.
+    public virtual bool HasBonusAgainst(BattleUnit target)
+    {
+        return false;
+    }
+
     protected GridPosition[] AreaBuffer { get { return areaBuffer; } }
 
     // 가운데를 이 칸으로 겨눴을 때 맞는 칸들을 cells에 채우고 개수를 돌려준다. 판 밖이면 0.
