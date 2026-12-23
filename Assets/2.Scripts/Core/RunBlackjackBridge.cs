@@ -23,7 +23,8 @@ public sealed class RunBlackjackBridge : IDisposable
     internal IReadOnlyList<UnitSummonCard> SummonCards => summonCards ?? Array.Empty<UnitSummonCard>();
     // A win returns twice the stake to the run's int balance.
     internal int MaxBetGold => game.State is RunState run ? Math.Min(run.Gold, int.MaxValue - run.Gold) : 0;
-    public bool CanHit => manager.CurrentState == BlackjackState.PlayerTurn
+    internal bool IsPlayerTurn => manager.CurrentState == BlackjackState.PlayerTurn;
+    public bool CanHit => IsPlayerTurn
         && Player.CardCount < MaximumCards && manager.DeckManager.Deck.CardCount > 0;
 
     public RunBlackjackBridge(GameManager game, BlackjackManager manager)
@@ -69,7 +70,7 @@ public sealed class RunBlackjackBridge : IDisposable
             dealtSuits.Add(dealt, run.GetEffectiveSuit(original));
         }
 
-        // A natural can finish synchronously during the initial deal.
+        // Listen before starting the deal so opening naturals are handled here too.
         manager.BlackjackResultEvent += OnBlackjackResult;
         manager.StartBlackjack();
         return true;
@@ -80,6 +81,14 @@ public sealed class RunBlackjackBridge : IDisposable
         if (CanHit)
         {
             manager.PlayerHit();
+        }
+    }
+
+    internal void Stand()
+    {
+        if (IsPlayerTurn)
+        {
+            manager.PlayerStand();
         }
     }
 
