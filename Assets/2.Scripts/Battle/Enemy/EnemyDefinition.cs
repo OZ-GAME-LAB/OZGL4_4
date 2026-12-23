@@ -17,9 +17,14 @@ public class EnemyDefinition : ScriptableObject
     [Tooltip("몬스터 고유 스킬. 비우면 직업 스킬을 쓴다")]
     [SerializeField] private BattleSkill skill;
 
+    [Header("겉모습")]
+    [Tooltip("전투 화면에 띄울 몸 프리팹 (Units/Enemies)")]
+    [SerializeField] private UnitMotionAnimator body;
+
     public string UnitTypeId { get { return unitTypeId; } }
     public int MaxHealth { get { return stats.MaxHealth; } }
     public EnemyBehaviour Behaviour { get { return behaviour; } }
+    public UnitMotionAnimator Body { get { return body; } }
 
     public BattleUnitData CreateUnitData(string id, BattleSkill jobSkill)
     {
