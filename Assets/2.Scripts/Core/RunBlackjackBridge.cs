@@ -59,11 +59,14 @@ public sealed class RunBlackjackBridge : IDisposable
 
         Clear();
         roundId = game.CurrentRoundId;
-        // The core scene disables DeckManager.Start. The run owns the cards and their seals.
-        foreach (CardInstance card in game.State.PlayerDeck)
+        // The run owns the original cards. Changed ranks use matching faces for this deal.
+        RunState run = game.State;
+        foreach (CardInstance original in run.PlayerDeck)
         {
-            manager.DeckManager.Deck.AddCard(card);
-            dealtSuits.Add(card, game.State.GetEffectiveSuit(card));
+            CardDataSO data = run.GetDealingCardData(original);
+            CardInstance dealt = data == original.Data ? original : new CardInstance(data);
+            manager.DeckManager.Deck.AddCard(dealt);
+            dealtSuits.Add(dealt, run.GetEffectiveSuit(original));
         }
 
         // A natural can finish synchronously during the initial deal.

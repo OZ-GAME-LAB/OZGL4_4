@@ -3,7 +3,7 @@ using BlackjackRoguelike.Relics;
 
 public sealed class OwnedUnit
 {
-    public Guid InstanceId { get; } = Guid.NewGuid();
+    public Guid InstanceId { get; }
     public string UnitTypeId { get; }
     public UnitSummonCard SummonCard { get; }
     public int Strength => StrengthBreakdown.Total;
@@ -17,6 +17,7 @@ public sealed class OwnedUnit
 
     internal OwnedUnit(UnitSummonCard card, SummonStatBonus bonus = default)
     {
+        InstanceId = Guid.NewGuid();
         SummonCard = card;
         var suit = card.Suit;
         UnitTypeId = GetUnitTypeId(suit);
@@ -24,6 +25,40 @@ public sealed class OwnedUnit
         AgilityBreakdown = BuildSummonStat(card, UnitSummonCard.CardSuit.Spades, bonus.Agility);
         IntelligenceBreakdown = BuildSummonStat(card, UnitSummonCard.CardSuit.Diamonds, bonus.Intelligence);
         LuckBreakdown = BuildSummonStat(card, UnitSummonCard.CardSuit.Clubs, bonus.Luck);
+    }
+
+    private OwnedUnit(Guid id, UnitSummonCard card, RunCheckpoint.UnitEntry entry)
+    {
+        InstanceId = id;
+        SummonCard = card;
+        UnitTypeId = GetUnitTypeId(card.Suit);
+        StrengthBreakdown = entry.strength.Restore(card.Suit == UnitSummonCard.CardSuit.Hearts ? card.SummonValue : 0);
+        AgilityBreakdown = entry.agility.Restore(card.Suit == UnitSummonCard.CardSuit.Spades ? card.SummonValue : 0);
+        IntelligenceBreakdown = entry.intelligence.Restore(card.Suit == UnitSummonCard.CardSuit.Diamonds ? card.SummonValue : 0);
+        LuckBreakdown = entry.luck.Restore(card.Suit == UnitSummonCard.CardSuit.Clubs ? card.SummonValue : 0);
+    }
+
+    internal RunCheckpoint.UnitEntry CaptureCheckpoint() => new RunCheckpoint.UnitEntry
+    {
+        id = InstanceId.ToString(),
+        suit = SummonCard.Suit,
+        rank = SummonCard.Rank,
+        lowAce = SummonCard.Rank == UnitSummonCard.CardRank.Ace && SummonCard.SummonValue == 1,
+        blackjackPercent = SummonCard.BlackjackStatPercent,
+        strength = new RunCheckpoint.StatEntry(StrengthBreakdown),
+        agility = new RunCheckpoint.StatEntry(AgilityBreakdown),
+        intelligence = new RunCheckpoint.StatEntry(IntelligenceBreakdown),
+        luck = new RunCheckpoint.StatEntry(LuckBreakdown)
+    };
+
+    internal static OwnedUnit RestoreCheckpoint(RunCheckpoint.UnitEntry entry)
+    {
+        if (entry == null || !Guid.TryParse(entry.id, out Guid id) || id == Guid.Empty)
+        {
+            return null;
+        }
+        var card = new UnitSummonCard(entry.suit, entry.rank, entry.lowAce, entry.blackjackPercent);
+        return card.IsValid ? new OwnedUnit(id, card, entry) : null;
     }
 
     internal static UnitStatBreakdown PreviewPrimaryStat(UnitSummonCard card, SummonStatBonus bonus)

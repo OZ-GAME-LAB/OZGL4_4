@@ -365,6 +365,74 @@ public sealed class RunBlackjackBridgeTests
         Assert.AreEqual(game.State.OwnedUnits[1].SummonCard.Suit, game.State.OwnedUnits[3].SummonCard.Suit);
     }
 
+    [TestCase("RaisinCake", Rank.Ten, 21)]
+    [TestCase("StrangePotion", Rank.Six, 17)]
+    public void ShopRankRelicsChangeTheNextDealAndSummon(string relicName, Rank changedRank, int changedTotal)
+    {
+        var demo = game.GetComponent<CoreRoundFlowDemo>();
+        typeof(CoreRoundFlowDemo).GetMethod("Start", InstanceMethods).Invoke(demo, null);
+        var shop = typeof(CoreRoundFlowDemo).GetField("relicShop", InstanceMethods).GetValue(demo);
+        var shopType = shop.GetType();
+        Deal("Heart_8", "Spade_8", "Diamond_A", "Club_7");
+        manager.PlayerStand();
+        var relic = Resources.Load<RelicDataSO>($"Relics/{relicName}");
+        var selected = new[] { bridge.PlayerCards[0], bridge.Dealer.Hands[0], bridge.Dealer.Hands[1] };
+        var ace = bridge.PlayerCards[1];
+        Assert.IsTrue(game.TryOpenRelicShop());
+
+        Assert.IsFalse(game.TryBuyRelic(relic, selected.Take(2).ToArray()));
+        Assert.IsFalse(game.TryBuyRelic(relic, new[] { selected[0], selected[0], selected[2] }));
+        Assert.IsFalse(game.TryBuyRelic(relic, new[] { selected[0], selected[1], new CardInstance(selected[2].Data) }));
+        Assert.IsFalse(game.TryBuyRelic(relic, new[] { selected[0], selected[1], ace }));
+        Assert.AreEqual(80, game.State.Gold);
+        Assert.IsEmpty(game.State.OwnedRelics);
+        Assert.That(selected.Select(game.State.GetEffectiveRank), Is.EqualTo(new[] { Rank.Eight, Rank.Eight, Rank.Seven }));
+
+        var relics = (RelicDataSO[])shopType.GetField("relics", InstanceMethods).GetValue(shop);
+        int relicIndex = System.Array.IndexOf(relics, relic);
+        Assert.That(relicIndex, Is.GreaterThanOrEqualTo(0));
+        var navigate = shopType.GetMethod("Navigate", InstanceMethods);
+        void Press(Vector2Int direction, bool confirm = false) => navigate.Invoke(shop, new object[] { direction, confirm, false });
+        var down = new Vector2Int(0, 1);
+        for (int i = 0; i < relicIndex; i++) Press(down);
+        Press(Vector2Int.zero, true);
+        var eligible = (CardInstance[])shopType.GetField("eligibleCards", InstanceMethods).GetValue(shop);
+        CollectionAssert.AreEquivalent(selected, eligible);
+        Press(Vector2Int.zero, true);
+        Press(Vector2Int.right, true);
+        Press(Vector2Int.right, true);
+        Press(down, true);
+
+        Assert.AreEqual(30, game.State.Gold);
+        CollectionAssert.AreEqual(new[] { relic }, game.State.OwnedRelics);
+        Assert.IsFalse(game.TryBuyRelic(relic, selected));
+        Assert.AreEqual(changedRank, game.State.GetEffectiveRank(selected[0]));
+        Assert.AreEqual(changedRank, game.State.GetEffectiveRank(selected[1]));
+        Assert.AreEqual((Rank)((int)changedRank - 1), game.State.GetEffectiveRank(selected[2]));
+        Assert.AreEqual(Rank.Eight, selected[0].Data.Rank);
+        Assert.AreEqual(Rank.Ace, game.State.GetEffectiveRank(ace));
+        Assert.AreEqual(19, bridge.PlayerTotal);
+
+        navigate.Invoke(shop, new object[] { Vector2Int.zero, false, true });
+        Assert.IsTrue(bridge.TrySummon());
+        Assert.AreEqual(UnitSummonCard.CardRank.Eight, game.State.OwnedUnits[0].SummonCard.Rank);
+        Assert.IsTrue(game.TryStartBattle());
+        Assert.IsTrue(game.TryCompleteBattle(true, 0));
+        Assert.IsTrue(game.TryStartNextRound(1));
+
+        Random.InitState(ShuffleSeed);
+        Assert.IsTrue(bridge.TryDeal());
+        Assert.AreEqual(changedTotal, bridge.PlayerTotal);
+        Assert.AreEqual(changedTotal == 21, bridge.IsNaturalBlackjackWin);
+        Assert.AreEqual(changedRank, bridge.PlayerCards[0].Data.Rank);
+        Assert.AreEqual(Suit.Heart, bridge.GetDealtSuit(bridge.PlayerCards[0]));
+        Assert.AreSame(ace, bridge.PlayerCards[1]);
+        Assert.AreEqual(changedRank, bridge.Dealer.Hands[0].Data.Rank);
+        if (game.CurrentPhase == RoundPhase.Blackjack) manager.PlayerStand();
+        Assert.IsTrue(bridge.TrySummon());
+        Assert.AreEqual((UnitSummonCard.CardRank)changedRank, game.State.OwnedUnits[2].SummonCard.Rank);
+    }
+
     private void Deal(params string[] ids) => Deal(0, ids);
 
     private void Deal(int betGold, params string[] ids)
