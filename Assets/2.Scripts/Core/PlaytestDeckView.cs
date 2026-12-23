@@ -6,6 +6,7 @@ internal sealed class PlaytestDeckView
 {
     private static readonly Suit[] suits = (Suit[])Enum.GetValues(typeof(Suit));
     private (Suit Suit, CardInstance[] Cards)[] suitGroups;
+    private RunState run;
     private int cardCount;
     private Vector2 scroll;
     private GUIStyle rankStyle;
@@ -13,7 +14,8 @@ internal sealed class PlaytestDeckView
 
     public void Open(RunState run)
     {
-        var cardsBySuit = run.PlayerDeck.OrderBy(card => card.Data.Rank).ToLookup(run.GetEffectiveSuit);
+        this.run = run;
+        var cardsBySuit = run.PlayerDeck.OrderBy(run.GetEffectiveRank).ToLookup(run.GetEffectiveSuit);
         suitGroups = suits.Select(suit => (suit, cardsBySuit[suit].ToArray())).ToArray();
         cardCount = run.PlayerDeck.Count;
         scroll = Vector2.zero;
@@ -61,10 +63,16 @@ internal sealed class PlaytestDeckView
             for (int i = first; i < end; i++)
             {
                 CardInstance card = cards[i];
+                Rank rank = run.GetEffectiveRank(card);
                 GUILayout.BeginVertical(GUILayout.Width(width));
                 Rect face = GUILayoutUtility.GetRect(width, width * 1.36f, GUILayout.ExpandWidth(false));
-                cardArt.Draw(face, suit, card.Data.Rank, true, -1f, rankStyle);
-                GUILayout.Label(card.Data.Suit != suit ? $"from {card.Data.Suit}" : " ", changedSuitStyle);
+                cardArt.Draw(face, suit, rank, true, -1f, rankStyle);
+                string source = rank != card.Data.Rank ? $"was {CoreRoundFlowDemo.FormatRank(card.Data.Rank)}" : "";
+                if (card.Data.Suit != suit)
+                {
+                    source = source.Length > 0 ? $"{source} {card.Data.Suit}" : $"from {card.Data.Suit}";
+                }
+                GUILayout.Label(source.Length > 0 ? source : " ", changedSuitStyle);
                 GUILayout.EndVertical();
             }
             GUILayout.EndHorizontal();

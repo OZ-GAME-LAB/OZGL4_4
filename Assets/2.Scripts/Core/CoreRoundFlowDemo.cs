@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -37,6 +38,10 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private CardDataSO[] deckCards;
     private PlaytestRelicShop relicShop;
     private RunBlackjackBridge blackjack;
+    private RunCheckpointStore checkpointStore;
+    private CoreProgressSave progress = new CoreProgressSave { version = CoreProgressSave.CurrentVersion };
+    private RunState savedRun;
+    private string saveStatus;
     private CoreBattlePresentation battlePresentation;
     private bool returnAfterDefeat;
     private int selectedBetGold;
@@ -89,6 +94,11 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         cardArt.Load(deckCards);
         relicShop = new PlaytestRelicShop(gameManager);
         blackjack = new RunBlackjackBridge(gameManager, blackjackManager);
+        if (checkpointStore == null && Application.isPlaying)
+        {
+            checkpointStore = new RunCheckpointStore(Path.Combine(Application.persistentDataPath, "core-progress.json"));
+        }
+        if (checkpointStore != null) LoadProgress();
         if (deckCards.Length < 4)
         {
             battleMessage = "Card assets are missing. Check Resources/SOs/Cards.";
@@ -129,10 +139,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             bool back = keyboard.escapeKey.wasPressedThisFrame;
             if (gameManager.CurrentPhase == RoundPhase.Inactive)
             {
-                if (lobby.Navigate(direction, confirm, back, deckCards?.Length >= 4))
-                {
-                    StartRunFromLobby();
-                }
+                ApplyLobbyAction(lobby.Navigate(direction, confirm, back, deckCards?.Length >= 4, savedRun != null));
                 return;
             }
             if (gameManager.IsDeckViewOpen)
@@ -386,6 +393,17 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         if (phase == RoundPhase.Battle && battleManager.Deployment != null)
         {
             gameManager.State.RememberStartingFormation(battleManager.Deployment);
+        }
+        if (phase == RoundPhase.Preparation)
+        {
+            progress.highestStage = Math.Max(progress.highestStage, gameManager.State.RoundNumber);
+            SaveProgress(gameManager.State.CaptureCheckpoint(false));
+        }
+        else if (phase == RoundPhase.Result)
+        {
+            SaveProgress(gameManager.LastBattleWon == true && !FinalStageWon
+                ? gameManager.State.CaptureCheckpoint(true)
+                : null);
         }
     }
 
@@ -898,11 +916,62 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     {
         if (gameManager.TryStartRun(1, PlaytestStartingGold, deckCards))
         {
+            savedRun = null;
             lastRunStatus = null;
             ClearRound();
             relicShop.Reset();
         }
     }
+
+    private void ApplyLobbyAction(PlaytestLobby.Action action)
+    {
+        if (action == PlaytestLobby.Action.StartNew) StartRunFromLobby();
+        else if (action == PlaytestLobby.Action.Resume) ResumeRunFromLobby();
+    }
+
+    private void ResumeRunFromLobby()
+    {
+        if (savedRun != null && gameManager.TryResumeRun(savedRun, progress.checkpoint.stageWon))
+        {
+            savedRun = null;
+            lastRunStatus = null;
+            ClearRound();
+            relicShop.Reset();
+        }
+    }
+
+    private void LoadProgress()
+    {
+        if (!checkpointStore.TryLoad(out CoreProgressSave loaded)
+            || (loaded != null && (loaded.version != CoreProgressSave.CurrentVersion || loaded.highestStage < 0)))
+        {
+            saveStatus = "저장 데이터를 읽을 수 없습니다.";
+            return;
+        }
+        if (loaded == null) return;
+
+        progress = loaded;
+        if (progress.hasCheckpoint && (!RunState.TryRestoreCheckpoint(progress.checkpoint, deckCards, out savedRun)
+            || !battleManager.HasStage(savedRun.RoundNumber)))
+        {
+            savedRun = null;
+            saveStatus = "이어하기 데이터를 불러올 수 없습니다.";
+        }
+    }
+
+    private void SaveProgress(RunCheckpoint checkpoint)
+    {
+        progress.hasCheckpoint = checkpoint != null;
+        progress.checkpoint = checkpoint;
+        if (checkpointStore != null)
+        {
+            saveStatus = checkpointStore.TrySave(progress) ? null : "진행 상황을 저장하지 못했습니다.";
+        }
+    }
+
+    private string LobbyStatus => saveStatus ?? battleMessage ?? lastRunStatus ?? (savedRun == null
+        ? null
+        : $"저장된 런 · {savedRun.RoundNumber}스테이지 {(progress.checkpoint.stageWon ? "승리" : "시작")}");
 
     private static Rect DefeatButton => new Rect(12, Mathf.Max(107, Screen.height - 48), 148, 34);
     private GUIStyle runPlate;
@@ -969,10 +1038,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     {
         if (gameManager.State == null)
         {
-            if (lobby.Draw(cardArt, deckCards?.Length >= 4, battleMessage ?? lastRunStatus))
-            {
-                StartRunFromLobby();
-            }
+            ApplyLobbyAction(lobby.Draw(cardArt, deckCards?.Length >= 4, savedRun != null, progress.highestStage, LobbyStatus));
             return;
         }
 
@@ -1086,8 +1152,9 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         GUI.Box(title, GUIContent.none, runPlate);
         runTitle ??= new GUIStyle(headingStyle) { wordWrap = false, clipping = TextClipping.Clip };
         runTitle.fontSize = width > 265 ? 19 : Mathf.Clamp(Mathf.FloorToInt(width / 13f), 10, 16);
+        string saveWarning = saveStatus == null ? "" : "  |  Save failed";
         GUI.Label(new Rect(title.x + 11, title.y + 5, title.width - 22, 26),
-            $"{status}  |  Stage {gameManager.State.RoundNumber}", runTitle);
+            $"{status}  |  Stage {gameManager.State.RoundNumber}{saveWarning}", runTitle);
         if (toolbarIndex >= 0)
         {
             GUI.Label(new Rect(23, 48, Mathf.Min(620, Screen.width - 46), 25),

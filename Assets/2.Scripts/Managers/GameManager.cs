@@ -38,6 +38,27 @@ public sealed class GameManager : MonoBehaviour
         return true;
     }
 
+    internal bool TryResumeRun(RunState state, bool stageWon)
+    {
+        if (CurrentPhase != RoundPhase.Inactive || state == null)
+        {
+            return false;
+        }
+
+        State = state;
+        if (stageWon)
+        {
+            CurrentRoundId = Guid.NewGuid();
+            LastBattleWon = true;
+            SetPhase(RoundPhase.Result);
+        }
+        else
+        {
+            EnterPreparation();
+        }
+        return true;
+    }
+
     public bool TrySpendGold(int cost)
     {
         return CurrentPhase == RoundPhase.Preparation && State.TrySpendGold(cost);
