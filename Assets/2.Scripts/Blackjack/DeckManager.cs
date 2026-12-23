@@ -30,8 +30,13 @@ public class DeckManager : MonoBehaviour
     [SerializeField] private bool debugCardOpened = true;
 
 
-    //패와 카드 인스턴스로 발행하는 이벤트
+    //패와 카드 인스턴스로 발행하는 이벤트들
+
+    //1. 패에 카드가 추가됐을 때 발행하는 이벤트
     public event Action<Hand, CardInstance> OnHandChanged;
+
+    //2. 패에 카드가 공개됐을 때 발행하는 이벤트
+    public event Action<Hand, CardInstance> OnHandRevealed;
 
 
     public DeckBase Deck => deck;
@@ -155,6 +160,42 @@ public class DeckManager : MonoBehaviour
     {
         deck.ShuffleDeck();
     }
+
+    //매개변수의 패를 공개하며, 각종 처리를 담당할 메서드.
+    public void ProcessCardReveal(Hand hand)
+    {
+        if(hand == null)
+        {
+            return;
+        }
+
+        //이번에 새로 공개된 카드를 저장해둘 리스트
+        List<CardInstance> newlyRevealed = new List<CardInstance>();
+
+        //패를 순회하며 미공개카드가 있다면 리스트에 저장
+        foreach(CardInstance card in hand.Hands)
+        {
+            if(!card.isOpened)
+            {
+                newlyRevealed.Add(card);
+            }
+
+        }
+
+        //공개 후 계산 반영
+        hand.RevealAllCard();
+        hand.RefreshCalculation();
+
+        //리스트를 순회하며 이벤트 발행.
+        //만약 미공개카드를 여러 개 받을 수 있다고 가정하면 여기서 코루틴 처리를 한다. 매개변수로 newlyRevealed 넘겨주면 될 것 같음.
+        foreach(CardInstance card in newlyRevealed)
+        {
+            OnHandRevealed?.Invoke(hand, card);
+        }
+
+    }
+
+
 
 
 

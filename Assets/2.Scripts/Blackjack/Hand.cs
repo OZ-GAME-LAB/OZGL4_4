@@ -96,7 +96,8 @@ public class Hand
         return tempSum;
     }      
 
-
+    //카드를 공개상태로 돌리기만 하는 메서드
+    //이 메서드를 호출하는 것은 DeckManager로 한정해야 할 것이다.
     public void RevealAllCard()
     {
         for (int i = 0; i < hands.Count;i++)
