@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class BattleFlow : IBattleQuery
 {
+    private const int FirstSkill = 0;
+
     private readonly BattleField field;
     private readonly BattleAttack attack;
     private readonly BattleSkillCaster skillCaster;
@@ -101,27 +103,32 @@ public class BattleFlow : IBattleQuery
 
     public bool CanUseSkill()
     {
-        return currentUnit != null && skillCaster.CanCast(currentUnit, field);
+        return currentUnit != null && skillCaster.CanCast(currentUnit, FirstSkill, field);
     }
 
     public bool CanUseSkillAt(GridPosition center)
     {
-        return currentUnit != null && skillCaster.CanTarget(currentUnit, field, center);
+        return CanUseSkillAt(FirstSkill, center);
     }
 
-    public bool CanUseSkillAtFrom(GridPosition from, GridPosition center)
+    public bool CanUseSkillAt(int skillIndex, GridPosition center)
     {
-        return currentUnit != null && skillCaster.CanTargetFrom(currentUnit, field, from, center);
+        return currentUnit != null && skillCaster.CanTarget(currentUnit, skillIndex, field, center);
     }
 
-    public int CountSkillTargets(GridPosition center)
+    public bool CanUseSkillAtFrom(int skillIndex, GridPosition from, GridPosition center)
+    {
+        return currentUnit != null && skillCaster.CanTargetFrom(currentUnit, skillIndex, field, from, center);
+    }
+
+    public int CountSkillTargets(int skillIndex, GridPosition center)
     {
         if (currentUnit == null)
         {
             return 0;
         }
 
-        return skillCaster.CountTargets(currentUnit, field, center);
+        return skillCaster.CountTargets(currentUnit, skillIndex, field, center);
     }
 
     // results: 비우고 채움. [0] = 맞은 유닛의 피해, 반격이 있으면 [1] = 공격한 유닛이 받은 반격
@@ -151,14 +158,19 @@ public class BattleFlow : IBattleQuery
     // results: 비우고 채움(스킬을 맞거나 받은 유닛마다 한 줄)
     public bool UseSkillWithCurrentUnit(GridPosition center, List<AttackResult> results)
     {
+        return UseSkillWithCurrentUnit(FirstSkill, center, results);
+    }
+
+    public bool UseSkillWithCurrentUnit(int skillIndex, GridPosition center, List<AttackResult> results)
+    {
         results.Clear();
-        if (!CanUseSkillAt(center))
+        if (!CanUseSkillAt(skillIndex, center))
         {
-            Debug.LogError($"스킬을 쓸 수 없음: {currentUnit?.Team} ID {currentUnit?.Id}, {center}, 남은 쿨타임 {currentUnit?.SkillCooldown}");
+            Debug.LogError($"스킬을 쓸 수 없음: {currentUnit?.Team} ID {currentUnit?.Id}, 스킬 {skillIndex}, {center}");
             return false;
         }
 
-        skillCaster.Cast(currentUnit, field, center, results);
+        skillCaster.Cast(currentUnit, skillIndex, field, center, results);
         ResolveAfterAction();
         return true;
     }

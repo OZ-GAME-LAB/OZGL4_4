@@ -11,7 +11,7 @@ public class BattleUnit
     private readonly List<StatusInstance> statuses = new List<StatusInstance>(StartingStatusCapacity);
     private int currentHealth;
     private int shield; // 기본 쉴드. 라운드마다 다시 채운다(ShieldRefillEffect)
-    private int skillCooldown;
+    private readonly int[] skillCooldowns;
 
     private int attack;
     private int magicAttack;
@@ -25,6 +25,7 @@ public class BattleUnit
     {
         this.data = data;
         this.team = team;
+        skillCooldowns = new int[data.SkillCount];
         currentHealth = data.MaxHealth;
         RecalculateStats();
 
@@ -44,8 +45,8 @@ public class BattleUnit
     public BattleUnitData Data { get { return data; } }
     public int CurrentHealth { get { return currentHealth; } }
     public bool IsDead { get { return currentHealth <= 0; } }
-    public int SkillCooldown { get { return skillCooldown; } }
-    public bool IsSkillReady { get { return skillCooldown == 0; } }
+    public int SkillCooldown { get { return skillCooldowns.Length > 0 ? skillCooldowns[0] : 0; } }
+    public bool IsSkillReady { get { return SkillCooldown == 0; } }
     public int StatusCount { get { return statuses.Count; } }
 
     public int Attack { get { return attack; } }
@@ -198,23 +199,37 @@ public class BattleUnit
         Changed?.Invoke();
     }
 
-    public void StartSkillCooldown(int rounds)
+    public int GetSkillCooldown(int skillIndex)
+    {
+        return skillCooldowns[skillIndex];
+    }
+
+    public void StartSkillCooldown(int skillIndex, int rounds)
     {
         int newCooldown = Mathf.Max(rounds, 0);
-        if (newCooldown == skillCooldown)
+        if (newCooldown == skillCooldowns[skillIndex])
         {
             return;
         }
 
-        skillCooldown = newCooldown;
+        skillCooldowns[skillIndex] = newCooldown;
         Changed?.Invoke();
     }
 
-    public void TickSkillCooldown()
+    public void TickSkillCooldowns()
     {
-        if (skillCooldown > 0)
+        bool changed = false;
+        for (int i = 0; i < skillCooldowns.Length; i++)
         {
-            skillCooldown--;
+            if (skillCooldowns[i] > 0)
+            {
+                skillCooldowns[i]--;
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
             Changed?.Invoke();
         }
     }

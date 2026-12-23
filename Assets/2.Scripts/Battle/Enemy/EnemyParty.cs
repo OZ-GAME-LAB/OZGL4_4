@@ -127,6 +127,15 @@ public class EnemyParty
             isValid = false;
         }
 
+        for (int i = 0; i < enemy.ExtraSkills.Count; i++)
+        {
+            if (enemy.ExtraSkills[i] == null)
+            {
+                Debug.LogError($"추가 스킬 {i}번째 칸이 비어 있는 몬스터: {enemy.name}", enemy);
+                isValid = false;
+            }
+        }
+
         if (!traitTable.TryGetTraits(enemy.UnitTypeId, out traits))
         {
             isValid = false;
