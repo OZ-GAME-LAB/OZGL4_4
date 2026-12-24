@@ -4,6 +4,9 @@ internal sealed class PlaytestLobby
 {
     internal enum Action { None, StartNew, Resume }
 
+    internal event System.Action Confirmed;
+    internal event System.Action FocusChanged;
+
     private enum MenuChoice { NewGame, Resume, Codex, Exit }
 
     private static readonly Color gold = new Color(0.94f, 0.76f, 0.48f);
@@ -25,7 +28,7 @@ internal sealed class PlaytestLobby
         if (IsCodexOpen)
         {
             if (back) IsCodexOpen = false;
-            else codex.Navigate(direction);
+            else if (codex.Navigate(direction)) FocusChanged?.Invoke();
             return Action.None;
         }
         if (confirmingNewGame)
@@ -33,8 +36,10 @@ internal sealed class PlaytestLobby
             if (back) confirmingNewGame = false;
             else
             {
+                bool wasReplaceFocused = replaceFocused;
                 if (direction.y != 0) replaceFocused = direction.y > 0;
                 if (confirm) return FinishNewGamePrompt(replaceFocused);
+                if (wasReplaceFocused != replaceFocused) FocusChanged?.Invoke();
             }
             return Action.None;
         }
@@ -43,6 +48,7 @@ internal sealed class PlaytestLobby
         {
             menuChoice = canStart ? MenuChoice.NewGame : canContinue ? MenuChoice.Resume : MenuChoice.Codex;
         }
+        MenuChoice previousChoice = menuChoice;
         if (direction.y != 0)
         {
             int next = (int)menuChoice + direction.y;
@@ -56,7 +62,9 @@ internal sealed class PlaytestLobby
                 next += direction.y;
             }
         }
-        return confirm ? Activate(menuChoice, canContinue) : Action.None;
+        if (confirm) return Activate(menuChoice, canContinue);
+        if (menuChoice != previousChoice) FocusChanged?.Invoke();
+        return Action.None;
     }
 
     private static bool CanSelect(MenuChoice choice, bool canStart, bool canContinue) => choice switch
@@ -137,6 +145,7 @@ internal sealed class PlaytestLobby
 
     private Action FinishNewGamePrompt(bool replace)
     {
+        Confirmed?.Invoke();
         confirmingNewGame = false;
         return replace ? Action.StartNew : Action.None;
     }
@@ -144,6 +153,7 @@ internal sealed class PlaytestLobby
     private Action Activate(MenuChoice choice, bool canContinue)
     {
         menuChoice = choice;
+        if (choice != MenuChoice.Exit) Confirmed?.Invoke();
         if (choice == MenuChoice.Resume) return Action.Resume;
         if (choice == MenuChoice.NewGame)
         {

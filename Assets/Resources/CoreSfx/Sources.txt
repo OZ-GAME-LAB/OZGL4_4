@@ -1,0 +1,17 @@
+Core sound effects by Kenney, released under CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+CardPlace.ogg - cardSlide1.ogg, Casino Audio
+Confirm.ogg - chipLay1.ogg, Casino Audio
+https://kenney.nl/assets/casino-audio
+
+Attack.ogg - knifeSlice2.ogg, RPG Audio
+Victory.ogg - handleCoins.ogg, RPG Audio
+https://kenney.nl/assets/rpg-audio
+
+Impact.ogg - impactSoft_medium_000.ogg, Impact Sounds
+Defeat.ogg - impactWood_heavy_000.ogg, Impact Sounds
+https://kenney.nl/assets/impact-sounds
+
+Navigate.ogg - click_002.ogg, Interface Sounds
+https://kenney.nl/assets/interface-sounds

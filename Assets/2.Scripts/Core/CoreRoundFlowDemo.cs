@@ -45,7 +45,8 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private RunState savedRun;
     private string saveStatus;
     private CoreBattlePresentation battlePresentation;
-    private bool returnAfterDefeat;
+    private CoreSoundEffects sounds;
+    private BattleResult? pendingBattleResult;
     private int selectedBetGold;
     private bool blackjackRightAction;
     private int aceSelectionIndex;
@@ -108,6 +109,13 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             return;
         }
 
+        if (Application.isPlaying)
+        {
+            sounds = new CoreSoundEffects(gameObject);
+            blackjackManager.DeckManager.OnHandChanged += OnCardPlaced;
+            lobby.Confirmed += PlayMenuConfirm;
+            lobby.FocusChanged += PlayMenuMove;
+        }
         battleManager.BattleFinished += OnBattleFinished;
         gameManager.PhaseChanged += OnPhaseChanged;
         gameManager.UnitAbsorbed += OnUnitAbsorbed;
@@ -117,6 +125,12 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     {
         battlePresentation?.Dispose();
         blackjack?.Dispose();
+        if (sounds != null && blackjackManager != null && blackjackManager.DeckManager != null)
+        {
+            blackjackManager.DeckManager.OnHandChanged -= OnCardPlaced;
+        }
+        lobby.Confirmed -= PlayMenuConfirm;
+        lobby.FocusChanged -= PlayMenuMove;
         battleManager.BattleFinished -= OnBattleFinished;
         gameManager.PhaseChanged -= OnPhaseChanged;
         gameManager.UnitAbsorbed -= OnUnitAbsorbed;
@@ -130,10 +144,15 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             if (gameManager.CurrentPhase == RoundPhase.Battle) ReadBattleInput(keyboard);
             return;
         }
-        if (returnAfterDefeat)
+        if (pendingBattleResult is BattleResult result)
         {
-            ReturnToLobbyAfterDefeat();
-            return;
+            pendingBattleResult = null;
+            sounds?.Play(result == BattleResult.Victory ? CoreSound.Victory : CoreSound.Defeat);
+            if (result == BattleResult.Defeat)
+            {
+                ReturnToLobbyAfterDefeat();
+                return;
+            }
         }
         if (keyboard != null)
         {
@@ -164,7 +183,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             }
             if (gameManager.IsRelicShopOpen)
             {
-                relicShop.Navigate(direction, confirm, back);
+                if (relicShop.Navigate(direction, confirm, back)) PlayMenuMove();
                 return;
             }
             if (ReadToolbarInput(direction, confirm, back))
@@ -182,10 +201,10 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
                     ReadBlackjackInput(keyboard, direction.x, confirm);
                     return;
                 case RoundPhase.BlackjackResolved:
-                    SelectBlackjackAction(direction.x);
+                    SelectBlackjackAction(direction.x, !confirm && gameManager.CanOpenRelicShop);
                     if (confirm)
                     {
-                        if (blackjackRightAction && gameManager.CanOpenRelicShop) relicShop.Open();
+                        if (blackjackRightAction && gameManager.CanOpenRelicShop) OpenRelicShop();
                         else SummonBlackjackHand();
                     }
                     return;
@@ -237,6 +256,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
         int first = tableBackdrop != null ? 0 : DeckMenuIndex;
         int last = gameManager.CanOpenRelicShop ? ShopMenuIndex : DeckMenuIndex;
+        int previousIndex = toolbarIndex;
         toolbarIndex = Mathf.Clamp(toolbarIndex + direction.x, first, last);
         if (direction.y > 0 && gameManager.CanOpenRelicShop) toolbarIndex = ShopMenuIndex;
         else if (direction.y < 0 && toolbarIndex == ShopMenuIndex) toolbarIndex = DeckMenuIndex;
@@ -245,8 +265,12 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             int action = toolbarIndex;
             toolbarIndex = -1;
             if (action == DeckMenuIndex) OpenDeckView();
-            else if (action == ShopMenuIndex) relicShop.Open();
+            else if (action == ShopMenuIndex) OpenRelicShop();
             else SetTableColor(action);
+        }
+        else if (direction != Vector2Int.zero && toolbarIndex != previousIndex)
+        {
+            PlayMenuMove();
         }
         return true;
     }
@@ -256,7 +280,23 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         if (gameManager.TryOpenDeckView())
         {
             deckView.Open(gameManager.State);
+            PlayMenuConfirm();
         }
+    }
+
+    private void OpenRelicShop()
+    {
+        relicShop.Open();
+        if (gameManager.IsRelicShopOpen) PlayMenuConfirm();
+    }
+
+    private void PlayMenuConfirm() => sounds?.Play(CoreSound.Confirm);
+
+    private void PlayMenuMove() => sounds?.Play(CoreSound.Navigate);
+
+    private void OnCardPlaced(Hand hand, CardInstance card)
+    {
+        if (gameManager.CurrentPhase == RoundPhase.Blackjack) sounds?.Play(CoreSound.CardPlace);
     }
 
     private void LateUpdate()
@@ -335,22 +375,28 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         selectedBetGold = (int)Math.Clamp((long)selectedBetGold + direction * BetStepGold, 0, blackjack.MaxBetGold);
     }
 
-    private void SelectBlackjackAction(int horizontal)
+    private void SelectBlackjackAction(int horizontal, bool playMoveSound)
     {
-        if (horizontal != 0) blackjackRightAction = horizontal > 0;
+        if (horizontal == 0) return;
+
+        bool selectRight = horizontal > 0;
+        if (playMoveSound && blackjackRightAction != selectRight) PlayMenuMove();
+        blackjackRightAction = selectRight;
     }
 
     private void ReadBlackjackInput(Keyboard keyboard, int horizontal, bool confirm)
     {
         if (!blackjack.IsPlayerTurn) return;
 
-        SelectBlackjackAction(horizontal);
+        bool hitPressed = keyboard.hKey.wasPressedThisFrame;
+        bool standPressed = keyboard.sKey.wasPressedThisFrame;
+        SelectBlackjackAction(horizontal, blackjack.CanHit && !confirm && !hitPressed && !standPressed);
         if (!blackjack.CanHit) blackjackRightAction = true;
-        if (keyboard.hKey.wasPressedThisFrame)
+        if (hitPressed)
         {
             blackjack.Hit();
         }
-        else if (keyboard.sKey.wasPressedThisFrame)
+        else if (standPressed)
         {
             blackjack.Stand();
         }
@@ -711,7 +757,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             battlePresentation?.Dispose();
             float depth = tableCamera.WorldToScreenPoint(warriorTemplate.transform.position).z;
             battlePresentation = new CoreBattlePresentation(transform, tableCamera, depth,
-                battleManager.Deployment, battleManager.Enemies, GetBattlePrefab, battleHudPrefab);
+                battleManager.Deployment, battleManager.Enemies, GetBattlePrefab, battleHudPrefab, sounds);
         }
         battleMessage = null;
         nextEnemyAction = Time.unscaledTime + EnemyTurnDelay;
@@ -876,19 +922,13 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         return new Vector2Int(column, position.Lane);
     }
 
-    private void OnBattleFinished(BattleResult result)
-    {
-        if (result == BattleResult.Defeat)
-        {
-            if (battlePresentation != null) returnAfterDefeat = true;
-            else ReturnToLobbyAfterDefeat();
-        }
-    }
+    private void OnBattleFinished(BattleResult result) => pendingBattleResult = result;
 
     private void ForceDefeat()
     {
         if (gameManager.TryCompleteBattle(gameManager.CurrentRoundId, false, 0))
         {
+            sounds?.Play(CoreSound.Defeat);
             ReturnToLobbyAfterDefeat();
         }
     }
@@ -905,12 +945,14 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     {
         if (FinalStageWon)
         {
+            PlayMenuConfirm();
             ReturnToLobby($"지난 런 · {gameManager.State.RoundNumber}스테이지 클리어");
             return;
         }
 
         if (gameManager.TryStartNextRound(1))
         {
+            PlayMenuConfirm();
             ClearRound();
         }
     }
@@ -1020,7 +1062,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         ClearUnitViews();
         battlePresentation?.Dispose();
         battlePresentation = null;
-        returnAfterDefeat = false;
+        pendingBattleResult = null;
         battleManager.EndBattle();
         blackjack.Clear();
         selectedBetGold = 0;
@@ -1100,6 +1142,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
         tableBackdrop.sprite = sprite;
         selectedTableColor = index;
+        PlayMenuConfirm();
     }
 
     private void DrawRunHud()
@@ -1208,7 +1251,8 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             GUI.Label(new Rect(23, 51, Mathf.Min(620, Screen.width - 46), 43), instructions, hudStyle);
         }
 
-        bool playingFinalAction = phase == RoundPhase.Result && battlePresentation?.IsBusy == true;
+        bool playingFinalAction = phase == RoundPhase.Result
+            && (battlePresentation?.IsBusy == true || pendingBattleResult.HasValue);
         if (phase == RoundPhase.Result && !playingFinalAction)
         {
             Rect button = ResultActionBounds(new Vector2(Screen.width, Screen.height));
@@ -1290,7 +1334,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         bool selected = focused || toolbarIndex == ShopMenuIndex;
         if (GUI.Button(button, RelicShopLabel, selected ? focusedRunButton : runButton))
         {
-            relicShop.Open();
+            OpenRelicShop();
         }
     }
 

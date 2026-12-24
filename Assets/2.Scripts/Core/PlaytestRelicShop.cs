@@ -64,25 +64,28 @@ internal sealed class PlaytestRelicShop
         game.CloseRelicShop();
     }
 
-    internal void Navigate(Vector2Int direction, bool confirm, bool back)
+    internal bool Navigate(Vector2Int direction, bool confirm, bool back)
     {
         if (back)
         {
             GoBack();
-            return;
+            return false;
         }
 
         if (pendingCardRelic == null)
         {
-            if (relics.Length == 0) return;
+            if (relics.Length == 0) return false;
 
             int next = Mathf.Clamp(relicIndex + direction.y, 0, relics.Length - 1);
-            revealFocus |= next != relicIndex;
+            bool focusMoved = next != relicIndex;
+            revealFocus |= focusMoved;
             relicIndex = next;
             if (confirm) ChooseRelic(relics[relicIndex]);
-            return;
+            return focusMoved && !confirm;
         }
 
+        bool wasConfirmFocused = confirmFocused;
+        int previousCardIndex = cardIndex;
         if (confirmFocused)
         {
             if (direction.y < 0 && eligibleCards.Length > 0)
@@ -111,7 +114,7 @@ internal sealed class PlaytestRelicShop
             }
         }
 
-        if (!confirm) return;
+        if (!confirm) return wasConfirmFocused != confirmFocused || previousCardIndex != cardIndex;
         if (confirmFocused)
         {
             if (selectedCards.Count == RequiredCardCount) Buy(pendingCardRelic);
@@ -120,6 +123,7 @@ internal sealed class PlaytestRelicShop
         {
             ToggleCard(eligibleCards[cardIndex]);
         }
+        return false;
     }
 
     public void Draw(GUIStyle panelStyle, GUIStyle buttonStyle, GUIStyle primaryStyle)
