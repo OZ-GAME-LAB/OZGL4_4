@@ -17,6 +17,7 @@ public class BattleFieldView : MonoBehaviour
 
     private readonly List<BattleUnitView> views = new List<BattleUnitView>();
     private BattleFlow flow;
+    private BattleUnit markedUnit; // 발밑에 차례 표시를 켠 유닛
     private BattleResult celebratingResult = BattleResult.None;
 
     public bool IsBusy
@@ -72,7 +73,17 @@ public class BattleFieldView : MonoBehaviour
 
     private void Update()
     {
-        if (celebratingResult != BattleResult.None && !IsBusy)
+        if (flow == null || IsBusy)
+        {
+            return;
+        }
+
+        if (flow.CurrentUnit != markedUnit)
+        {
+            MarkCurrentUnit();
+        }
+
+        if (celebratingResult != BattleResult.None)
         {
             Celebrate();
         }
@@ -117,6 +128,7 @@ public class BattleFieldView : MonoBehaviour
         }
 
         celebratingResult = BattleResult.None;
+        markedUnit = null;
 
         for (int i = 0; i < views.Count; i++)
         {
@@ -157,6 +169,21 @@ public class BattleFieldView : MonoBehaviour
             {
                 views[i].WalkTo(GetFootPosition(unit.Team, cell));
             }
+        }
+    }
+
+    // 행동하면 차례가 바로 넘어가므로 연출이 끝난 뒤에 옮긴다.
+    private void MarkCurrentUnit()
+    {
+        if (markedUnit != null && TryGetView(markedUnit, out BattleUnitView previousView))
+        {
+            previousView.SetSelection(UnitSelectionMark.None);
+        }
+
+        markedUnit = flow.CurrentUnit;
+        if (markedUnit != null && TryGetView(markedUnit, out BattleUnitView view))
+        {
+            view.SetSelection(markedUnit.Team == BattleTeam.Ally ? UnitSelectionMark.Ally : UnitSelectionMark.Enemy);
         }
     }
 
