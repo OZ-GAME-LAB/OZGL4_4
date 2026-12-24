@@ -7,29 +7,52 @@ namespace BlackjackRoguelike.Relics
     // 런마다 진행도와 변환한 카드 인스턴스를 따로 관리한다.
     public sealed class QuestRelicRun
     {
-        private readonly Dictionary<RelicDataSO, int> winsByRelic = new();
+        private readonly Dictionary<string, int> winsByRelicId = new(StringComparer.Ordinal);
         private readonly HashSet<(Guid RoundId, QuestRelicGoal Goal)> resolvedResults = new();
-        private readonly HashSet<string> completedQuestIds = new();
         private int pendingAceLimit;
 
         public CardRankRelics CardRanks { get; } = new();
         public bool HasPendingAceConversion => pendingAceLimit > 0;
 
-        public int GetProgress(RelicDataSO relic) => winsByRelic.TryGetValue(relic, out int wins) ? wins : 0;
+        public int GetProgress(RelicDataSO relic) => GetProgress(relic.RelicId);
+
+        internal int GetProgress(string relicId) => winsByRelicId.TryGetValue(relicId, out int wins) ? wins : 0;
 
         public bool CanOfferQuest(RelicDataSO relic, IReadOnlyList<RelicDataSO> ownedRelics) =>
-            relic != null && relic.Effect is QuestRelicEffectSO
-            && !completedQuestIds.Contains(relic.RelicId)
+            relic != null && relic.Effect is QuestRelicEffectSO quest
+            && GetProgress(relic) < quest.RequiredWins
             && !ownedRelics.Any(owned => owned != null && owned.RelicId == relic.RelicId);
 
-        public void RecordRoundResult(Guid roundId, bool won, IList<RelicDataSO> ownedRelics) =>
-            RecordResult(roundId, QuestRelicGoal.RoundVictory, won, ownedRelics);
+        internal bool TryRestoreProgress(RelicDataSO relic, int wins, out RelicDataSO restoredRelic)
+        {
+            restoredRelic = relic;
+            if (relic.Effect is not QuestRelicEffectSO quest || quest.RequiredWins < 1
+                || wins < 0 || wins > quest.RequiredWins)
+                return false;
+
+            if (wins == quest.RequiredWins)
+            {
+                if (quest.RewardRelic == null || quest.RewardRelic.Effect is not QuestRewardEffectSO)
+                    return false;
+
+                // 이어하기에서는 보상 유물을 복원하고 획득 시 효과는 다시 발동하지 않는다.
+                restoredRelic = quest.RewardRelic;
+            }
+
+            return winsByRelicId.TryAdd(relic.RelicId, wins);
+        }
+
+        public void RecordRoundResult(Guid roundId, bool won, IList<RelicDataSO> ownedRelics,
+            Action<string> onDestroyed = null) =>
+            RecordResult(roundId, QuestRelicGoal.RoundVictory, won, ownedRelics, onDestroyed);
 
         // 무승부는 null로 전달한다.
-        public void RecordBlackjackResult(Guid roundId, bool? won, IList<RelicDataSO> ownedRelics) =>
-            RecordResult(roundId, QuestRelicGoal.BlackjackVictory, won, ownedRelics);
+        public void RecordBlackjackResult(Guid roundId, bool? won, IList<RelicDataSO> ownedRelics,
+            Action<string> onDestroyed = null) =>
+            RecordResult(roundId, QuestRelicGoal.BlackjackVictory, won, ownedRelics, onDestroyed);
 
-        private void RecordResult(Guid roundId, QuestRelicGoal goal, bool? won, IList<RelicDataSO> ownedRelics)
+        private void RecordResult(Guid roundId, QuestRelicGoal goal, bool? won, IList<RelicDataSO> ownedRelics,
+            Action<string> onDestroyed)
         {
             if (ownedRelics == null)
                 throw new ArgumentNullException(nameof(ownedRelics));
@@ -39,29 +62,30 @@ namespace BlackjackRoguelike.Relics
             for (int index = ownedRelics.Count - 1; index >= 0; index--)
             {
                 RelicDataSO relic = ownedRelics[index];
-                if (relic == null || relic.Effect is not QuestRelicEffectSO quest || quest.Goal != goal)
+                if (relic == null || relic.Effect is not QuestRelicEffectSO quest || quest.Goal != goal
+                    || quest.RequiredWins < 1)
                     continue;
 
                 if (!won.Value)
                 {
                     if (quest.DestroyOnLoss)
                     {
-                        winsByRelic.Remove(relic);
+                        winsByRelicId.Remove(relic.RelicId);
                         ownedRelics.RemoveAt(index);
+                        onDestroyed?.Invoke(relic.RelicId);
                     }
                     continue;
                 }
 
-                int wins = GetProgress(relic) + 1;
+                int wins = GetProgress(relic);
+                if (wins < quest.RequiredWins)
+                    wins++;
+                winsByRelicId[relic.RelicId] = wins;
+
                 RelicDataSO reward = quest.RewardRelic;
                 if (wins < quest.RequiredWins || reward == null || reward.Effect is not QuestRewardEffectSO rewardEffect)
-                {
-                    winsByRelic[relic] = wins;
                     continue;
-                }
 
-                winsByRelic.Remove(relic);
-                completedQuestIds.Add(relic.RelicId);
                 ownedRelics[index] = reward;
                 pendingAceLimit = Math.Max(pendingAceLimit, rewardEffect.AceConversionLimit);
             }

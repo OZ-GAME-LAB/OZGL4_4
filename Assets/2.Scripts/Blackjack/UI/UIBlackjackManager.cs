@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
-
+//TODO : SetAllButtons메서드가 직접 setActive(false)하는 것이 아니라 ButtonEffector의 끄는 메서드를 호출할 것 => 버튼이 사라질 때도 연출이 필요할 수 있음.
+//TODO : 버튼들을 RectTransform으로 등록하지 말고 ButtonEffector로 등록할 것
 
 public class UIBlackjackManager : MonoBehaviour
 {
@@ -20,13 +21,10 @@ public class UIBlackjackManager : MonoBehaviour
     [Header("딜러의 패 리스트")]
     [SerializeField] private List<GameObject> dealerHandList;
 
-
-
-    //시퀀스 캐싱
-    private void Awake()
-    {
-        
-    }
+    [Header("블랙잭 관련 패널")]
+    [SerializeField] private BlackjackNonePanel nonePanel;
+    [SerializeField] private BlackjackPlayerTurnPanel playerTurnPanel;    
+    [SerializeField] private BlackjackResultPanel resultPanel;
 
 
     //이벤트 구독
@@ -36,42 +34,69 @@ public class UIBlackjackManager : MonoBehaviour
         {
             BlackjackManager.Instance.DeckManager.OnHandChanged += CreateCard;
             BlackjackManager.Instance.BlackjackStateChanged += ClearField;
+            BlackjackManager.Instance.DeckManager.OnHandRevealed += OpenCard;
+            BlackjackManager.Instance.BlackjackStateChanged += TogglePanelsOnState;
+
+            //이벤트 구독 시점이 늦을 수 있으므로 강제실행
+            TogglePanelsOnState(BlackjackState.None);
         }
         else
         {
             Debug.Log("[UIBlackjackManager] : BlackjackManager의 인스턴스를 찾을 수 없습니다.");
             enabled = false;
-        }        
+        }
     }
 
     private void OnDestroy()
     {
-        if(BlackjackManager.Instance != null)
+        if (BlackjackManager.Instance != null)
         {
             BlackjackManager.Instance.DeckManager.OnHandChanged -= CreateCard;
             BlackjackManager.Instance.BlackjackStateChanged -= ClearField;
-        } 
+            BlackjackManager.Instance.DeckManager.OnHandRevealed -= OpenCard;
+            BlackjackManager.Instance.BlackjackStateChanged -= TogglePanelsOnState;
+        }
     }
 
-    public void OnClickedStartBlackjackButton()
+
+    //이벤트를 통해, BlackjackManager의 상태에 따라 필요한 버튼만 켜두게 하는 메서드
+    private void TogglePanelsOnState(BlackjackState state)
     {
-        BlackjackManager.Instance.StartBlackjack();
+        SetAllPanels(false);
+
+
+        switch (state)
+        {
+            case BlackjackState.None:
+                nonePanel.gameObject.SetActive(true);
+                break;  
+            case BlackjackState.Preparation:
+                break;
+            case BlackjackState.PlayerTurn:
+                playerTurnPanel.gameObject.SetActive(true);
+                break;
+            case BlackjackState.DealerTurn:
+                break;
+            case BlackjackState.Showdown:
+                break;
+            case BlackjackState.Result:
+                resultPanel.gameObject.SetActive(true);
+                break;
+            default:
+                break;
+        }
     }
 
-    public void OnClickedHitButton()
+
+    //모든 패널들을 켜두거나 끌 메서드
+    private void SetAllPanels(bool toggle)
     {
-        BlackjackManager.Instance.PlayerHit();
+        nonePanel.gameObject.SetActive(toggle);
+        playerTurnPanel.gameObject.SetActive(toggle);
+        resultPanel.gameObject.SetActive(toggle);
+
     }
 
-    public void OnClickedStandButton()
-    {
-        BlackjackManager.Instance.PlayerStand();
-    }
-
-    public void OnClickedBettingButton(int bettingGold)
-    {
-        BlackjackManager.Instance.Betting(bettingGold);
-    }
 
     //DeckManager의 이벤트를 구독하여, 발행됐을 때 카드를 만들고 해당 위치로 이동시킬? 메서드
     private void CreateCard(Hand hand, CardInstance cardInstance)
@@ -114,10 +139,6 @@ public class UIBlackjackManager : MonoBehaviour
             Destroy(copiedPrefab);
             return;
         }
-
-
-
-
     }
 
     //카드를 지정한 부모에게 이동시키는 메서드
@@ -133,6 +154,36 @@ public class UIBlackjackManager : MonoBehaviour
 
         cardRect.anchoredPosition = new Vector2((targetHandList.Count-2) * 150, 0);
 
+    }
+
+    //덱매니저의 카드 공개 이벤트를 수신할 메서드
+    private void OpenCard(Hand hand, CardInstance card)
+    {
+        List<GameObject> targetHand;
+
+        if(hand == BlackjackManager.Instance.DeckManager.DealerHand)
+        {
+            targetHand = dealerHandList;
+        }
+        else if (hand == BlackjackManager.Instance.DeckManager.PlayerHand)
+        {
+            targetHand = playerHandList;
+        }
+        else
+        {
+            Debug.Log("[UIBlackjackManager] : 잘못된 Hand 클래스를 전달받았습니다.");
+            return;
+        }
+
+        for (int i = 0; i < targetHand.Count; i++)
+        {
+            CardVisualizer visualizer = targetHand[i].GetComponent<CardVisualizer>();
+            
+            if(visualizer != null && visualizer.CardInstance != null)
+            {
+                visualizer.RefreshCardText();
+            }
+        }
     }
 
 
@@ -156,6 +207,8 @@ public class UIBlackjackManager : MonoBehaviour
 
         }
     }
+
+    
 
 
 }

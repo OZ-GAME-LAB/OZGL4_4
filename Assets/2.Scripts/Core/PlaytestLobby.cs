@@ -2,7 +2,9 @@ using UnityEngine;
 
 internal sealed class PlaytestLobby
 {
-    private enum MenuChoice { NewGame, Codex, Exit }
+    internal enum Action { None, StartNew, Resume }
+
+    private enum MenuChoice { NewGame, Resume, Codex, Exit }
 
     private static readonly Color gold = new Color(0.94f, 0.76f, 0.48f);
     private static readonly Color ink = new Color(0.94f, 0.93f, 0.85f);
@@ -13,24 +15,58 @@ internal sealed class PlaytestLobby
     private GUIStyle cardLabel;
     private GUIStyle statusStyle;
     private MenuChoice menuChoice;
+    private bool confirmingNewGame;
+    private bool replaceFocused;
 
     private bool IsCodexOpen { get; set; }
 
-    internal bool Navigate(Vector2Int direction, bool confirm, bool back, bool canStart)
+    internal Action Navigate(Vector2Int direction, bool confirm, bool back, bool canStart, bool canContinue)
     {
         if (IsCodexOpen)
         {
             if (back) IsCodexOpen = false;
             else codex.Navigate(direction);
-            return false;
+            return Action.None;
+        }
+        if (confirmingNewGame)
+        {
+            if (back) confirmingNewGame = false;
+            else
+            {
+                if (direction.y != 0) replaceFocused = direction.y > 0;
+                if (confirm) return FinishNewGamePrompt(replaceFocused);
+            }
+            return Action.None;
         }
 
-        menuChoice = (MenuChoice)Mathf.Clamp((int)menuChoice + direction.y,
-            (int)(canStart ? MenuChoice.NewGame : MenuChoice.Codex), (int)MenuChoice.Exit);
-        return confirm && Activate(menuChoice, canStart);
+        if (!CanSelect(menuChoice, canStart, canContinue))
+        {
+            menuChoice = canStart ? MenuChoice.NewGame : canContinue ? MenuChoice.Resume : MenuChoice.Codex;
+        }
+        if (direction.y != 0)
+        {
+            int next = (int)menuChoice + direction.y;
+            while (next >= (int)MenuChoice.NewGame && next <= (int)MenuChoice.Exit)
+            {
+                if (CanSelect((MenuChoice)next, canStart, canContinue))
+                {
+                    menuChoice = (MenuChoice)next;
+                    break;
+                }
+                next += direction.y;
+            }
+        }
+        return confirm ? Activate(menuChoice, canContinue) : Action.None;
     }
 
-    internal bool Draw(PlaytestCardArt cards, bool canStart, string status)
+    private static bool CanSelect(MenuChoice choice, bool canStart, bool canContinue) => choice switch
+    {
+        MenuChoice.NewGame => canStart,
+        MenuChoice.Resume => canContinue,
+        _ => true
+    };
+
+    internal Action Draw(PlaytestCardArt cards, bool canStart, bool canContinue, int highestStage, string status)
     {
         BuildStyles();
         if (IsCodexOpen)
@@ -39,7 +75,7 @@ internal sealed class PlaytestLobby
             {
                 IsCodexOpen = false;
             }
-            return false;
+            return Action.None;
         }
 
         const float width = 784;
@@ -53,11 +89,16 @@ internal sealed class PlaytestLobby
             GUI.Box(new Rect(0, 0, width, height), GUIContent.none, skin.LobbyPanel);
             Paint(new Rect(276, 28, 1, height - 56), new Color(0.47f, 0.38f, 0.22f));
 
-            bool start = DrawMenu(canStart);
+            Action action = confirmingNewGame ? DrawNewGamePrompt() : DrawMenu(canStart, canContinue);
             DrawTitle(cards);
-            GUI.Label(new Rect(320, 320, 422, 26), status ?? "", statusStyle);
-            GUI.Label(new Rect(320, 352, 422, 26), "↑ / ↓  메뉴 이동    Enter  선택", statusStyle);
-            return start;
+            if (highestStage > 0)
+            {
+                GUI.Label(new Rect(320, 302, 422, 24), $"최고 도달 · {highestStage}스테이지", statusStyle);
+            }
+            GUI.Label(new Rect(320, 326, 422, 24), status ?? "", statusStyle);
+            GUI.Label(new Rect(320, 352, 422, 26),
+                confirmingNewGame ? "↑ / ↓  이동    Enter  선택    Esc  취소" : "↑ / ↓  메뉴 이동    Enter  선택", statusStyle);
+            return action;
         }
         finally
         {
@@ -65,33 +106,52 @@ internal sealed class PlaytestLobby
         }
     }
 
-    private bool DrawMenu(bool canStart)
+    private Action DrawMenu(bool canStart, bool canContinue)
     {
         GUI.Label(new Rect(28, 37, 220, 32), "로비", menuStyle);
         bool enabled = GUI.enabled;
         GUI.enabled = enabled && canStart;
-        bool start = MenuButton(86, "새 게임", skin.NewGameButton, MenuChoice.NewGame)
-            && Activate(MenuChoice.NewGame, canStart);
+        bool start = MenuButton(86, "새 게임", skin.LobbyButton, MenuChoice.NewGame);
+        GUI.enabled = enabled && canContinue;
+        bool resume = MenuButton(140, "이어하기", skin.LobbyButton, MenuChoice.Resume);
         GUI.enabled = false;
-        MenuButton(140, "이어하기", skin.LobbyButton);
         MenuButton(194, "설정", skin.LobbyButton);
         GUI.enabled = enabled;
-        if (MenuButton(248, "도감", skin.LobbyButton, MenuChoice.Codex))
-        {
-            Activate(MenuChoice.Codex, canStart);
-        }
+        bool openCodex = MenuButton(248, "도감", skin.LobbyButton, MenuChoice.Codex);
+        bool exit = MenuButton(302, "종료", skin.ExitButton, MenuChoice.Exit);
 
-        if (MenuButton(302, "종료", skin.ExitButton, MenuChoice.Exit))
-        {
-            Activate(MenuChoice.Exit, canStart);
-        }
-        return start;
+        if (start) return Activate(MenuChoice.NewGame, canContinue);
+        if (resume) return Activate(MenuChoice.Resume, canContinue);
+        if (openCodex) return Activate(MenuChoice.Codex, canContinue);
+        return exit ? Activate(MenuChoice.Exit, canContinue) : Action.None;
     }
 
-    private bool Activate(MenuChoice choice, bool canStart)
+    private Action DrawNewGamePrompt()
+    {
+        GUI.Label(new Rect(28, 37, 220, 32), "새 게임", menuStyle);
+        GUI.Label(new Rect(22, 90, 232, 56), "새 게임을 시작하면\n저장된 런을 덮어씁니다.", statusStyle);
+        bool cancel = MenuButton(177, "취소", replaceFocused ? skin.LobbyButton : skin.FocusedLobbyButton);
+        bool replace = MenuButton(231, "새 게임 시작", replaceFocused ? skin.FocusedLobbyButton : skin.LobbyButton);
+        return cancel || replace ? FinishNewGamePrompt(replace) : Action.None;
+    }
+
+    private Action FinishNewGamePrompt(bool replace)
+    {
+        confirmingNewGame = false;
+        return replace ? Action.StartNew : Action.None;
+    }
+
+    private Action Activate(MenuChoice choice, bool canContinue)
     {
         menuChoice = choice;
-        if (choice == MenuChoice.NewGame) return canStart;
+        if (choice == MenuChoice.Resume) return Action.Resume;
+        if (choice == MenuChoice.NewGame)
+        {
+            if (!canContinue) return Action.StartNew;
+            confirmingNewGame = true;
+            replaceFocused = false;
+            return Action.None;
+        }
         if (choice == MenuChoice.Codex)
         {
             codex.Open();
@@ -105,15 +165,17 @@ internal sealed class PlaytestLobby
             Application.Quit();
 #endif
         }
-        return false;
+        return Action.None;
     }
 
     private bool MenuButton(float y, string label, GUIStyle style, MenuChoice? choice = null)
     {
         var button = new Rect(22, y, 232, 43);
-        bool clicked = GUI.Button(button, label, style);
-        if (GUI.enabled && choice == menuChoice) PlaytestMenuSkin.DrawFocus(button);
-        return clicked;
+        if (GUI.enabled && choice == menuChoice)
+        {
+            style = choice == MenuChoice.Exit ? skin.FocusedExitButton : skin.FocusedLobbyButton;
+        }
+        return GUI.Button(button, label, style);
     }
 
     private void DrawTitle(PlaytestCardArt cards)
