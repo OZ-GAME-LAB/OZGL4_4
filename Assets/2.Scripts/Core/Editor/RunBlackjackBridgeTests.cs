@@ -34,6 +34,7 @@ public sealed class RunBlackjackBridgeTests
         ("RaisinCake", Rank.Ten, 21),
         ("StrangePotion", Rank.Six, 17)
     };
+    private static readonly (int Hits, int Conversions)[] scarabCases = { (0, 2), (3, 4) };
 
     private Random.State previousRandom;
     private float previousTimeScale;
@@ -537,9 +538,110 @@ public sealed class RunBlackjackBridgeTests
         Assert.AreEqual((UnitSummonCard.CardRank)changedRank, game.State.OwnedUnits[2].SummonCard.Rank);
     }
 
+    [UnityTest]
+    public IEnumerator ScarabRewardConvertsTheCurrentHandAndKeepsAcesWhenContinuing(
+        [ValueSource(nameof(scarabCases))] (int Hits, int Conversions) scarabCase)
+    {
+        var (hits, expectedConversions) = scarabCase;
+        var scarab = Resources.Load<RelicDataSO>("Relics/CursedScarab");
+        var reward = Resources.Load<RelicDataSO>("Relics/RadiantScarabOfTheSunGod");
+        string[] order = hits == 0
+            ? new[] { "Heart_8", "Spade_10", "Diamond_10", "Club_7", "Heart_2", "Spade_3" }
+            : new[] { "Heart_3", "Spade_10", "Diamond_3", "Club_7", "Heart_4", "Spade_4", "Club_4" };
+        Assert.IsTrue(game.TryStartRun(1, 400, CardsInDealOrder(order)));
+
+        for (int stage = 1; stage <= 4; stage++)
+        {
+            Random.InitState(ShuffleSeed);
+            Assert.IsTrue(bridge.TryDeal());
+            yield return WaitForOpeningDeal();
+            for (int i = 0; i < hits; i++) yield return HitAndWait();
+            manager.PlayerStand();
+            yield return WaitForResult();
+            Assert.AreEqual(GameManager.BlackjackResult.Win, game.LastBlackjackResult);
+
+            if (stage == 1)
+            {
+                Assert.IsTrue(game.TryOpenRelicShop());
+                Assert.IsTrue(game.TryBuyRelic(scarab));
+                var deck = game.State.PlayerDeck.ToDictionary(card => card.Data.CardID);
+                var seal = Resources.Load<RelicDataSO>("Relics/SuitSealClub");
+                Assert.IsTrue(game.TryBuyRelic(seal, order.Take(3).Select(id => deck[id]).ToArray()));
+                if (hits == 0)
+                {
+                    var cake = Resources.Load<RelicDataSO>("Relics/RaisinCake");
+                    Assert.IsTrue(game.TryBuyRelic(cake, new[] { deck["Heart_8"], deck["Heart_2"], deck["Spade_3"] }));
+                }
+                game.CloseRelicShop();
+                var getProgress = typeof(RunState).GetMethod("GetQuestProgress", InstanceMethods);
+                Assert.AreEqual(0, getProgress.Invoke(game.State, new object[] { scarab }));
+            }
+            if (stage < 4)
+            {
+                Assert.IsTrue(bridge.TrySummon());
+                Assert.IsTrue(game.TryStartBattle());
+                Assert.IsTrue(game.TryCompleteBattle(true, 0));
+                CallDemo("ContinueRun");
+            }
+        }
+
+        Assert.IsFalse(game.State.OwnsRelic(scarab));
+        Assert.IsTrue(game.State.OwnsRelic(reward));
+        Assert.IsFalse(game.TryOpenRelicShop());
+        Assert.IsFalse(bridge.TrySummon());
+        var hand = bridge.PlayerCards.ToArray();
+        int settledTotal = bridge.PlayerTotal;
+        var tryConvert = typeof(RunBlackjackBridge).GetMethod("TryConvertAces", InstanceMethods);
+        Assert.IsFalse((bool)tryConvert.Invoke(bridge, new object[] { new[] { hand[0], hand[0] } }));
+
+        for (int i = 0; i < expectedConversions; i++)
+            CallDemo("NavigateAceSelection", i == 0 ? 0 : 1, true);
+        CallDemo("NavigateAceSelection", 0, true);
+
+        Assert.AreEqual(settledTotal, bridge.PlayerTotal);
+        Assert.AreEqual(GameManager.BlackjackResult.Win, game.LastBlackjackResult);
+        Assert.IsTrue(bridge.TrySummon());
+        var summoned = game.State.OwnedUnits.Skip(game.State.OwnedUnits.Count - hand.Length).ToArray();
+        Assert.That(summoned.Take(expectedConversions).Select(unit => unit.SummonCard.Rank),
+            Is.All.EqualTo(UnitSummonCard.CardRank.Ace));
+        Assert.AreEqual(UnitSummonCard.CardSuit.Clubs, summoned[0].SummonCard.Suit);
+        Assert.AreEqual(1, summoned[0].LuckBreakdown.RelicBonus);
+        int highAceBonus = hits == 0 ? summoned[1].LuckBreakdown.RelicBonus : summoned[3].AgilityBreakdown.RelicBonus;
+        Assert.AreEqual(6, highAceBonus);
+        Assert.IsTrue(game.TryStartBattle());
+        Assert.IsTrue(game.TryCompleteBattle(true, 0));
+
+        var originalState = game.State;
+        CallDemo("ReturnToLobby", string.Empty);
+        CallDemo("LoadProgress");
+        CallDemo("ResumeRunFromLobby");
+        Assert.That(game.State, Is.Not.Null.And.Not.SameAs(originalState));
+        Assert.IsTrue(game.State.OwnsRelic(reward));
+        Assert.IsFalse(game.State.OwnsRelic(scarab));
+        var deckById = game.State.PlayerDeck.ToDictionary(card => card.Data.CardID);
+        string[] converted = new[] { order[0], order[2] }.Concat(order.Skip(4).Take(expectedConversions - 2)).ToArray();
+        Assert.That(converted.Select(id => game.State.GetEffectiveRank(deckById[id])), Is.All.EqualTo(Rank.Ace));
+        Assert.AreEqual(Suit.Club, game.State.GetEffectiveSuit(deckById[order[0]]));
+        Assert.AreNotEqual(Rank.Ace, deckById[order[0]].Data.Rank);
+        Assert.AreNotEqual(Rank.Ace, game.State.GetEffectiveRank(deckById[order[^1]]));
+        CallDemo("ContinueRun");
+        Random.InitState(ShuffleSeed);
+        Assert.IsTrue(bridge.TryDeal());
+        yield return WaitForOpeningDeal();
+        Assert.That(bridge.PlayerCards.Select(card => card.Data.Rank), Is.EqualTo(new[] { Rank.Ace, Rank.Ace }));
+    }
+
     private IEnumerator Deal(params string[] ids) => Deal(0, ids);
 
     private IEnumerator Deal(int betGold, params string[] ids)
+    {
+        Assert.IsTrue(game.TryStartRun(1, 80, CardsInDealOrder(ids)));
+        Random.InitState(ShuffleSeed);
+        Assert.IsTrue(bridge.TryDeal(betGold));
+        yield return WaitForOpeningDeal();
+    }
+
+    private CardDataSO[] CardsInDealOrder(string[] ids)
     {
         // Invert the team's shuffle for a known deal without bypassing StartBlackjack.
         var deck = new DeckBase();
@@ -552,10 +654,7 @@ public sealed class RunBlackjackBridgeTests
         {
             ordered[System.Array.IndexOf(source, deck.DrawCard())] = card.Data;
         }
-        Assert.IsTrue(game.TryStartRun(1, 80, ordered));
-        Random.InitState(ShuffleSeed);
-        Assert.IsTrue(bridge.TryDeal(betGold));
-        yield return WaitForOpeningDeal();
+        return ordered;
     }
 
     private void CallDemo(string method, params object[] args) =>

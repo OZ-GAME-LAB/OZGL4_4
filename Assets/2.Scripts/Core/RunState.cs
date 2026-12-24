@@ -387,7 +387,10 @@ public sealed class RunState
         return true;
     }
 
-    internal bool TryGrantGold(int amount, int returnedGold = 0)
+    // DecreaseBetting returns the stake without a relic bonus.
+    internal bool TryGrantGold(int returnedGold) => TryGrantGold(returnedGold, returnedGold);
+
+    internal bool TryGrantGold(int amount, int returnedGold)
     {
         if (returnedGold < 0 || amount < returnedGold || amount > int.MaxValue - Gold)
         {
