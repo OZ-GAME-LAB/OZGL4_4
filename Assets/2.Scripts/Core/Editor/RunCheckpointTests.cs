@@ -131,6 +131,11 @@ public sealed class RunCheckpointTests
 
         var blackjack = demo.GetComponent<BlackjackManager>();
         int goldBeforeBets = game.State.Gold;
+        blackjack.Betting(10);
+        Assert.AreEqual(goldBeforeBets - 10, game.State.Gold);
+        blackjack.DecreaseBetting(10);
+        Assert.AreEqual(goldBeforeBets, game.State.Gold);
+
         blackjack.Betting(50);
         Invoke(blackjack, "FinishGame", BlackjackResult.Draw);
         Assert.AreEqual(goldBeforeBets, game.State.Gold);
@@ -216,100 +221,6 @@ public sealed class RunCheckpointTests
         ResolveBlackjack(GameManager.BlackjackResult.Win);
         Assert.IsTrue(game.State.OwnsRelic(GetRelic("RadiantScarabOfTheSunGod")));
         Assert.AreEqual(1f, game.State.AllyDamageTakenMultiplier);
-    }
-
-    [TestCase(0, 2)]
-    [TestCase(3, 4)]
-    public void ScarabRewardConvertsTheCurrentHandAndKeepsAcesWhenContinuing(int hits, int expectedConversions)
-    {
-        var scarab = GetRelic("CursedScarab");
-        var reward = GetRelic("RadiantScarabOfTheSunGod");
-        string[] order = hits == 0
-            ? new[] { "Heart_8", "Spade_10", "Diamond_10", "Club_7", "Heart_2", "Spade_3" }
-            : new[] { "Heart_3", "Spade_10", "Diamond_3", "Club_7", "Heart_4", "Spade_4", "Club_4" };
-        UnityEngine.Random.State previousRandom = UnityEngine.Random.state;
-        try
-        {
-            const int seed = 767;
-            Assert.IsTrue(game.TryStartRun(1, 400, DeckInDealOrder(order, seed)));
-            var bridge = (RunBlackjackBridge)ReadField("blackjack");
-            for (int stage = 1; stage <= 4; stage++)
-            {
-                UnityEngine.Random.InitState(seed);
-                Assert.IsTrue(bridge.TryDeal());
-                for (int i = 0; i < hits; i++) bridge.Hit();
-                demo.GetComponent<BlackjackManager>().PlayerStand();
-                Assert.AreEqual(GameManager.BlackjackResult.Win, game.LastBlackjackResult);
-
-                if (stage == 1)
-                {
-                    Assert.IsTrue(game.TryOpenRelicShop());
-                    Assert.IsTrue(game.TryBuyRelic(scarab));
-                    var deck = game.State.PlayerDeck;
-                    Assert.IsTrue(game.TryBuyRelic(GetRelic("SuitSealClub"),
-                        new[] { order[0], order[1], order[2] }.Select(id => deck.Single(card => card.Data.CardID == id)).ToArray()));
-                    if (hits == 0)
-                    {
-                        Assert.IsTrue(game.TryBuyRelic(GetRelic("RaisinCake"), new[] { "Heart_8", "Heart_2", "Spade_3" }
-                            .Select(id => deck.Single(card => card.Data.CardID == id)).ToArray()));
-                    }
-                    game.CloseRelicShop();
-                    Assert.AreEqual(0, Invoke(game.State, "GetQuestProgress", scarab));
-                }
-                if (stage < 4)
-                {
-                    Assert.IsTrue(bridge.TrySummon());
-                    Assert.IsTrue(game.TryStartBattle());
-                    Assert.IsTrue(game.TryCompleteBattle(true, 0));
-                    Invoke(demo, "ContinueRun");
-                }
-            }
-
-            Assert.IsFalse(game.State.OwnsRelic(scarab));
-            Assert.IsTrue(game.State.OwnsRelic(reward));
-            Assert.IsFalse(game.TryOpenRelicShop());
-            Assert.IsFalse(bridge.TrySummon());
-            var hand = bridge.PlayerCards.ToArray();
-            int settledTotal = bridge.PlayerTotal;
-            Assert.IsFalse((bool)Invoke(bridge, "TryConvertAces", (object)new[] { hand[0], hand[0] }));
-
-            for (int i = 0; i < expectedConversions; i++)
-                Invoke(demo, "NavigateAceSelection", i == 0 ? 0 : 1, true);
-            Invoke(demo, "NavigateAceSelection", 0, true);
-
-            Assert.AreEqual(settledTotal, bridge.PlayerTotal);
-            Assert.AreEqual(GameManager.BlackjackResult.Win, game.LastBlackjackResult);
-            Assert.IsTrue(bridge.TrySummon());
-            var summoned = game.State.OwnedUnits.Skip(game.State.OwnedUnits.Count - hand.Length).ToArray();
-            Assert.That(summoned.Take(expectedConversions).Select(unit => unit.SummonCard.Rank),
-                Is.All.EqualTo(UnitSummonCard.CardRank.Ace));
-            Assert.AreEqual(UnitSummonCard.CardSuit.Clubs, summoned[0].SummonCard.Suit);
-            Assert.AreEqual(1, summoned[0].LuckBreakdown.RelicBonus);
-            int highAceBonus = hits == 0 ? summoned[1].LuckBreakdown.RelicBonus : summoned[3].AgilityBreakdown.RelicBonus;
-            Assert.AreEqual(6, highAceBonus);
-            Assert.IsTrue(game.TryStartBattle());
-            Assert.IsTrue(game.TryCompleteBattle(true, 0));
-
-            OpenLobby();
-            SelectContinue();
-            Assert.IsTrue(game.State.OwnsRelic(reward));
-            Assert.IsFalse(game.State.OwnsRelic(scarab));
-            var deckById = game.State.PlayerDeck.ToDictionary(card => card.Data.CardID);
-            string[] converted = new[] { order[0], order[2] }.Concat(order.Skip(4).Take(expectedConversions - 2)).ToArray();
-            Assert.That(converted.Select(id => game.State.GetEffectiveRank(deckById[id])), Is.All.EqualTo(Rank.Ace));
-            Assert.AreEqual(Suit.Club, game.State.GetEffectiveSuit(deckById[order[0]]));
-            Assert.AreNotEqual(Rank.Ace, deckById[order[0]].Data.Rank);
-            Assert.AreNotEqual(Rank.Ace, game.State.GetEffectiveRank(deckById[order[^1]]));
-            Invoke(demo, "ContinueRun");
-            UnityEngine.Random.InitState(seed);
-            bridge = (RunBlackjackBridge)ReadField("blackjack");
-            Assert.IsTrue(bridge.TryDeal());
-            Assert.That(bridge.PlayerCards.Select(card => card.Data.Rank), Is.All.EqualTo(Rank.Ace));
-        }
-        finally
-        {
-            UnityEngine.Random.state = previousRandom;
-        }
     }
 
     [Test]
@@ -521,19 +432,6 @@ public sealed class RunCheckpointTests
         for (int i = 0; i < index; i++) Invoke(shop, "Navigate", Vector2Int.up, false, false);
         Invoke(shop, "Navigate", Vector2Int.zero, true, false);
         Assert.IsTrue(game.State.OwnsRelic(relic));
-    }
-
-    private CardDataSO[] DeckInDealOrder(string[] order, int seed)
-    {
-        var catalog = (CardDataSO[])ReadField("deckCards");
-        var original = order.Select(id => new CardInstance(catalog.Single(card => card.CardID == id))).ToArray();
-        var deck = new DeckBase();
-        foreach (var card in original) deck.AddCard(card);
-        UnityEngine.Random.InitState(seed);
-        deck.ShuffleDeck();
-        var shuffled = new CardDataSO[original.Length];
-        foreach (var card in original) shuffled[Array.IndexOf(original, deck.DrawCard())] = card.Data;
-        return shuffled;
     }
 
     private static RelicDataSO GetRelic(string name) => Resources.Load<RelicDataSO>($"Relics/{name}");

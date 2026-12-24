@@ -342,6 +342,8 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
     private void ReadBlackjackInput(Keyboard keyboard, int horizontal, bool confirm)
     {
+        if (!blackjack.IsPlayerTurn) return;
+
         SelectBlackjackAction(horizontal);
         if (!blackjack.CanHit) blackjackRightAction = true;
         if (keyboard.hKey.wasPressedThisFrame)
@@ -350,11 +352,11 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         }
         else if (keyboard.sKey.wasPressedThisFrame)
         {
-            blackjackManager.PlayerStand();
+            blackjack.Stand();
         }
         else if (confirm)
         {
-            if (blackjackRightAction) blackjackManager.PlayerStand();
+            if (blackjackRightAction) blackjack.Stand();
             else blackjack.Hit();
         }
     }
@@ -1436,25 +1438,27 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         }
 
         bool enabled = GUI.enabled;
+        bool isPlayerTurn = blackjack.IsPlayerTurn;
         bool standSelected = blackjackRightAction || !blackjack.CanHit;
-        bool actionFocused = toolbarIndex < 0;
+        bool actionFocused = isPlayerTurn && toolbarIndex < 0;
         GUI.enabled = enabled && blackjack.CanHit;
         Rect controls = table.Actions;
         float buttonWidth = Mathf.Min(148, (controls.width - 10) / 2);
         var hitButton = new Rect(controls.center.x - buttonWidth - 5, controls.y, buttonWidth, controls.height);
         var standButton = new Rect(controls.center.x + 5, controls.y, buttonWidth, controls.height);
         bool hit = GUI.Button(hitButton, "Hit  [H]", actionFocused && !standSelected ? focusedRunButton : runButton);
-        GUI.enabled = enabled;
         if (hit)
         {
             blackjackRightAction = false;
             blackjack.Hit();
         }
+        GUI.enabled = enabled && isPlayerTurn;
         if (GUI.Button(standButton, "Stand  [S]", actionFocused && standSelected ? focusedRunButton : runButton))
         {
-            blackjackManager.PlayerStand();
+            blackjack.Stand();
         }
-        DrawBlackjackActionHint(controls);
+        GUI.enabled = enabled;
+        if (isPlayerTurn) DrawBlackjackActionHint(controls);
     }
 
     private void DrawBlackjackActionHint(Rect controls)
