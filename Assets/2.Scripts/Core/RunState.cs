@@ -10,7 +10,8 @@ public sealed class RunState
     private readonly List<RelicDataSO> ownedRelics = new List<RelicDataSO>();
     private readonly List<RunCheckpoint.RelicPurchase> relicPurchases = new();
     private readonly SuitSealRelic suitSeals = new SuitSealRelic();
-    private readonly CardRankRelics cardRanks = new CardRankRelics();
+    private readonly QuestRelicRun questRelics = new QuestRelicRun();
+    private int[] aceCardIndices = Array.Empty<int>();
     private readonly List<(string UnitId, GridPosition Slot)> startingFormation = new();
     private Dictionary<(Suit Suit, Rank Rank), CardDataSO> cardDataByFace;
 
@@ -20,6 +21,10 @@ public sealed class RunState
     public IReadOnlyList<OwnedUnit> OwnedUnits { get; }
     public IReadOnlyList<RelicDataSO> OwnedRelics { get; }
     public IReadOnlyList<CardInstance> PlayerDeck { get; }
+    internal bool IsRelicShopBlocked => QuestRelicBonuses.BlocksShop(OwnedRelics);
+    internal bool HasPendingAceConversion => questRelics.HasPendingAceConversion;
+    internal bool HasBlackjackQuest => ownedRelics.Any(relic =>
+        relic.Effect is QuestRelicEffectSO { Goal: QuestRelicGoal.BlackjackVictory });
 
     internal event Action<OwnedUnit, Guid> UnitAbsorbed;
 
@@ -50,7 +55,13 @@ public sealed class RunState
         gold = Gold,
         stageWon = stageWon,
         cardIds = PlayerDeck.Select(card => card.Data.CardID).ToArray(),
-        relics = relicPurchases.ToArray(),
+        relics = relicPurchases.Select(purchase => new RunCheckpoint.RelicPurchase
+        {
+            relicId = purchase.relicId,
+            cardIndices = purchase.cardIndices,
+            questWins = questRelics.GetProgress(purchase.relicId)
+        }).ToArray(),
+        aceCardIndices = aceCardIndices,
         units = ownedUnits.Select(unit => unit.CaptureCheckpoint()).ToArray(),
         formation = startingFormation.Select(entry => new RunCheckpoint.FormationEntry
         {
@@ -94,10 +105,24 @@ public sealed class RunState
             if (matches.Count() != 1) return false;
             RelicDataSO relic = matches.First();
             var cards = purchase.cardIndices.Select(index => restored.PlayerDeck[index]).ToArray();
-            if (restored.OwnsRelic(relic) || !restored.TryApplyRelic(relic.Effect, cards)) return false;
-            restored.ownedRelics.Add(relic);
+            if (restored.OwnsRelic(relic) || !restored.TryApplyRelic(relic, cards)) return false;
+
+            RelicDataSO activeRelic = relic;
+            if (relic.Effect is QuestRelicEffectSO)
+            {
+                if (!restored.questRelics.TryRestoreProgress(relic, purchase.questWins, out activeRelic)
+                    || restored.OwnsRelic(activeRelic)) return false;
+            }
+            else if (purchase.questWins != 0)
+            {
+                return false;
+            }
+
+            restored.ownedRelics.Add(activeRelic);
             restored.relicPurchases.Add(purchase);
         }
+
+        if (!restored.TryRestoreAceConversions(checkpoint.aceCardIndices ?? Array.Empty<int>())) return false;
 
         var unitIds = new HashSet<string>();
         try
@@ -132,7 +157,7 @@ public sealed class RunState
 
     public Suit GetEffectiveSuit(CardInstance card) => suitSeals.GetEffectiveSuit(card);
 
-    public Rank GetEffectiveRank(CardInstance card) => cardRanks.GetEffectiveRank(card);
+    public Rank GetEffectiveRank(CardInstance card) => questRelics.GetEffectiveRank(card);
 
     internal bool TryPreviewRankChange(CardInstance card, CardRankEffectSO effect, out Rank changedRank)
     {
@@ -190,6 +215,53 @@ public sealed class RunState
     public bool OwnsRelic(RelicDataSO relic) =>
         relic != null && ownedRelics.Exists(owned => owned.RelicId == relic.RelicId);
 
+    internal int GetQuestProgress(RelicDataSO relic) => questRelics.GetProgress(relic);
+
+    internal bool IsQuestCompleted(RelicDataSO relic) =>
+        relic.Effect is QuestRelicEffectSO quest && GetQuestProgress(relic) >= quest.RequiredWins;
+
+    internal void RecordRoundResult(Guid roundId, bool won) =>
+        questRelics.RecordRoundResult(roundId, won, ownedRelics, RemoveDestroyedQuest);
+
+    internal void RecordBlackjackResult(Guid roundId, bool? won) =>
+        questRelics.RecordBlackjackResult(roundId, won, ownedRelics, RemoveDestroyedQuest);
+
+    private void RemoveDestroyedQuest(string relicId) =>
+        relicPurchases.RemoveAll(purchase => purchase.relicId == relicId);
+
+    internal int GetAceSelectionCount(IReadOnlyList<CardInstance> hand) => questRelics.GetAceSelectionCount(hand);
+
+    internal bool TryConvertAces(IReadOnlyList<CardInstance> hand, IReadOnlyList<CardInstance> selectedCards)
+    {
+        if (selectedCards == null) return false;
+
+        var deck = PlayerDeck.ToArray();
+        int[] indices = selectedCards.Select(card => Array.IndexOf(deck, card)).ToArray();
+        if (indices.Any(index => index < 0)
+            || selectedCards.Any(card => !CardDataByFace.ContainsKey((card.Data.Suit, Rank.Ace)))
+            || !questRelics.TryConvertAces(hand, selectedCards)) return false;
+
+        aceCardIndices = indices;
+        return true;
+    }
+
+    private bool TryRestoreAceConversions(int[] indices)
+    {
+        int limit = OwnedRelics.Select(relic => (relic.Effect as QuestRewardEffectSO)?.AceConversionLimit ?? 0)
+            .DefaultIfEmpty().Max();
+        if (indices.Length > limit || indices.Distinct().Count() != indices.Length
+            || indices.Any(index => index < 0 || index >= PlayerDeck.Count
+                || GetEffectiveRank(PlayerDeck[index]) == Rank.Ace
+                || !CardDataByFace.ContainsKey((PlayerDeck[index].Data.Suit, Rank.Ace)))) return false;
+
+        // 숫자 조절 유물은 에이스를 선택할 수 없으므로 기존 변경을 먼저 복원한다.
+        foreach (int index in indices)
+            questRelics.CardRanks.SetRank(PlayerDeck[index], Rank.Ace);
+
+        aceCardIndices = indices;
+        return true;
+    }
+
     internal bool TryBuyRelic(RelicDataSO relic, IReadOnlyList<CardInstance> selectedCards)
     {
         if (relic == null || string.IsNullOrWhiteSpace(relic.RelicId) || OwnsRelic(relic)
@@ -198,7 +270,7 @@ public sealed class RunState
             return false;
         }
 
-        if (!TryApplyRelic(relic.Effect, selectedCards))
+        if (!TryApplyRelic(relic, selectedCards))
         {
             return false;
         }
@@ -216,13 +288,15 @@ public sealed class RunState
         return true;
     }
 
-    private bool TryApplyRelic(RelicEffectSO effect, IReadOnlyList<CardInstance> selectedCards) => effect switch
+    private bool TryApplyRelic(RelicDataSO relic, IReadOnlyList<CardInstance> selectedCards) => relic.Effect switch
     {
         SummonStatEffectSO => true,
         SuitSealEffectSO seal => suitSeals.TryApply(PlayerDeck, selectedCards, seal),
         CardRankEffectSO rank => selectedCards?.Count == CardRankRelics.RequiredCardCount
             && selectedCards.All(card => TryPreviewRankChange(card, rank, out _))
-            && cardRanks.TryApply(PlayerDeck, selectedCards, rank),
+            && questRelics.CardRanks.TryApply(PlayerDeck, selectedCards, rank),
+        QuestRelicEffectSO => (selectedCards == null || selectedCards.Count == 0)
+            && questRelics.CanOfferQuest(relic, OwnedRelics),
         _ => false
     };
 
@@ -313,15 +387,45 @@ public sealed class RunState
         return true;
     }
 
-    internal bool TryGrantGold(int amount)
+    internal bool TryGrantGold(int amount, int returnedGold = 0)
     {
-        if (amount < 0 || amount > int.MaxValue - Gold)
+        if (returnedGold < 0 || amount < returnedGold || amount > int.MaxValue - Gold)
         {
             return false;
         }
 
-        Gold += amount;
+        int gain;
+        try
+        {
+            gain = QuestRelicBonuses.ApplyGoldGainBonus(amount - returnedGold, OwnedRelics);
+        }
+        catch (OverflowException)
+        {
+            return false;
+        }
+
+        if (gain > int.MaxValue - Gold - returnedGold)
+        {
+            return false;
+        }
+
+        Gold += gain + returnedGold;
         return true;
+    }
+
+    internal bool TryGrantRoundGold(int battleReward)
+    {
+        if (battleReward < 0) return false;
+
+        try
+        {
+            Gold = checked(Gold + QuestRelicBonuses.CalculateRoundGoldGain(Gold, battleReward, OwnedRelics));
+            return true;
+        }
+        catch (OverflowException)
+        {
+            return false;
+        }
     }
 
     internal bool TryAdvanceRound(int chipsToGrant)

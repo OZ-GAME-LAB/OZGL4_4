@@ -19,7 +19,8 @@ public sealed class GameManager : MonoBehaviour
     public bool? LastBattleWon { get; private set; }
 
     public bool CanAbsorbUnits => CurrentPhase == RoundPhase.Deployment && !IsRelicShopOpen && !IsDeckViewOpen;
-    public bool CanOpenRelicShop => CurrentPhase is RoundPhase.BlackjackResolved or RoundPhase.Deployment;
+    public bool CanOpenRelicShop => (CurrentPhase is RoundPhase.BlackjackResolved or RoundPhase.Deployment)
+        && !State.IsRelicShopBlocked && !State.HasPendingAceConversion;
     public bool IsRelicShopOpen { get; private set; }
     public bool IsDeckViewOpen { get; private set; }
 
@@ -82,12 +83,15 @@ public sealed class GameManager : MonoBehaviour
 
     public bool TryBuyRelic(RelicDataSO relic, IReadOnlyList<CardInstance> selectedCards = null)
     {
-        return IsRelicShopOpen && State.TryBuyRelic(relic, selectedCards);
+        if (!IsRelicShopOpen || !CanOpenRelicShop || !State.TryBuyRelic(relic, selectedCards)) return false;
+
+        if (State.IsRelicShopBlocked) CloseRelicShop();
+        return true;
     }
 
     public bool TryOpenDeckView()
     {
-        if (State == null || IsDeckViewOpen)
+        if (State == null || State.HasPendingAceConversion || IsDeckViewOpen)
         {
             return false;
         }
@@ -137,15 +141,16 @@ public sealed class GameManager : MonoBehaviour
         }
 
         LastBlackjackResult = result;
+        State.RecordBlackjackResult(roundId, result == BlackjackResult.Draw ? (bool?)null : result == BlackjackResult.Win);
         SetPhase(RoundPhase.BlackjackResolved);
         return true;
     }
 
     public bool TryCompleteBlackjack(BlackjackResult result, IReadOnlyList<UnitSummonCard> playerCards)
     {
-        bool canSummon = CurrentPhase == RoundPhase.Blackjack
+        bool canSummon = (CurrentPhase == RoundPhase.Blackjack && !State.HasBlackjackQuest)
             || (CurrentPhase == RoundPhase.BlackjackResolved && LastBlackjackResult == result);
-        if (!canSummon || IsRelicShopOpen || !Enum.IsDefined(typeof(BlackjackResult), result)
+        if (!canSummon || State.HasPendingAceConversion || IsRelicShopOpen || !Enum.IsDefined(typeof(BlackjackResult), result)
             || !State.TryAddSummonedUnits(playerCards))
         {
             return false;
@@ -179,12 +184,13 @@ public sealed class GameManager : MonoBehaviour
 
     public bool TryCompleteBattle(bool won, int goldReward)
     {
-        if (CurrentPhase != RoundPhase.Battle || !State.TryGrantGold(goldReward))
+        if (CurrentPhase != RoundPhase.Battle || !State.TryGrantRoundGold(goldReward))
         {
             return false;
         }
 
         LastBattleWon = won;
+        State.RecordRoundResult(CurrentRoundId, won);
         SetPhase(RoundPhase.Result);
         return true;
     }
