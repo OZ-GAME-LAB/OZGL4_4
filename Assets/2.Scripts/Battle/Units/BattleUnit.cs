@@ -18,6 +18,8 @@ public class BattleUnit
     private int defense;
     private int speed;
     private float critChance;
+    private float damageDealtMultiplier = 1f;
+    private float damageTakenMultiplier = 1f;
 
     public event Action Changed;
 
@@ -54,6 +56,8 @@ public class BattleUnit
     public int Defense { get { return defense; } }
     public int Speed { get { return speed; } }
     public float CritChance { get { return critChance; } }
+    public float DamageDealtMultiplier { get { return damageDealtMultiplier; } }
+    public float DamageTakenMultiplier { get { return damageTakenMultiplier; } }
 
     public int Shield
     {
@@ -118,6 +122,19 @@ public class BattleUnit
         }
 
         Changed?.Invoke();
+    }
+
+    // 유물처럼 전투 내내 유지되는 배율. 1이면 그대로, 1.2면 20% 늘어난다.
+    public void SetDamageMultipliers(float dealt, float taken)
+    {
+        if (dealt < 0f || taken < 0f)
+        {
+            Debug.LogError($"피해 배율이 음수: {team} ID {Id}, 주는 피해 {dealt}, 받는 피해 {taken}");
+            return;
+        }
+
+        damageDealtMultiplier = dealt;
+        damageTakenMultiplier = taken;
     }
 
     public void OnHitByAttack(BattleUnit attacker, int damage, DamageSettings settings, List<AttackResult> results)

@@ -195,6 +195,7 @@ public class BattleManager : MonoBehaviour
         }
 
         deployment.Lock();
+        ApplyRelicDamage(deployment.DeployedUnits);
         BattleAttack attack = new BattleAttack(damageSettings, unitTraitTable);
         BattleSkillCaster skillCaster = new BattleSkillCaster(damageSettings, unitTraitTable);
         BattleField field = new BattleField(deployment.Grid, deployment.DeployedUnits, enemies.Grid, enemies.Units);
@@ -342,6 +343,23 @@ public class BattleManager : MonoBehaviour
         }
 
         return CombatValueCalculator.TryCalculate(unit, combatValueTable, traits.DisplayName, traits.Skill, out data);
+    }
+
+    // 전투 시작 때 가진 골드와 유물로 정하고, 전투가 끝날 때까지 바꾸지 않는다.
+    private void ApplyRelicDamage(IReadOnlyList<BattleUnit> allies)
+    {
+        if (gameManager == null)
+        {
+            return;
+        }
+
+        RunState run = gameManager.State;
+        float dealt = run.AllyDamageDealtMultiplier;
+        float taken = run.AllyDamageTakenMultiplier;
+        for (int i = 0; i < allies.Count; i++)
+        {
+            allies[i].SetDamageMultipliers(dealt, taken);
+        }
     }
 
     private bool HasAllTraits(IReadOnlyList<BattleUnit> units)

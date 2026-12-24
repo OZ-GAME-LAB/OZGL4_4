@@ -19,36 +19,42 @@ public static class DamageCalculator
             damage *= attacker.Data.CritDamage / 100f;
         }
 
-        return ApplyDefense(damage, attacker.Team, target, settings);
+        return ApplyDefense(damage, attacker, target, settings);
     }
 
     // 스킬 피해: 마법 공격력 × (스킬 기본 위력 + 시전자 스킬 위력)% 뒤 방어를 적용한다. 치명타는 없다.
     public static int CalculateSkill(BattleUnit caster, BattleUnit target, float basePower, DamageSettings settings)
     {
         float damage = caster.MagicAttack * (basePower + caster.Data.SkillPower) / 100f;
-        return ApplyDefense(damage, caster.Team, target, settings);
+        return ApplyDefense(damage, caster, target, settings);
     }
 
     // 물리 스킬 피해: 공격력 × 위력% 뒤 방어를 적용한다. 치명타는 없다.
     public static int CalculatePhysicalSkill(BattleUnit caster, BattleUnit target, float power, DamageSettings settings)
     {
         float damage = caster.Attack * power / 100f;
-        return ApplyDefense(damage, caster.Team, target, settings);
+        return ApplyDefense(damage, caster, target, settings);
     }
 
     // 반격 피해: 이번에 받은 피해 × 반격 세기%. 방어는 보지 않는다.
-    public static int CalculateCounter(int receivedDamage, float counterPercent, BattleTeam counterTeam, DamageSettings settings)
+    public static int CalculateCounter(BattleUnit owner, BattleUnit attacker, int receivedDamage, float counterPercent, DamageSettings settings)
     {
         float damage = receivedDamage * counterPercent / 100f;
-        return Mathf.Max(RoundForPlayer(damage, counterTeam), settings.MinDamage);
+        return Finish(damage, owner, attacker, settings);
     }
 
-    private static int ApplyDefense(float damage, BattleTeam attackerTeam, BattleUnit target, DamageSettings settings)
+    private static int ApplyDefense(float damage, BattleUnit attacker, BattleUnit target, DamageSettings settings)
     {
         float defenseConstant = settings.DefenseConstant;
         damage *= defenseConstant / (defenseConstant + target.Defense);
+        return Finish(damage, attacker, target, settings);
+    }
 
-        return Mathf.Max(RoundForPlayer(damage, attackerTeam), settings.MinDamage);
+    // 모든 피해가 마지막에 거친다: 주고받는 피해 배율을 곱한 뒤 한 번만 반올림한다.
+    private static int Finish(float damage, BattleUnit attacker, BattleUnit target, DamageSettings settings)
+    {
+        damage *= attacker.DamageDealtMultiplier * target.DamageTakenMultiplier;
+        return Mathf.Max(RoundForPlayer(damage, attacker.Team), settings.MinDamage);
     }
 
     private static int RoundForPlayer(float damage, BattleTeam attackerTeam)
