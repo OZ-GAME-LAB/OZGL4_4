@@ -21,6 +21,11 @@ public sealed class RunState
     public IReadOnlyList<OwnedUnit> OwnedUnits { get; }
     public IReadOnlyList<RelicDataSO> OwnedRelics { get; }
     public IReadOnlyList<CardInstance> PlayerDeck { get; }
+
+    // 현재 보유 유물과 골드를 기준으로 전투에 전달할 배율을 계산한다.
+    public float AllyDamageTakenMultiplier => (float)QuestRelicBonuses.AllyDamageTakenMultiplier(OwnedRelics);
+    public float AllyDamageDealtMultiplier => (float)QuestRelicBonuses.AllyDamageDealtMultiplier(Gold, OwnedRelics);
+
     internal bool IsRelicShopBlocked => QuestRelicBonuses.BlocksShop(OwnedRelics);
     internal bool HasPendingAceConversion => questRelics.HasPendingAceConversion;
     internal bool HasBlackjackQuest => ownedRelics.Any(relic =>
