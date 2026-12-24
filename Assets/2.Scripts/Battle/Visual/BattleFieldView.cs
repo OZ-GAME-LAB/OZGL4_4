@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -18,7 +19,10 @@ public class BattleFieldView : MonoBehaviour
     private readonly List<BattleUnitView> views = new List<BattleUnitView>();
     private BattleFlow flow;
     private BattleUnit markedUnit; // 발밑에 차례 표시를 켠 유닛
+    private int shownRound;
     private BattleResult celebratingResult = BattleResult.None;
+
+    public event Action TurnShown;
 
     public bool IsBusy
     {
@@ -78,9 +82,12 @@ public class BattleFieldView : MonoBehaviour
             return;
         }
 
-        if (flow.CurrentUnit != markedUnit)
+        // 한 유닛이 라운드 끝과 다음 라운드 처음에 이어서 움직일 수 있어 라운드도 본다.
+        if (flow.CurrentUnit != markedUnit || flow.Round != shownRound)
         {
             MarkCurrentUnit();
+            shownRound = flow.Round;
+            TurnShown?.Invoke();
         }
 
         if (celebratingResult != BattleResult.None)
@@ -129,6 +136,7 @@ public class BattleFieldView : MonoBehaviour
 
         celebratingResult = BattleResult.None;
         markedUnit = null;
+        shownRound = 0;
 
         for (int i = 0; i < views.Count; i++)
         {
