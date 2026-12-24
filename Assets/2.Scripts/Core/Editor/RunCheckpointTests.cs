@@ -161,9 +161,11 @@ public sealed class RunCheckpointTests
     {
         var scarab = GetRelic("CursedScarab");
         Assert.IsTrue(game.TryStartRun(1, 300, (CardDataSO[])ReadField("deckCards")));
+        Assert.AreEqual(1f, game.State.AllyDamageTakenMultiplier);
         ResolveBlackjack(GameManager.BlackjackResult.Draw);
         Assert.IsTrue(game.TryOpenRelicShop());
         Assert.IsTrue(game.TryBuyRelic(scarab));
+        Assert.AreEqual(1.2f, game.State.AllyDamageTakenMultiplier);
         Assert.AreEqual(180, game.State.Gold);
         game.CloseRelicShop();
         FinishStage(GameManager.BlackjackResult.Draw);
@@ -176,12 +178,14 @@ public sealed class RunCheckpointTests
 
         ResolveBlackjack(GameManager.BlackjackResult.Draw);
         Assert.IsTrue(game.State.OwnsRelic(scarab));
+        Assert.AreEqual(1.2f, game.State.AllyDamageTakenMultiplier);
         Assert.AreEqual(1, Invoke(game.State, "GetQuestProgress", scarab));
         FinishStage(GameManager.BlackjackResult.Draw);
         Invoke(demo, "ContinueRun");
 
         ResolveBlackjack(GameManager.BlackjackResult.Loss);
         Assert.IsFalse(game.State.OwnsRelic(scarab));
+        Assert.AreEqual(1f, game.State.AllyDamageTakenMultiplier);
         Assert.AreEqual(0, Invoke(game.State, "GetQuestProgress", scarab));
         BuyQuestFromShop(scarab);
         Assert.AreEqual(60, game.State.Gold);
@@ -191,7 +195,32 @@ public sealed class RunCheckpointTests
         OpenLobby();
         SelectContinue();
         Assert.That(game.State.OwnedRelics, Is.EqualTo(new[] { scarab }));
+        Assert.AreEqual(1.2f, game.State.AllyDamageTakenMultiplier);
         Assert.AreEqual(0, Invoke(game.State, "GetQuestProgress", scarab));
+    }
+
+    [Test]
+    public void ScarabDamageTakenMultiplierReturnsToNormalAfterQuestCompletion()
+    {
+        Invoke(demo, "StartRunFromLobby");
+        ResolveBlackjack(GameManager.BlackjackResult.Draw);
+        Assert.IsTrue(game.TryOpenRelicShop());
+        Assert.IsTrue(game.TryBuyRelic(GetRelic("CursedScarab")));
+        game.CloseRelicShop();
+        FinishStage(GameManager.BlackjackResult.Draw);
+
+        for (int wins = 0; wins < 2; wins++)
+        {
+            Invoke(demo, "ContinueRun");
+            ResolveBlackjack(GameManager.BlackjackResult.Win);
+            Assert.AreEqual(1.2f, game.State.AllyDamageTakenMultiplier);
+            FinishStage(GameManager.BlackjackResult.Win);
+        }
+
+        Invoke(demo, "ContinueRun");
+        ResolveBlackjack(GameManager.BlackjackResult.Win);
+        Assert.IsTrue(game.State.OwnsRelic(GetRelic("RadiantScarabOfTheSunGod")));
+        Assert.AreEqual(1f, game.State.AllyDamageTakenMultiplier);
     }
 
     [Test]
@@ -231,6 +260,7 @@ public sealed class RunCheckpointTests
         Assert.IsTrue(game.TryOpenRelicShop());
         Assert.IsTrue(game.TryBuyRelic(map));
         FinishStage(GameManager.BlackjackResult.Draw, reward: 17);
+        Assert.AreEqual(1f, game.State.AllyDamageDealtMultiplier);
         Invoke(demo, "ContinueRun");
         WinStage();
 
@@ -244,17 +274,24 @@ public sealed class RunCheckpointTests
         FinishStage(GameManager.BlackjackResult.Draw, reward: 17);
         Assert.That(game.State.OwnedRelics, Is.EqualTo(new[] { heart }));
         Assert.AreEqual(81, game.State.Gold);
+        Assert.AreEqual(1.02f, game.State.AllyDamageDealtMultiplier);
 
         OpenLobby();
         SelectContinue();
         Assert.That(game.State.OwnedRelics, Is.EqualTo(new[] { heart }));
+        Assert.AreEqual(1.02f, game.State.AllyDamageDealtMultiplier);
         Invoke(demo, "ContinueRun");
+        Assert.IsTrue(game.TrySpendGold(21));
+        Assert.AreEqual(1.02f, game.State.AllyDamageDealtMultiplier);
+        Assert.IsTrue(game.TrySpendGold(1));
+        Assert.AreEqual(1.01f, game.State.AllyDamageDealtMultiplier);
         ResolveBlackjack(GameManager.BlackjackResult.Draw);
         Assert.IsTrue(game.TryOpenRelicShop());
         Assert.IsFalse(game.TryBuyRelic(map));
         game.CloseRelicShop();
         FinishStage(GameManager.BlackjackResult.Draw, reward: 17);
-        Assert.AreEqual(81 + 17 + 16, game.State.Gold);
+        Assert.AreEqual(59 + 17 + 11, game.State.Gold);
+        Assert.AreEqual(1.02f, game.State.AllyDamageDealtMultiplier);
     }
 
     [Test]
