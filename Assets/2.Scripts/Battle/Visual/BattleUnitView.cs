@@ -49,6 +49,15 @@ public class BattleUnitView : MonoBehaviour
         }
 
         character.Show(bodyPrefab, newUnit.Team == BattleTeam.Enemy);
+        model.Changed += RefreshLoop;
+        RefreshLoop();
+    }
+
+    public void WalkTo(Vector3 footPosition)
+    {
+        Vector3 previous = transform.position;
+        transform.position = footPosition;
+        character.WalkFrom(previous);
     }
 
     public void Unbind()
@@ -60,6 +69,7 @@ public class BattleUnitView : MonoBehaviour
 
         if (model != null)
         {
+            model.Changed -= RefreshLoop;
             model.Dispose();
             model = null;
         }
@@ -73,6 +83,11 @@ public class BattleUnitView : MonoBehaviour
         {
             statusView.SetSelection(mark);
         }
+    }
+
+    private void RefreshLoop()
+    {
+        character.SetLoop(model.LoopMotion);
     }
 
     private void Hide()

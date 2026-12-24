@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -8,12 +9,19 @@ public class UnitCharacter : MonoBehaviour
     private const float SlideSeconds = 0.35f;
     private const float CorpseSeconds = 1.2f;
     private const float MinSlideDistanceSqr = 0.01f;
+    private const int StartingWaitingCapacity = 4;
+
+    private struct WaitingMotion
+    {
+        public UnitMotion Motion;
+        public float Left;
+    }
+
+    private readonly List<WaitingMotion> waitingMotions = new List<WaitingMotion>(StartingWaitingCapacity);
 
     private UnitMotionAnimator animator;
     private UnitMotionAnimator shownPrefab;
     private UnitMotion loopMotion = UnitMotion.Idle;
-    private UnitMotion waitingMotion;
-    private float waitingLeft = -1f;
     private float corpseLeft = -1f;
     private float slideLeft;
     private Vector3 slideFrom;
@@ -21,6 +29,21 @@ public class UnitCharacter : MonoBehaviour
     public event Action CorpseFinished;
 
     public bool IsEmpty { get { return animator == null; } }
+    public float WalkSecondsLeft { get { return slideLeft; } }
+    public bool IsBusy
+    {
+        get
+        {
+            if (animator == null || !isActiveAndEnabled)
+            {
+                return false;
+            }
+
+            bool isWaiting = waitingMotions.Count > 0 || slideLeft > 0f;
+            return isWaiting || IsShowingDeath || animator.IsBusy;
+        }
+    }
+
     public bool IsShowingDeath { get { return corpseLeft >= 0f; } }
 
     public static UnitCharacter Create(Transform parent)
@@ -91,12 +114,11 @@ public class UnitCharacter : MonoBehaviour
 
         if (delay <= 0f)
         {
-            animator.Play(motion); // 예약 칸이 하나라서, 바로 틀 동작까지 적으면 뒤따르는 반격 피격이 덮어쓴다.
+            animator.Play(motion);
             return;
         }
 
-        waitingMotion = motion;
-        waitingLeft = delay;
+        waitingMotions.Add(new WaitingMotion { Motion = motion, Left = delay });
     }
 
     public void Preview(UnitMotion motion)
@@ -132,7 +154,7 @@ public class UnitCharacter : MonoBehaviour
 
         float deltaTime = Time.deltaTime;
         UpdateSlide(deltaTime);
-        UpdateWaitingMotion(deltaTime);
+        UpdateWaitingMotions(deltaTime);
         UpdateCorpse(deltaTime);
     }
 
@@ -151,17 +173,22 @@ public class UnitCharacter : MonoBehaviour
         }
     }
 
-    private void UpdateWaitingMotion(float deltaTime)
+    private void UpdateWaitingMotions(float deltaTime)
     {
-        if (waitingLeft < 0f)
+        int i = 0;
+        while (i < waitingMotions.Count)
         {
-            return;
-        }
+            WaitingMotion waiting = waitingMotions[i];
+            waiting.Left -= deltaTime;
+            if (waiting.Left > 0f)
+            {
+                waitingMotions[i] = waiting;
+                i++;
+                continue;
+            }
 
-        waitingLeft -= deltaTime;
-        if (waitingLeft < 0f)
-        {
-            animator.Play(waitingMotion);
+            waitingMotions.RemoveAt(i);
+            animator.Play(waiting.Motion);
         }
     }
 

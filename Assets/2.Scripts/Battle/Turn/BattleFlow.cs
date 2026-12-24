@@ -19,6 +19,10 @@ public class BattleFlow : IBattleQuery
     private BattleResult result = BattleResult.None;
 
     public event Action<BattleResult> Finished;
+    public event Action Moved;
+    // 결과 목록은 다음 행동 때 다시 쓰이므로 들고 있지 않는다.
+    public event Action<BattleUnit, IReadOnlyList<AttackResult>> Attacked;
+    public event Action<BattleUnit, BattleSkill, IReadOnlyList<AttackResult>> SkillUsed;
 
     public BattleFlow(BattleField field, BattleAttack attack, BattleSkillCaster skillCaster)
     {
@@ -56,6 +60,7 @@ public class BattleFlow : IBattleQuery
 
         field.GetGrid(currentUnit.Team).Move(currentUnit, destination);
         hasMoved = true;
+        Moved?.Invoke();
         return true;
     }
 
@@ -147,6 +152,7 @@ public class BattleFlow : IBattleQuery
         }
 
         attack.Attack(currentUnit, target, results);
+        Attacked?.Invoke(currentUnit, results);
         ResolveAfterAction();
         return true;
     }
@@ -176,6 +182,7 @@ public class BattleFlow : IBattleQuery
         }
 
         skillCaster.Cast(currentUnit, skillIndex, field, center, results);
+        SkillUsed?.Invoke(currentUnit, currentUnit.Data.GetSkill(skillIndex), results);
         ResolveAfterAction();
         return true;
     }

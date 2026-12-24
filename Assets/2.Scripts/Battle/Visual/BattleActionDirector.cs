@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class BattleActionDirector : MonoBehaviour
 {
-    private const float CounterDelay = 0.9f;
+    private const float CounterGap = 0.6f; // 공격이 맞고 나서 반격이 맞을 때까지(초)
     private const int StartingFxCapacity = 8;
 
     private struct PendingFx
@@ -22,6 +22,8 @@ public class BattleActionDirector : MonoBehaviour
     private readonly Dictionary<BattleUnit, BattleUnitView> views = new Dictionary<BattleUnit, BattleUnitView>();
     private readonly List<PendingFx> pendingFx = new List<PendingFx>(StartingFxCapacity);
     private FxPool fxPool;
+
+    public bool HasPendingFx { get { return pendingFx.Count > 0; } }
 
     private void Awake()
     {
@@ -92,7 +94,8 @@ public class BattleActionDirector : MonoBehaviour
             return;
         }
 
-        actorView.Character.PlayLater(motion, 0f);
+        float startDelay = actorView.Character.WalkSecondsLeft;
+        actorView.Character.PlayLater(motion, startDelay);
         bool hasFx = fx != null && !actorView.Character.IsEmpty;
         float hitDelay = hasFx ? fx.HitDelay : 0f;
         for (int i = 0; i < results.Count; i++)
@@ -105,7 +108,7 @@ public class BattleActionDirector : MonoBehaviour
                 continue;
             }
 
-            float delay = isCounter ? CounterDelay : hitDelay;
+            float delay = startDelay + (isCounter ? hitDelay + CounterGap : hitDelay);
             targetView.Character.PlayLater(result.Target.IsDead ? UnitMotion.Death : UnitMotion.Hit, delay);
             QueueFx(hitSheet, targetView.transform.position, result.Target.Team == BattleTeam.Ally, delay);
             if (hasFx && !isCounter)

@@ -44,6 +44,23 @@ public class BattleUnitViewModel : IDisposable
     public int SkillCooldown { get { return unit.SkillCooldown; } }
     public bool IsSkillReady { get { return HasSkill && unit.IsSkillReady; } }
 
+    public UnitMotion LoopMotion
+    {
+        get
+        {
+            for (int i = 0; i < unit.StatusCount; i++)
+            {
+                UnitMotion motion = unit.GetStatus(i).Effect.LoopMotion;
+                if (motion != UnitMotion.Idle)
+                {
+                    return motion;
+                }
+            }
+
+            return UnitMotion.Idle;
+        }
+    }
+
     public int GetStatuses(bool isDebuff, UnitStatusEntry[] statuses)
     {
         int count = 0;
