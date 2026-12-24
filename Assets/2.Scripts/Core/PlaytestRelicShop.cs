@@ -30,7 +30,7 @@ internal sealed class PlaytestRelicShop
     {
         this.game = game;
         relics = Resources.LoadAll<RelicDataSO>("Relics")
-            .Where(relic => relic.Effect is SummonStatEffectSO or SuitSealEffectSO or CardRankEffectSO)
+            .Where(relic => relic.Effect is SummonStatEffectSO or SuitSealEffectSO or CardRankEffectSO or QuestRelicEffectSO)
             .OrderBy(relic => relic.ShopPrice).ThenBy(relic => relic.RelicId).ToArray();
     }
 
@@ -172,15 +172,18 @@ internal sealed class PlaytestRelicShop
         for (int i = 0; i < relics.Length; i++)
         {
             RelicDataSO relic = relics[i];
-            bool owned = game.State.OwnsRelic(relic);
+            RunState run = game.State;
+            bool owned = run.OwnsRelic(relic);
+            bool completed = run.IsQuestCompleted(relic);
             bool canAfford = game.State.Gold >= relic.ShopPrice;
             GUILayout.BeginVertical(panelStyle);
             GUILayout.BeginHorizontal();
             GUILayout.Label(relic.DisplayName, nameLabel);
             GUILayout.FlexibleSpace();
             bool enabled = GUI.enabled;
-            GUI.enabled = enabled && !owned && canAfford;
-            string action = owned ? "Owned" : canAfford ? $"Buy {relic.ShopPrice} G" : $"Need {relic.ShopPrice} G";
+            GUI.enabled = enabled && !owned && !completed && canAfford;
+            string action = completed ? "Completed"
+                : owned ? "Owned" : canAfford ? $"Buy {relic.ShopPrice} G" : $"Need {relic.ShopPrice} G";
             if (GUILayout.Button(action, buttonStyle, GUILayout.Width(131), GUILayout.Height(30)))
             {
                 chosenIndex = i;
@@ -188,6 +191,12 @@ internal sealed class PlaytestRelicShop
             GUI.enabled = enabled;
             GUILayout.EndHorizontal();
             GUILayout.Label(relic.EffectDescription, description);
+            if (relic.Effect is QuestRelicEffectSO quest && (owned || completed))
+            {
+                string progress = completed ? $"Reward: {quest.RewardRelic.DisplayName}"
+                    : $"Quest progress: {run.GetQuestProgress(relic)}/{quest.RequiredWins}";
+                GUILayout.Label(progress, description);
+            }
             GUILayout.EndVertical();
             if (i == relicIndex && Event.current.type == EventType.Repaint)
             {
@@ -211,9 +220,9 @@ internal sealed class PlaytestRelicShop
 
     private void ChooseRelic(RelicDataSO relic)
     {
-        if (game.State.OwnsRelic(relic) || game.State.Gold < relic.ShopPrice) return;
-
         RunState run = game.State;
+        if (run.OwnsRelic(relic) || run.IsQuestCompleted(relic) || run.Gold < relic.ShopPrice) return;
+
         var candidates = relic.Effect switch
         {
             SuitSealEffectSO seal => run.PlayerDeck.Where(card => run.GetEffectiveSuit(card) != seal.TargetSuit),

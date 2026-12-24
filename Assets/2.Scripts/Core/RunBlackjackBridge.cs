@@ -8,6 +8,8 @@ public sealed class RunBlackjackBridge : IDisposable
     private readonly GameManager game;
     private readonly BlackjackManager manager;
     private readonly Dictionary<CardInstance, Suit> dealtSuits = new Dictionary<CardInstance, Suit>();
+    private readonly Dictionary<CardInstance, CardInstance> originalCards = new();
+    private readonly HashSet<CardInstance> convertedAces = new();
     private Guid roundId;
     private UnitSummonCard[] summonCards;
     private CardInstance[] resolvedPlayerCards;
@@ -21,6 +23,8 @@ public sealed class RunBlackjackBridge : IDisposable
     internal bool IsDealerNaturalBlackjackWin { get; private set; }
     public int SummonStatModifierPercent { get; private set; }
     internal IReadOnlyList<UnitSummonCard> SummonCards => summonCards ?? Array.Empty<UnitSummonCard>();
+    internal IReadOnlyList<CardInstance> AceCandidates { get; private set; } = Array.Empty<CardInstance>();
+    internal int AceSelectionCount { get; private set; }
     // A win returns twice the stake to the run's int balance.
     internal int MaxBetGold => game.State is RunState run ? Math.Min(run.Gold, int.MaxValue - run.Gold) : 0;
     internal bool IsPlayerTurn => manager.CurrentState == BlackjackState.PlayerTurn;
@@ -68,6 +72,7 @@ public sealed class RunBlackjackBridge : IDisposable
             CardInstance dealt = data == original.Data ? original : new CardInstance(data);
             manager.DeckManager.Deck.AddCard(dealt);
             dealtSuits.Add(dealt, run.GetEffectiveSuit(original));
+            originalCards.Add(dealt, original);
         }
 
         // Listen before starting the deal so opening naturals are handled here too.
@@ -93,6 +98,8 @@ public sealed class RunBlackjackBridge : IDisposable
     }
 
     public Suit GetDealtSuit(CardInstance card) => dealtSuits[card];
+
+    internal Rank GetDealtRank(CardInstance card) => convertedAces.Contains(card) ? Rank.Ace : card.Data.Rank;
 
     private void OnBlackjackResult(BlackjackResult outcome)
     {
@@ -120,7 +127,31 @@ public sealed class RunBlackjackBridge : IDisposable
             _ => 0
         };
         summonCards = CreateSummonCards();
-        game.TryResolveBlackjack(roundId, result.Value);
+        if (!game.TryResolveBlackjack(roundId, result.Value) || !game.State.HasPendingAceConversion) return;
+
+        RunState run = game.State;
+        CardInstance[] hand = resolvedPlayerCards.Select(card => originalCards[card]).ToArray();
+        AceSelectionCount = run.GetAceSelectionCount(hand);
+        AceCandidates = resolvedPlayerCards.Where(card => run.GetEffectiveRank(originalCards[card]) != Rank.Ace).ToArray();
+        if (AceSelectionCount == 0) TryConvertAces(Array.Empty<CardInstance>());
+    }
+
+    internal bool TryConvertAces(IReadOnlyList<CardInstance> selectedCards)
+    {
+        if (game.CurrentPhase != RoundPhase.BlackjackResolved || game.CurrentRoundId != roundId
+            || !game.State.HasPendingAceConversion || selectedCards == null
+            || selectedCards.Any(card => !AceCandidates.Contains(card))) return false;
+
+        RunState run = game.State;
+        CardInstance[] hand = resolvedPlayerCards.Select(card => originalCards[card]).ToArray();
+        CardInstance[] selectedOriginals = selectedCards.Select(card => originalCards[card]).ToArray();
+        if (!run.TryConvertAces(hand, selectedOriginals)) return false;
+
+        convertedAces.UnionWith(selectedCards);
+        AceCandidates = Array.Empty<CardInstance>();
+        AceSelectionCount = 0;
+        summonCards = CreateSummonCards();
+        return true;
     }
 
     public void Dispose()
@@ -159,6 +190,10 @@ public sealed class RunBlackjackBridge : IDisposable
         IsDealerNaturalBlackjackWin = false;
         SummonStatModifierPercent = 0;
         dealtSuits.Clear();
+        originalCards.Clear();
+        convertedAces.Clear();
+        AceCandidates = Array.Empty<CardInstance>();
+        AceSelectionCount = 0;
         while (Player.CardCount > 0) manager.DeckManager.ReturnCardToDeck(Player);
         while (Dealer.CardCount > 0) manager.DeckManager.ReturnCardToDeck(Dealer);
         var deck = manager.DeckManager.Deck;
@@ -168,13 +203,15 @@ public sealed class RunBlackjackBridge : IDisposable
     private UnitSummonCard[] CreateSummonCards()
     {
         var cards = new UnitSummonCard[resolvedPlayerCards.Length];
-        int baseTotal = 0;
-        foreach (CardInstance card in resolvedPlayerCards)
+        int baseTotal = resolvedPlayerCards.Sum(card => convertedAces.Contains(card) ? 11 : card.Data.GetBaseValue());
+        int lowAces = (baseTotal - resolvedPlayerTotal) / 10;
+        if (convertedAces.Count > 0)
         {
-            baseTotal += card.Data.GetBaseValue();
+            // 소환에 쓰는 에이스 값만 다시 계산하고 이미 정산한 블랙잭 결과는 유지한다.
+            int aceCount = resolvedPlayerCards.Count(card => GetDealtRank(card) == Rank.Ace);
+            lowAces = Math.Min(aceCount, Math.Max(0, (baseTotal - 21 + 9) / 10));
         }
 
-        int lowAces = (baseTotal - resolvedPlayerTotal) / 10;
         for (int i = 0; i < cards.Length; i++)
         {
             CardInstance card = resolvedPlayerCards[i];
@@ -188,13 +225,14 @@ public sealed class RunBlackjackBridge : IDisposable
                 _ => throw new InvalidOperationException($"Unsupported card suit: {dealtSuit}")
             };
 
-            bool aceIsLow = card.Data.Rank == Rank.Ace && lowAces > 0;
+            Rank rank = GetDealtRank(card);
+            bool aceIsLow = rank == Rank.Ace && lowAces > 0;
             if (aceIsLow)
             {
                 lowAces--;
             }
 
-            cards[i] = new UnitSummonCard(suit, (UnitSummonCard.CardRank)card.Data.Rank,
+            cards[i] = new UnitSummonCard(suit, (UnitSummonCard.CardRank)rank,
                 aceIsLow, SummonStatModifierPercent);
         }
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using BlackjackRoguelike.Relics;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -32,6 +33,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private readonly List<AttackResult> attackResults = new List<AttackResult>();
     private readonly HashSet<Guid> newlySummoned = new HashSet<Guid>();
     private readonly Dictionary<CardInstance, float> sealRevealTimes = new();
+    private readonly HashSet<CardInstance> selectedAces = new();
     private readonly PlaytestCardArt cardArt = new PlaytestCardArt();
     private readonly PlaytestDeckView deckView = new PlaytestDeckView();
     private readonly PlaytestLobby lobby = new PlaytestLobby();
@@ -46,6 +48,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private bool returnAfterDefeat;
     private int selectedBetGold;
     private bool blackjackRightAction;
+    private int aceSelectionIndex;
     private int toolbarIndex = -1;
     private Vector2Int gridCursor;
     private bool deploymentSlotFocused;
@@ -140,6 +143,11 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             if (gameManager.CurrentPhase == RoundPhase.Inactive)
             {
                 ApplyLobbyAction(lobby.Navigate(direction, confirm, back, deckCards?.Length >= 4, savedRun != null));
+                return;
+            }
+            if (gameManager.State.HasPendingAceConversion)
+            {
+                NavigateAceSelection(direction.x, confirm);
                 return;
             }
             if (gameManager.IsDeckViewOpen)
@@ -391,6 +399,8 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     {
         toolbarIndex = -1;
         blackjackRightAction = false;
+        selectedAces.Clear();
+        aceSelectionIndex = 0;
         // The live grid will change as units move and die during combat.
         if (phase == RoundPhase.Battle && battleManager.Deployment != null)
         {
@@ -1045,7 +1055,8 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         }
 
         DrawRunHud();
-        if (tableBackdrop != null && !gameManager.IsDeckViewOpen && !gameManager.IsRelicShopOpen)
+        if (tableBackdrop != null && !gameManager.State.HasPendingAceConversion
+            && !gameManager.IsDeckViewOpen && !gameManager.IsRelicShopOpen)
         {
             DrawFeltButtons();
         }
@@ -1105,6 +1116,12 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         runButton ??= PlaytestMenuSkin.Button(null, "A", 1, 14);
         focusedRunButton ??= PlaytestMenuSkin.Button(null, "A", 3, 14, highlighted: true);
         primaryRunButton ??= PlaytestMenuSkin.Button(null, "B", 4, 14, highlighted: true);
+
+        if (gameManager.State.HasPendingAceConversion)
+        {
+            DrawAceSelection();
+            return;
+        }
 
         bool showingDeck = gameManager.IsDeckViewOpen;
         bool guiEnabled = GUI.enabled;
@@ -1260,6 +1277,14 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
     private void DrawRelicShopButton(Rect button, bool focused = false)
     {
+        if (gameManager.State.IsRelicShopBlocked)
+        {
+            RelicDataSO relic = gameManager.State.OwnedRelics.First(item => item.Effect is QuestRelicEffectSO { BlocksShop: true });
+            var quest = (QuestRelicEffectSO)relic.Effect;
+            GUI.Box(button, GUIContent.none, runPlate);
+            GUI.Label(button, $"Shop locked · {gameManager.State.GetQuestProgress(relic)}/{quest.RequiredWins}", centeredStyle);
+            return;
+        }
         if (!gameManager.CanOpenRelicShop) return;
 
         bool selected = focused || toolbarIndex == ShopMenuIndex;
@@ -1306,6 +1331,61 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         if (toolbarIndex < 0) PlaytestMenuSkin.DrawFocus(deal);
         GUI.Label(new Rect(panel.x + padding, panel.y + 119, panel.width - 2 * padding, 35),
             battleMessage ?? "← / →  Adjust bet", centeredStyle);
+    }
+
+    private void NavigateAceSelection(int horizontal, bool confirm)
+    {
+        IReadOnlyList<CardInstance> candidates = blackjack.AceCandidates;
+        aceSelectionIndex = Mathf.Clamp(aceSelectionIndex + horizontal, 0, candidates.Count);
+        if (!confirm) return;
+
+        if (aceSelectionIndex == candidates.Count) blackjack.TryConvertAces(selectedAces.ToArray());
+        else ToggleAceSelection(candidates[aceSelectionIndex]);
+    }
+
+    private void ToggleAceSelection(CardInstance card)
+    {
+        if (selectedAces.Remove(card) || selectedAces.Count >= blackjack.AceSelectionCount) return;
+        selectedAces.Add(card);
+        if (selectedAces.Count == blackjack.AceSelectionCount) aceSelectionIndex = blackjack.AceCandidates.Count;
+    }
+
+    private void DrawAceSelection()
+    {
+        IReadOnlyList<CardInstance> candidates = blackjack.AceCandidates;
+        int required = blackjack.AceSelectionCount;
+        Rect panel = DrawOverlayPanel(580, 306, runPlate);
+        GUI.Label(new Rect(panel.x + 8, panel.y + 12, panel.width - 16, 31),
+            $"Turn {required} cards in your hand into Aces", centeredStyle);
+        GUI.Label(new Rect(panel.x + 8, panel.y + 43, panel.width - 16, 24),
+            "← / →  Choose card   ·   Enter  Select or confirm", centeredStyle);
+
+        float cardHeight = Mathf.Max(1, panel.height - 125);
+        float cardWidth = Mathf.Min(cardHeight * 320 / 448, (panel.width - 28) / Mathf.Max(1, candidates.Count));
+        float x = panel.center.x - cardWidth * candidates.Count / 2;
+        for (int i = 0; i < candidates.Count; i++)
+        {
+            CardInstance card = candidates[i];
+            var slot = new Rect(x + i * cardWidth + 2, panel.y + 68, cardWidth - 4, cardHeight);
+            bool selected = selectedAces.Contains(card);
+            if (GUI.Button(slot, GUIContent.none, selected ? primaryRunButton : runButton))
+            {
+                aceSelectionIndex = i;
+                ToggleAceSelection(card);
+            }
+            cardArt.Draw(new Rect(slot.x + 5, slot.y + 5, slot.width - 10, slot.height - 10),
+                blackjack.GetDealtSuit(card), blackjack.GetDealtRank(card), true, -1, centeredStyle);
+            if (selected) GUI.Label(new Rect(slot.x, slot.yMax - 25, slot.width, 23), "Selected", centeredStyle);
+            if (aceSelectionIndex == i) PlaytestMenuSkin.DrawFocus(slot);
+        }
+
+        var confirm = new Rect(panel.center.x - 108, panel.yMax - 48, 216, 36);
+        bool enabled = GUI.enabled;
+        GUI.enabled = enabled && selectedAces.Count == required;
+        bool clicked = GUI.Button(confirm, $"Convert cards  ·  {selectedAces.Count}/{required}", primaryRunButton);
+        GUI.enabled = enabled;
+        if (aceSelectionIndex == candidates.Count) PlaytestMenuSkin.DrawFocus(confirm);
+        if (clicked) blackjack.TryConvertAces(selectedAces.ToArray());
     }
 
     private void DrawBlackjackHud(bool finished)
@@ -1717,7 +1797,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
                 }
                 sealElapsed = now - revealedAt;
             }
-            cardArt.Draw(rect, suit, card.Data.Rank, revealed, sealElapsed, centeredStyle);
+            cardArt.Draw(rect, suit, blackjack.GetDealtRank(card), revealed, sealElapsed, centeredStyle);
             x += width + gap;
         }
     }
