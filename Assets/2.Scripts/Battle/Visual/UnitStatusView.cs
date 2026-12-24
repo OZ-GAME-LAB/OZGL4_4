@@ -40,7 +40,9 @@ public class UnitStatusView : MonoBehaviour
     private const int Hidden = -1; // 마법 칸을 숨긴 상태
 
     private BattleUnitViewModel model;
-    private Action refreshHandler;
+    private Action changedHandler;
+    private bool isDirty;
+    private int holdCount;
 
     private UnitSelectionMark shownMark = UnitSelectionMark.None;
     private int shownHealth = NotShown;
@@ -59,12 +61,12 @@ public class UnitStatusView : MonoBehaviour
     // 꺼진 부모 아래에서 만들면 Awake보다 Bind가 먼저 올 수 있어서 둘 다 부른다.
     private void Prepare()
     {
-        if (refreshHandler != null)
+        if (changedHandler != null)
         {
             return;
         }
 
-        refreshHandler = Refresh;
+        changedHandler = MarkDirty;
         selectionRing.gameObject.SetActive(false);
         shieldRoot.SetActive(false);
         magicRoot.SetActive(false);
@@ -91,7 +93,8 @@ public class UnitStatusView : MonoBehaviour
             return;
         }
 
-        model.Changed += refreshHandler;
+        model.Changed += changedHandler;
+        holdCount = 0;
         shownHealth = shownMaxHealth = shownShield = shownAttack = shownMagicAttack = NotShown;
         buffs.Reset(this);
         debuffs.Reset(this);
@@ -102,9 +105,20 @@ public class UnitStatusView : MonoBehaviour
     {
         if (model != null)
         {
-            model.Changed -= refreshHandler;
+            model.Changed -= changedHandler;
             model = null;
         }
+    }
+
+    // 맞는 순간까지 바뀐 값을 보여 주지 않는다. Hold한 만큼 Release를 부른다.
+    public void Hold()
+    {
+        holdCount++;
+    }
+
+    public void Release()
+    {
+        holdCount = Mathf.Max(0, holdCount - 1);
     }
 
     public void SetSelection(UnitSelectionMark mark)
@@ -124,8 +138,23 @@ public class UnitStatusView : MonoBehaviour
         }
     }
 
+    // 값은 연출 예약보다 먼저 바뀌므로, 그 프레임의 예약이 다 끝난 뒤에 그린다.
+    private void LateUpdate()
+    {
+        if (isDirty && holdCount == 0 && model != null)
+        {
+            Refresh();
+        }
+    }
+
+    private void MarkDirty()
+    {
+        isDirty = true;
+    }
+
     private void Refresh()
     {
+        isDirty = false;
         SetHealth(model.CurrentHealth, model.MaxHealth);
         SetShield(model.Shield);
         SetAttack(model.Attack, model.AttackTrend);

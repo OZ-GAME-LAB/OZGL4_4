@@ -85,6 +85,22 @@ public class BattleUnitView : MonoBehaviour
         }
     }
 
+    public void HoldStatus()
+    {
+        if (statusView != null)
+        {
+            statusView.Hold();
+        }
+    }
+
+    public void ReleaseStatus()
+    {
+        if (statusView != null)
+        {
+            statusView.Release();
+        }
+    }
+
     private void RefreshLoop()
     {
         character.SetLoop(model.LoopMotion);

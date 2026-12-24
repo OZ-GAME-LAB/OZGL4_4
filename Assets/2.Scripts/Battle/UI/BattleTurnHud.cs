@@ -21,8 +21,13 @@ public class BattleTurnHud : MonoBehaviour
     [SerializeField] private TMP_Text resultLabel;
     [SerializeField] private Color victoryColor = Color.yellow;
     [SerializeField] private Color defeatColor = Color.red;
+    [Tooltip("쓰러지는 연출이 끝나고 승패가 뜰 때까지(초)")]
+    [Min(0f)]
+    [SerializeField] private float resultDelay = 0.8f;
 
     private bool isSubscribed;
+    private bool isResultWaiting;
+    private float resultLeft;
 
     private void OnEnable()
     {
@@ -34,7 +39,7 @@ public class BattleTurnHud : MonoBehaviour
         }
 
         isSubscribed = true;
-        fieldView.TurnShown += Refresh;
+        fieldView.TurnShown += OnTurnShown;
         battle.BattleStarted += HideAll;
         battle.BattleCleared += HideAll;
         if (battle.Flow != null && !fieldView.IsBusy)
@@ -51,13 +56,41 @@ public class BattleTurnHud : MonoBehaviour
         }
 
         isSubscribed = false;
-        fieldView.TurnShown -= Refresh;
+        fieldView.TurnShown -= OnTurnShown;
         battle.BattleStarted -= HideAll;
         battle.BattleCleared -= HideAll;
     }
 
+    private void Update()
+    {
+        if (!isResultWaiting)
+        {
+            return;
+        }
+
+        resultLeft -= Time.deltaTime;
+        if (resultLeft <= 0f)
+        {
+            isResultWaiting = false;
+            Refresh();
+        }
+    }
+
+    private void OnTurnShown()
+    {
+        if (battle.Flow.IsFinished)
+        {
+            isResultWaiting = true;
+            resultLeft = resultDelay;
+            return;
+        }
+
+        Refresh();
+    }
+
     private void HideAll()
     {
+        isResultWaiting = false;
         orderPanel.SetActive(false);
         resultPanel.SetActive(false);
     }
