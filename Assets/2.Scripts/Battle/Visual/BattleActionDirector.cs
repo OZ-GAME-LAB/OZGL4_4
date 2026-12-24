@@ -14,16 +14,29 @@ public class BattleActionDirector : MonoBehaviour
         public FxSheet Sheet;
     }
 
+    private struct PendingNumber
+    {
+        public float Left;
+        public Vector3 Position;
+        public int Amount;
+        public FloatingNumberKind Kind;
+    }
+
     [Tooltip("맞을 때마다 띄울 공통 효과")]
     [SerializeField] private FxSheet hitSheet;
     [Tooltip("직업별 기본 공격 연출")]
     [SerializeField] private UnitAttackFxTable fxTable;
+    [Tooltip("피해·쉴드 숫자")]
+    [SerializeField] private FloatingNumber numberPrefab;
 
     private readonly Dictionary<BattleUnit, BattleUnitView> views = new Dictionary<BattleUnit, BattleUnitView>();
     private readonly List<PendingFx> pendingFx = new List<PendingFx>(StartingFxCapacity);
+    private readonly List<PendingNumber> pendingNumbers = new List<PendingNumber>(StartingFxCapacity);
     private FxPool fxPool;
+    private FloatingNumberPool numberPool;
 
-    public bool HasPendingFx { get { return pendingFx.Count > 0; } }
+    // 이미 뜬 숫자가 사라지는 것은 기다리지 않는다.
+    public bool HasPendingFx { get { return pendingFx.Count > 0 || pendingNumbers.Count > 0; } }
 
     private void Awake()
     {
@@ -37,6 +50,15 @@ public class BattleActionDirector : MonoBehaviour
         if (fxTable == null)
         {
             Debug.LogWarning("공격 연출표가 비어 있어서 기본 공격이 맞는 순간을 못 맞추고 잔상이 안 나온다", this);
+        }
+
+        if (numberPrefab == null)
+        {
+            Debug.LogWarning("숫자 프리팹이 비어 있어서 피해 숫자가 안 나온다", this);
+        }
+        else
+        {
+            numberPool = FloatingNumberPool.Create(transform, numberPrefab);
         }
     }
 
@@ -87,6 +109,17 @@ public class BattleActionDirector : MonoBehaviour
         PlayAction(caster, UnitMotion.Skill, skill.Fx, results);
     }
 
+    // 전투 화면을 치울 때 아직 안 나온 효과와 떠 있는 숫자를 없앤다.
+    public void Clear()
+    {
+        pendingFx.Clear();
+        pendingNumbers.Clear();
+        if (numberPool != null)
+        {
+            numberPool.StopAll();
+        }
+    }
+
     private void PlayAction(BattleUnit actor, UnitMotion motion, ActionFx fx, IReadOnlyList<AttackResult> results)
     {
         if (!TryGetView(actor, out BattleUnitView actorView))
@@ -103,12 +136,19 @@ public class BattleActionDirector : MonoBehaviour
             AttackResult result = results[i];
             bool isCounter = result.Kind == AttackResultKind.Counter;
             bool isHurt = result.Kind == AttackResultKind.Damage || isCounter;
-            if (!isHurt || !TryGetView(result.Target, out BattleUnitView targetView))
+            bool isShield = result.Kind == AttackResultKind.Shield;
+            if ((!isHurt && !isShield) || !TryGetView(result.Target, out BattleUnitView targetView))
             {
                 continue;
             }
 
             float delay = startDelay + (isCounter ? hitDelay + CounterGap : hitDelay);
+            QueueNumber(result, targetView.transform.position, delay);
+            if (isShield)
+            {
+                continue;
+            }
+
             targetView.Character.PlayLater(result.Target.IsDead ? UnitMotion.Death : UnitMotion.Hit, delay);
             QueueFx(hitSheet, targetView.transform.position, result.Target.Team == BattleTeam.Ally, delay);
             if (hasFx && !isCounter)
@@ -121,6 +161,12 @@ public class BattleActionDirector : MonoBehaviour
     private void Update()
     {
         float deltaTime = Time.deltaTime;
+        PlayDueFx(deltaTime);
+        PlayDueNumbers(deltaTime);
+    }
+
+    private void PlayDueFx(float deltaTime)
+    {
         for (int i = pendingFx.Count - 1; i >= 0; i--)
         {
             PendingFx fx = pendingFx[i];
@@ -133,6 +179,23 @@ public class BattleActionDirector : MonoBehaviour
 
             fxPool.Play(fx.Sheet, fx.Position, fx.FaceLeft);
             pendingFx.RemoveAt(i);
+        }
+    }
+
+    private void PlayDueNumbers(float deltaTime)
+    {
+        for (int i = pendingNumbers.Count - 1; i >= 0; i--)
+        {
+            PendingNumber number = pendingNumbers[i];
+            number.Left -= deltaTime;
+            if (number.Left > 0f)
+            {
+                pendingNumbers[i] = number;
+                continue;
+            }
+
+            numberPool.Play(number.Amount, number.Kind, number.Position);
+            pendingNumbers.RemoveAt(i);
         }
     }
 
@@ -168,6 +231,26 @@ public class BattleActionDirector : MonoBehaviour
         }
 
         QueueFx(fx.TargetFx, target.transform.position + (Vector3)offset, faceLeft, Mathf.Max(0f, hitDelay - fx.TargetFxLead));
+    }
+
+    private void QueueNumber(AttackResult result, Vector3 position, float delay)
+    {
+        if (numberPool == null)
+        {
+            return;
+        }
+
+        FloatingNumberKind kind = FloatingNumberKind.Damage;
+        if (result.Kind == AttackResultKind.Shield)
+        {
+            kind = FloatingNumberKind.Shield;
+        }
+        else if (result.IsCritical)
+        {
+            kind = FloatingNumberKind.Critical;
+        }
+
+        pendingNumbers.Add(new PendingNumber { Left = delay, Position = position, Amount = result.Amount, Kind = kind });
     }
 
     private void QueueFx(FxSheet sheet, Vector3 position, bool faceLeft, float delay)

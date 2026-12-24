@@ -130,6 +130,7 @@ public class BattleFieldView : MonoBehaviour
             flow.Moved -= WalkToCells;
             flow.Attacked -= director.PlayAttack;
             flow.SkillUsed -= director.PlaySkill;
+            director.Clear();
             flow = null;
             SetGridsVisible(false);
         }
