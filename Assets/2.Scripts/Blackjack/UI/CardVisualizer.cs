@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 
@@ -10,7 +11,20 @@ public class CardVisualizer : MonoBehaviour
     [SerializeField] TMP_Text cardSuitText;
     [SerializeField] TMP_Text cardRankText;
 
+    [Header("카드 뒤집기 연출 시간")]
+    [SerializeField] private float flipDuration = 0.2f;
+
+    [Header("카드 뒷면")]
+    [SerializeField] private GameObject cardClose;
+
+    private Vector3 originalScale;
+
     public CardInstance CardInstance => cardInstance;
+
+    private void Awake()
+    {
+        originalScale = transform.localScale;
+    }
 
     //초기화하면서, 동시에 카드의 명칭을 필드에 표기한다.
     public void Initialize(CardInstance cardInstance)
@@ -36,12 +50,62 @@ public class CardVisualizer : MonoBehaviour
         {
             cardSuitText.text = cardInstance.Data.Suit.ToString();
             cardRankText.text = cardInstance.Data.Rank.ToString();
+            ShowFront();
         }
         else
         {
             cardSuitText.text = "?";
             cardRankText.text = "?";
+            ShowBack();
         }
+    }
+
+    public void ShowBack() { cardClose.SetActive(true); }   //카드 뒷면 표시
+
+    [ContextMenu("ShowFront")]
+    public void ShowFront() { cardClose.SetActive(false); } //카드 앞면 표시
+
+    public void FlipCard()
+    {
+        //if (cardInstance.isOpened) return;
+
+
+        StartCoroutine(FlipCardCo());
+    }
+
+    private IEnumerator FlipCardCo()
+    {
+        Debug.Log("카드 뒤집기 시작");
+
+        float timer = 0;
+
+        while(timer < flipDuration)
+        {
+            timer += Time.deltaTime;
+
+            float t = timer / flipDuration;
+            float x = Mathf.Lerp(1f, 0f, t);
+
+            transform.localScale = new Vector3(originalScale.x * x, originalScale.y, originalScale.z);
+            yield return null;
+        }
+        RefreshCardText();
+        ShowFront();
+        timer = 0;
+
+        while (timer < flipDuration)
+        {
+            timer += Time.deltaTime;
+
+            float t = timer / flipDuration;
+            float x = Mathf.Lerp(0f, 1f, t);
+
+            transform.localScale = new Vector3(originalScale.x * x, originalScale.y, originalScale.z);
+
+            yield return null;
+        }
+
+        transform.localScale = originalScale;
     }
 
  

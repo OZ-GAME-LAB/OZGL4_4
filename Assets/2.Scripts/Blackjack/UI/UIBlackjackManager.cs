@@ -26,6 +26,13 @@ public class UIBlackjackManager : MonoBehaviour
     [SerializeField] private BlackjackPlayerTurnPanel playerTurnPanel;    
     [SerializeField] private BlackjackResultPanel resultPanel;
 
+    [Header("카드 원본 이미지")]
+    [SerializeField] private List<Sprite> cardImages;
+
+    private void Awake()
+    {
+       
+    }
 
     //이벤트 구독
     private void Start()
@@ -89,7 +96,7 @@ public class UIBlackjackManager : MonoBehaviour
 
 
     //모든 패널들을 켜두거나 끌 메서드
-    private void SetAllPanels(bool toggle)
+    public void SetAllPanels(bool toggle)
     {
         nonePanel.gameObject.SetActive(toggle);
         playerTurnPanel.gameObject.SetActive(toggle);
@@ -179,9 +186,9 @@ public class UIBlackjackManager : MonoBehaviour
         {
             CardVisualizer visualizer = targetHand[i].GetComponent<CardVisualizer>();
             
-            if(visualizer != null && visualizer.CardInstance != null)
+            if(visualizer != null && visualizer.CardInstance == card)
             {
-                visualizer.RefreshCardText();
+                visualizer.FlipCard();
             }
         }
     }
