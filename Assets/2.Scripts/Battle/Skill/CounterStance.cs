@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 반격 자세: 정한 라운드 동안 일반 공격에 맞을 때마다 때린 유닛에게 되받아친다.
-// 반격은 BattleAttack이, 남은 라운드 줄이기는 CounterStanceEffect(라운드 시작)가 맡는다.
 [CreateAssetMenu(fileName = "CounterStance", menuName = "Battle/Skills/Counter Stance")]
 public class CounterStance : BattleSkill
 {
@@ -12,6 +11,8 @@ public class CounterStance : BattleSkill
     [Tooltip("쓴 라운드를 포함해 몇 라운드 동안 자세가 남는지. 2면 쓴 라운드와 그다음 라운드. 쿨타임보다 짧게 두면 자세 없는 라운드가 생긴다")]
     [Min(1)]
     [SerializeField] private int durationRounds = 2;
+    [Tooltip("걸 반격 자세 상태 (SOs/Battle/Status)")]
+    [SerializeField] private CounterStanceStatus stanceStatus;
 
     public override SkillTargetSide TargetSide { get { return SkillTargetSide.Own; } }
 
@@ -35,7 +36,13 @@ public class CounterStance : BattleSkill
 
     public override void Cast(BattleUnit caster, BattleGrid targetGrid, GridPosition center, DamageSettings damageSettings, List<AttackResult> results)
     {
-        caster.StartCounterStance(counterPercent, durationRounds);
-        results.Add(AttackResult.StanceTaken(caster));
+        if (stanceStatus == null)
+        {
+            Debug.LogError($"반격 자세 상태가 연결되지 않은 스킬: {name}", this);
+            return;
+        }
+
+        caster.AddStatus(stanceStatus, counterPercent, durationRounds);
+        results.Add(AttackResult.StanceTaken(caster, stanceStatus));
     }
 }

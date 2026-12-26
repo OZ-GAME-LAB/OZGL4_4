@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: ArcaneBurst
   m_EditorClassIdentifier: Assembly-CSharp::ArcaneBurst
   cooldown: 3
+  fx: {fileID: 11400000, guid: 2592a4b7a8f0236094acabd315e39617, type: 2}
   basePower: 100

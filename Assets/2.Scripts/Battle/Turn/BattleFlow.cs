@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class BattleFlow : IBattleQuery
 {
+    private const int FirstSkill = 0;
+
     private readonly BattleField field;
     private readonly BattleAttack attack;
     private readonly BattleSkillCaster skillCaster;
@@ -17,6 +19,10 @@ public class BattleFlow : IBattleQuery
     private BattleResult result = BattleResult.None;
 
     public event Action<BattleResult> Finished;
+    public event Action Moved;
+    // 결과 목록은 다음 행동 때 다시 쓰이므로 들고 있지 않는다.
+    public event Action<BattleUnit, IReadOnlyList<AttackResult>> Attacked;
+    public event Action<BattleUnit, BattleSkill, IReadOnlyList<AttackResult>> SkillUsed;
 
     public BattleFlow(BattleField field, BattleAttack attack, BattleSkillCaster skillCaster)
     {
@@ -54,6 +60,7 @@ public class BattleFlow : IBattleQuery
 
         field.GetGrid(currentUnit.Team).Move(currentUnit, destination);
         hasMoved = true;
+        Moved?.Invoke();
         return true;
     }
 
@@ -101,27 +108,37 @@ public class BattleFlow : IBattleQuery
 
     public bool CanUseSkill()
     {
-        return currentUnit != null && skillCaster.CanCast(currentUnit, field);
+        return currentUnit != null && skillCaster.CanCast(currentUnit, FirstSkill, field);
     }
 
     public bool CanUseSkillAt(GridPosition center)
     {
-        return currentUnit != null && skillCaster.CanTarget(currentUnit, field, center);
+        return CanUseSkillAt(FirstSkill, center);
     }
 
-    public bool CanUseSkillAtFrom(GridPosition from, GridPosition center)
+    public bool CanUseSkillAt(int skillIndex, GridPosition center)
     {
-        return currentUnit != null && skillCaster.CanTargetFrom(currentUnit, field, from, center);
+        return currentUnit != null && skillCaster.CanTarget(currentUnit, skillIndex, field, center);
     }
 
-    public int CountSkillTargets(GridPosition center)
+    public bool CanUseSkillAtFrom(int skillIndex, GridPosition from, GridPosition center)
+    {
+        return currentUnit != null && skillCaster.CanTargetFrom(currentUnit, skillIndex, field, from, center);
+    }
+
+    public int CountSkillTargets(int skillIndex, GridPosition center)
     {
         if (currentUnit == null)
         {
             return 0;
         }
 
-        return skillCaster.CountTargets(currentUnit, field, center);
+        return skillCaster.CountTargets(currentUnit, skillIndex, field, center);
+    }
+
+    public BattleUnit GetSkillTarget(int skillIndex, GridPosition center)
+    {
+        return skillCaster.GetTarget(currentUnit, skillIndex, field, center);
     }
 
     // results: 비우고 채움. [0] = 맞은 유닛의 피해, 반격이 있으면 [1] = 공격한 유닛이 받은 반격
@@ -135,6 +152,7 @@ public class BattleFlow : IBattleQuery
         }
 
         attack.Attack(currentUnit, target, results);
+        Attacked?.Invoke(currentUnit, results);
         ResolveAfterAction();
         return true;
     }
@@ -151,14 +169,20 @@ public class BattleFlow : IBattleQuery
     // results: 비우고 채움(스킬을 맞거나 받은 유닛마다 한 줄)
     public bool UseSkillWithCurrentUnit(GridPosition center, List<AttackResult> results)
     {
+        return UseSkillWithCurrentUnit(FirstSkill, center, results);
+    }
+
+    public bool UseSkillWithCurrentUnit(int skillIndex, GridPosition center, List<AttackResult> results)
+    {
         results.Clear();
-        if (!CanUseSkillAt(center))
+        if (!CanUseSkillAt(skillIndex, center))
         {
-            Debug.LogError($"스킬을 쓸 수 없음: {currentUnit?.Team} ID {currentUnit?.Id}, {center}, 남은 쿨타임 {currentUnit?.SkillCooldown}");
+            Debug.LogError($"스킬을 쓸 수 없음: {currentUnit?.Team} ID {currentUnit?.Id}, 스킬 {skillIndex}, {center}");
             return false;
         }
 
-        skillCaster.Cast(currentUnit, field, center, results);
+        skillCaster.Cast(currentUnit, skillIndex, field, center, results);
+        SkillUsed?.Invoke(currentUnit, currentUnit.Data.GetSkill(skillIndex), results);
         ResolveAfterAction();
         return true;
     }
@@ -211,8 +235,8 @@ public class BattleFlow : IBattleQuery
         }
 
         round++;
+        roundStartEffects.Apply(field); // 끝난 속도 버프가 순서에 남지 않게, 상태를 먼저 줄이고 차례를 정한다.
         turnOrder.StartRound(field.Allies, field.Enemies);
-        roundStartEffects.Apply(field);
 
         if (!turnOrder.TryGetNext(out currentUnit))
         {

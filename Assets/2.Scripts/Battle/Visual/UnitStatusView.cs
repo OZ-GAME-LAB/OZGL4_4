@@ -4,13 +4,6 @@ using UnityEngine;
 
 public class UnitStatusView : MonoBehaviour
 {
-    [Serializable]
-    private struct StatusIcon
-    {
-        public UnitStatusKind kind;
-        public Sprite sprite;
-    }
-
     [Header("선택 고리")]
     [SerializeField] private SpriteRenderer selectionRing;
     [SerializeField] private Color allyRingColor = new Color(0.35f, 1f, 0.45f);
@@ -34,27 +27,29 @@ public class UnitStatusView : MonoBehaviour
     [SerializeField] private Transform magicPlate;
     [SerializeField] private float plateDigitWidth = 0.05f;
     [SerializeField] private float platePadding = 0.02f;
+    [SerializeField] private SpriteRenderer attackArrow;
+    [SerializeField] private SpriteRenderer magicArrow;
+    [SerializeField] private Sprite upArrow;
+    [SerializeField] private Sprite downArrow;
 
     [Header("버프·디버프 줄")]
-    [SerializeField] private StatusIcon[] statusIcons;
-    [SerializeField] private SpriteRenderer[] statusSlots;
-    [SerializeField] private TMP_Text[] statusTexts;
+    [SerializeField] private UnitStatusRow buffs;
+    [SerializeField] private UnitStatusRow debuffs;
 
-    private const int NotDrawn = int.MinValue; // 아직 안 그림. 어떤 값이 와도 새로 그린다.
+    private const int NotShown = int.MinValue; // 아직 안 그림. 어떤 값이 와도 새로 그린다.
     private const int Hidden = -1; // 마법 칸을 숨긴 상태
 
     private BattleUnitViewModel model;
-    private Action redrawHandler;
+    private Action changedHandler;
+    private bool isDirty;
+    private int holdCount;
 
     private UnitSelectionMark shownMark = UnitSelectionMark.None;
-    private int shownHealth = NotDrawn;
-    private int shownMaxHealth = NotDrawn;
-    private int shownShield = NotDrawn;
-    private int shownAttack = NotDrawn;
-    private int shownMagicAttack = NotDrawn;
-    private int shownStatusCount = NotDrawn;
-    private readonly UnitStatusEntry[] statuses = new UnitStatusEntry[BattleUnitViewModel.MaxStatuses];
-    private readonly UnitStatusEntry[] shownStatuses = new UnitStatusEntry[BattleUnitViewModel.MaxStatuses];
+    private int shownHealth = NotShown;
+    private int shownMaxHealth = NotShown;
+    private int shownShield = NotShown;
+    private int shownAttack = NotShown;
+    private int shownMagicAttack = NotShown;
     private int heartRows;
     private float heartRowHeight;
 
@@ -66,19 +61,17 @@ public class UnitStatusView : MonoBehaviour
     // 꺼진 부모 아래에서 만들면 Awake보다 Bind가 먼저 올 수 있어서 둘 다 부른다.
     private void Prepare()
     {
-        if (redrawHandler != null)
+        if (changedHandler != null)
         {
             return;
         }
 
-        redrawHandler = Redraw;
+        changedHandler = MarkDirty;
         selectionRing.gameObject.SetActive(false);
         shieldRoot.SetActive(false);
         magicRoot.SetActive(false);
-        if (statusSlots.Length != BattleUnitViewModel.MaxStatuses || statusTexts.Length != statusSlots.Length)
-        {
-            Debug.LogError($"버프 칸 수가 {BattleUnitViewModel.MaxStatuses}개가 아님: 그림 {statusSlots.Length}, 숫자 {statusTexts.Length}", this);
-        }
+        attackArrow.gameObject.SetActive(false);
+        magicArrow.gameObject.SetActive(false);
 
         Sprite heart = heartFull.sprite;
         heartRows = Mathf.RoundToInt(heart.rect.height);
@@ -100,18 +93,32 @@ public class UnitStatusView : MonoBehaviour
             return;
         }
 
-        model.Changed += redrawHandler;
-        shownHealth = shownMaxHealth = shownShield = shownAttack = shownMagicAttack = shownStatusCount = NotDrawn;
-        Redraw();
+        model.Changed += changedHandler;
+        holdCount = 0;
+        shownHealth = shownMaxHealth = shownShield = shownAttack = shownMagicAttack = NotShown;
+        buffs.Reset(this);
+        debuffs.Reset(this);
+        Refresh();
     }
 
     public void Unbind()
     {
         if (model != null)
         {
-            model.Changed -= redrawHandler;
+            model.Changed -= changedHandler;
             model = null;
         }
+    }
+
+    // 맞는 순간까지 바뀐 값을 보여 주지 않는다. Hold한 만큼 Release를 부른다.
+    public void Hold()
+    {
+        holdCount++;
+    }
+
+    public void Release()
+    {
+        holdCount = Mathf.Max(0, holdCount - 1);
     }
 
     public void SetSelection(UnitSelectionMark mark)
@@ -131,13 +138,29 @@ public class UnitStatusView : MonoBehaviour
         }
     }
 
-    private void Redraw()
+    // 값은 연출 예약보다 먼저 바뀌므로, 그 프레임의 예약이 다 끝난 뒤에 그린다.
+    private void LateUpdate()
     {
+        if (isDirty && holdCount == 0 && model != null)
+        {
+            Refresh();
+        }
+    }
+
+    private void MarkDirty()
+    {
+        isDirty = true;
+    }
+
+    private void Refresh()
+    {
+        isDirty = false;
         SetHealth(model.CurrentHealth, model.MaxHealth);
         SetShield(model.Shield);
-        SetAttack(model.Attack);
-        SetMagicAttack(model.UsesMagicAttack, model.MagicAttack);
-        SetStatuses(model.GetStatuses(statuses));
+        SetAttack(model.Attack, model.AttackTrend);
+        SetMagicAttack(model.UsesMagicAttack, model.MagicAttack, model.MagicAttackTrend);
+        buffs.Refresh(model, false);
+        debuffs.Refresh(model, true);
     }
 
     private void SetHealth(int current, int max)
@@ -173,7 +196,7 @@ public class UnitStatusView : MonoBehaviour
         }
     }
 
-    private void SetAttack(int attack)
+    private void SetAttack(int attack, int trend)
     {
         if (attack == shownAttack)
         {
@@ -182,9 +205,10 @@ public class UnitStatusView : MonoBehaviour
 
         shownAttack = attack;
         SetBadge(attackText, attackPlate, attack);
+        SetArrow(attackArrow, trend);
     }
 
-    private void SetMagicAttack(bool isShown, int magicAttack)
+    private void SetMagicAttack(bool isShown, int magicAttack, int trend)
     {
         int shown = isShown ? magicAttack : Hidden;
         if (shown == shownMagicAttack)
@@ -197,6 +221,17 @@ public class UnitStatusView : MonoBehaviour
         if (isShown)
         {
             SetBadge(magicText, magicPlate, magicAttack);
+            SetArrow(magicArrow, trend);
+        }
+    }
+
+    private void SetArrow(SpriteRenderer arrow, int trend)
+    {
+        bool isShown = trend != 0;
+        arrow.gameObject.SetActive(isShown);
+        if (isShown)
+        {
+            arrow.sprite = trend > 0 ? upArrow : downArrow;
         }
     }
 
@@ -210,57 +245,6 @@ public class UnitStatusView : MonoBehaviour
         Vector3 position = plate.localPosition;
         position.x = -width * 0.5f;
         plate.localPosition = position;
-    }
-
-    private void SetStatuses(int count)
-    {
-        if (count == shownStatusCount && IsSameAsShown(count))
-        {
-            return;
-        }
-
-        shownStatusCount = count;
-        for (int i = 0; i < statusSlots.Length; i++)
-        {
-            bool isShown = i < count;
-            statusSlots[i].gameObject.SetActive(isShown);
-            if (!isShown)
-            {
-                continue;
-            }
-
-            UnitStatusEntry status = statuses[i];
-            shownStatuses[i] = status;
-            statusSlots[i].sprite = GetStatusSprite(status.Kind);
-            statusTexts[i].SetText("{0}", status.Rounds);
-        }
-    }
-
-    private bool IsSameAsShown(int count)
-    {
-        for (int i = 0; i < count; i++)
-        {
-            if (statuses[i].Kind != shownStatuses[i].Kind || statuses[i].Rounds != shownStatuses[i].Rounds)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private Sprite GetStatusSprite(UnitStatusKind kind)
-    {
-        for (int i = 0; i < statusIcons.Length; i++)
-        {
-            if (statusIcons[i].kind == kind)
-            {
-                return statusIcons[i].sprite;
-            }
-        }
-
-        Debug.LogError($"상태 아이콘이 없는 종류: {kind}", this);
-        return null;
     }
 
     private static int CountDigits(int value)
