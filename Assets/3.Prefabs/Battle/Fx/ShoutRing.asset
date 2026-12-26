@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54da95c1a2dfa37449595615347e07c2, type: 3}
+  m_Name: ShoutRing
+  m_EditorClassIdentifier: Assembly-CSharp::FxSheet
+  frames:
+  - {fileID: -3921991061330623962, guid: 325bcb6673458ab41bf2c3daadd68749, type: 3}
+  - {fileID: -1316878638916112000, guid: 325bcb6673458ab41bf2c3daadd68749, type: 3}
+  - {fileID: -5153716773311821702, guid: 325bcb6673458ab41bf2c3daadd68749, type: 3}
+  - {fileID: 4928553241119745287, guid: 325bcb6673458ab41bf2c3daadd68749, type: 3}
+  - {fileID: 7579977371578173362, guid: 325bcb6673458ab41bf2c3daadd68749, type: 3}
+  - {fileID: 4600775645447516594, guid: 325bcb6673458ab41bf2c3daadd68749, type: 3}
+  - {fileID: -6335256009455913407, guid: 325bcb6673458ab41bf2c3daadd68749, type: 3}
+  - {fileID: -4027790894881079203, guid: 325bcb6673458ab41bf2c3daadd68749, type: 3}
+  - {fileID: -5042141428628639790, guid: 325bcb6673458ab41bf2c3daadd68749, type: 3}
+  - {fileID: 3733114715380763857, guid: 325bcb6673458ab41bf2c3daadd68749, type: 3}
+  - {fileID: -7779943957817503703, guid: 325bcb6673458ab41bf2c3daadd68749, type: 3}
+  - {fileID: 8830593647148709790, guid: 325bcb6673458ab41bf2c3daadd68749, type: 3}
+  - {fileID: 1774153791093796243, guid: 325bcb6673458ab41bf2c3daadd68749, type: 3}
+  - {fileID: 6695216673443338847, guid: 325bcb6673458ab41bf2c3daadd68749, type: 3}
+  - {fileID: 6879814967470327731, guid: 325bcb6673458ab41bf2c3daadd68749, type: 3}
+  - {fileID: -835048902759579091, guid: 325bcb6673458ab41bf2c3daadd68749, type: 3}
+  - {fileID: -8551683504277791593, guid: 325bcb6673458ab41bf2c3daadd68749, type: 3}
+  framesPerSecond: 24

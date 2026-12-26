@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54da95c1a2dfa37449595615347e07c2, type: 3}
+  m_Name: ArcaneHit
+  m_EditorClassIdentifier: Assembly-CSharp::FxSheet
+  frames:
+  - {fileID: -2778398576638337054, guid: fab7ebd483eac2c46a8912d27a9a7193, type: 3}
+  - {fileID: -1306603161297165934, guid: fab7ebd483eac2c46a8912d27a9a7193, type: 3}
+  - {fileID: -4572617043965232424, guid: fab7ebd483eac2c46a8912d27a9a7193, type: 3}
+  - {fileID: 2701448943042310808, guid: fab7ebd483eac2c46a8912d27a9a7193, type: 3}
+  - {fileID: 2156799633705837958, guid: fab7ebd483eac2c46a8912d27a9a7193, type: 3}
+  - {fileID: -4055183920240711804, guid: fab7ebd483eac2c46a8912d27a9a7193, type: 3}
+  - {fileID: 2162815525805413156, guid: fab7ebd483eac2c46a8912d27a9a7193, type: 3}
+  - {fileID: 8454327076802076437, guid: fab7ebd483eac2c46a8912d27a9a7193, type: 3}
+  - {fileID: -2837228440725128980, guid: fab7ebd483eac2c46a8912d27a9a7193, type: 3}
+  - {fileID: 5636181627907954229, guid: fab7ebd483eac2c46a8912d27a9a7193, type: 3}
+  - {fileID: -4910305486663147934, guid: fab7ebd483eac2c46a8912d27a9a7193, type: 3}
+  - {fileID: -5681578208332570827, guid: fab7ebd483eac2c46a8912d27a9a7193, type: 3}
+  framesPerSecond: 30
