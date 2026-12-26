@@ -11,15 +11,20 @@ public struct BattleUnitData
     [SerializeField] private CombatStats stats;
 
     [Tooltip("비어 있으면 스킬 없음")]
-    [SerializeField] private BattleSkill skill;
+    [SerializeField] private BattleSkill[] skills;
 
     public BattleUnitData(string id, string unitTypeId, string displayName, CombatStats stats, BattleSkill skill)
+        : this(id, unitTypeId, displayName, stats, skill == null ? Array.Empty<BattleSkill>() : new[] { skill })
+    {
+    }
+
+    public BattleUnitData(string id, string unitTypeId, string displayName, CombatStats stats, BattleSkill[] skills)
     {
         this.id = id;
         this.unitTypeId = unitTypeId;
         this.displayName = displayName;
         this.stats = stats;
-        this.skill = skill;
+        this.skills = skills;
     }
 
     public readonly string Id { get { return id; } }
@@ -35,5 +40,11 @@ public struct BattleUnitData
     public readonly int Shield { get { return stats.Shield; } }
     public readonly int MagicAttack { get { return stats.MagicAttack; } }
     public readonly float SkillPower { get { return stats.SkillPower; } }
-    public readonly BattleSkill Skill { get { return skill; } }
+    public readonly BattleSkill Skill { get { return SkillCount > 0 ? skills[0] : null; } }
+    public readonly int SkillCount { get { return skills != null ? skills.Length : 0; } }
+
+    public readonly BattleSkill GetSkill(int index)
+    {
+        return skills[index];
+    }
 }

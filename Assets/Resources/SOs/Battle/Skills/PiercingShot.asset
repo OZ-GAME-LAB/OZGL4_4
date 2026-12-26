@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: PiercingShot
   m_EditorClassIdentifier: Assembly-CSharp::PiercingShot
   cooldown: 3
+  fx: {fileID: 11400000, guid: d18d1e6e9bd52f57146300d2f035d76e, type: 2}
   power: 60

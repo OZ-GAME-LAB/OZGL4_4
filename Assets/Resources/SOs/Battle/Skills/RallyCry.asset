@@ -13,5 +13,7 @@ MonoBehaviour:
   m_Name: RallyCry
   m_EditorClassIdentifier: Assembly-CSharp::RallyCry
   cooldown: 4
+  fx: {fileID: 0}
   shieldAmount: 15
   shieldRounds: 2
+  shieldStatus: {fileID: 11400000, guid: 89bcb3b9e50b6a140975ab9ea0d11059, type: 2}

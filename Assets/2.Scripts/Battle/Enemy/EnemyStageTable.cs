@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "EnemyStageTable", menuName = "Battle/Enemy Stage Table")]
 public class EnemyStageTable : ScriptableObject
 {
     [SerializeField] private EnemyStage[] stages = new EnemyStage[0];

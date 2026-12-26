@@ -50,31 +50,30 @@ public static class EnemyScoring
             guard = CountExposedBackLine(battle, from, at, false) - CountExposedBackLine(battle, from, at, true);
         }
 
-        Consider(behaviour, new EnemyCandidate(WithMove(EnemyAction.Pass(), isMove, from, at), null, 0, teammateReach, guard), ref pick);
+        Consider(behaviour, new EnemyCandidate(WithMove(EnemyAction.Pass(), isMove, from, at), null, null, 0, teammateReach, guard), ref pick);
 
         for (int i = 0; i < CellCount; i++)
         {
             GridPosition cell = GetCell(i);
             if (TryGetTargetAt(battle, at, cell, out BattleUnit target))
             {
-                Consider(behaviour, new EnemyCandidate(WithMove(EnemyAction.Attack(cell), isMove, from, at), target, 0, teammateReach, guard), ref pick);
+                Consider(behaviour, new EnemyCandidate(WithMove(EnemyAction.Attack(cell), isMove, from, at), target, null, 0, teammateReach, guard), ref pick);
             }
         }
 
-        if (unit.Data.Skill == null)
+        for (int skillIndex = 0; skillIndex < unit.Data.SkillCount; skillIndex++)
         {
-            return;
-        }
-
-        for (int i = 0; i < CellCount; i++)
-        {
-            GridPosition cell = GetCell(i);
-            if (battle.CanUseSkillAtFrom(at, cell))
+            for (int i = 0; i < CellCount; i++)
             {
-                // 맞히는 수는 옮기기 전 판으로 센다. 지금 스킬은 시전자 자리와 상관없어 괜찮지만,
-                // 자리에 따라 범위가 바뀌는 우리 편 스킬이 생기면 옮긴 뒤 판으로 세는 IBattleQuery 함수가 필요하다.
-                int hits = battle.CountSkillTargets(cell);
-                Consider(behaviour, new EnemyCandidate(WithMove(EnemyAction.Skill(cell), isMove, from, at), null, hits, teammateReach, guard), ref pick);
+                GridPosition cell = GetCell(i);
+                if (battle.CanUseSkillAtFrom(skillIndex, at, cell))
+                {
+                    // 맞히는 수는 옮기기 전 판으로 센다. 지금 스킬은 시전자 자리와 상관없어 괜찮지만,
+                    // 자리에 따라 범위가 바뀌는 우리 편 스킬이 생기면 옮긴 뒤 판으로 세는 IBattleQuery 함수가 필요하다.
+                    int hits = battle.CountSkillTargets(skillIndex, cell);
+                    EnemyAction action = WithMove(EnemyAction.Skill(skillIndex, cell), isMove, from, at);
+                    Consider(behaviour, new EnemyCandidate(action, battle.GetSkillTarget(skillIndex, cell), unit.Data.GetSkill(skillIndex), hits, teammateReach, guard), ref pick);
+                }
             }
         }
     }

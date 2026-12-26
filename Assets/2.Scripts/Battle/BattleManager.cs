@@ -27,7 +27,9 @@ public class BattleManager : MonoBehaviour
     private Guid roundId; // 배치를 시작한 코어 라운드. 전투 시작·결과를 알릴 때 돌려준다.
     private readonly List<AttackResult> legacyResults = new List<AttackResult>(BattleSkill.MaxAreaSize); // 옛 PlayEnemyTurn 전용
 
+    public event Action BattleStarted;
     public event Action<BattleResult> BattleFinished;
+    public event Action BattleCleared;
 
     public BattleDeployment Deployment { get { return deployment; } }
     public EnemyParty Enemies { get { return enemies; } }
@@ -193,12 +195,43 @@ public class BattleManager : MonoBehaviour
         }
 
         deployment.Lock();
+        ApplyRelicDamage(deployment.DeployedUnits);
         BattleAttack attack = new BattleAttack(damageSettings, unitTraitTable);
         BattleSkillCaster skillCaster = new BattleSkillCaster(damageSettings, unitTraitTable);
         BattleField field = new BattleField(deployment.Grid, deployment.DeployedUnits, enemies.Grid, enemies.Units);
         flow = new BattleFlow(field, attack, skillCaster);
         flow.Finished += OnFlowFinished;
         enemyTurnRunner = new EnemyTurnRunner(flow, enemies);
+        BattleStarted?.Invoke();
+        return true;
+    }
+
+    public bool TryGetBody(BattleUnit unit, out UnitMotionAnimator body)
+    {
+        body = null;
+        if (unit == null || enemies == null)
+        {
+            Debug.LogError("유닛이 없거나 배치 전이라 몸 프리팹을 찾을 수 없음", this);
+            return false;
+        }
+
+        if (unit.Team == BattleTeam.Enemy)
+        {
+            return enemies.TryGetBody(unit, out body);
+        }
+
+        if (!unitTraitTable.TryGetTraits(unit.Data.UnitTypeId, out UnitTraits traits))
+        {
+            return false;
+        }
+
+        if (traits.Body == null)
+        {
+            Debug.LogError($"몸 프리팹이 연결되지 않은 직업: {traits.UnitTypeId}", unitTraitTable);
+            return false;
+        }
+
+        body = traits.Body;
         return true;
     }
 
@@ -233,7 +266,8 @@ public class BattleManager : MonoBehaviour
 
     public void EndBattle()
     {
-        if (flow != null)
+        bool hadBattle = flow != null;
+        if (hadBattle)
         {
             flow.Finished -= OnFlowFinished;
         }
@@ -242,6 +276,10 @@ public class BattleManager : MonoBehaviour
         enemies = null;
         flow = null;
         enemyTurnRunner = null;
+        if (hadBattle)
+        {
+            BattleCleared?.Invoke();
+        }
     }
 
     private void OnFlowFinished(BattleResult result)
@@ -305,6 +343,23 @@ public class BattleManager : MonoBehaviour
         }
 
         return CombatValueCalculator.TryCalculate(unit, combatValueTable, traits.DisplayName, traits.Skill, out data);
+    }
+
+    // 전투 시작 때 가진 골드와 유물로 정하고, 전투가 끝날 때까지 바꾸지 않는다.
+    private void ApplyRelicDamage(IReadOnlyList<BattleUnit> allies)
+    {
+        if (gameManager == null)
+        {
+            return;
+        }
+
+        RunState run = gameManager.State;
+        float dealt = run.AllyDamageDealtMultiplier;
+        float taken = run.AllyDamageTakenMultiplier;
+        for (int i = 0; i < allies.Count; i++)
+        {
+            allies[i].SetDamageMultipliers(dealt, taken);
+        }
     }
 
     private bool HasAllTraits(IReadOnlyList<BattleUnit> units)

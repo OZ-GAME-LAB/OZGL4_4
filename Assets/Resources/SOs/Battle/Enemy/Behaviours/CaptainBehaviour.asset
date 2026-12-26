@@ -15,6 +15,12 @@ MonoBehaviour:
   actWeight: 100000
   skillWeight: -3500
   skillHitWeight: 1000
+  skillWeights:
+  - skill: {fileID: 11400000, guid: 2a7840a982f8a3d4c9c19a9eaf70f0a6, type: 2}
+    weight: 100
+    hitWeight: 0
+    lowHealthWeight: 1
+    bonusTargetWeight: 400
   lowHealthWeight: 1
   backLineWeight: 0
   teammateReachWeight: 100000

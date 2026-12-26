@@ -1,17 +1,11 @@
-public enum UnitStatusKind
-{
-    CounterStance = 0,
-    BonusShield = 1,
-}
-
 public readonly struct UnitStatusEntry
 {
-    public UnitStatusEntry(UnitStatusKind kind, int rounds)
+    public UnitStatusEntry(StatusEffect effect, int rounds)
     {
-        Kind = kind;
+        Effect = effect;
         Rounds = rounds;
     }
 
-    public UnitStatusKind Kind { get; }
+    public StatusEffect Effect { get; }
     public int Rounds { get; }
 }

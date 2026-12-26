@@ -60,13 +60,13 @@ public class EnemyTurnRunner
                 return true;
 
             case EnemyActionType.Skill:
-                if (!flow.CanUseSkillAt(chosen.TargetPosition))
+                if (!flow.CanUseSkillAt(chosen.SkillIndex, chosen.TargetPosition))
                 {
                     Debug.LogError($"{behaviour.name}이(가) 쓸 수 없는 스킬 칸을 골라 차례를 넘김: {chosen}", behaviour);
                     return PassTurn(chosen, out action);
                 }
 
-                flow.UseSkillWithCurrentUnit(chosen.TargetPosition, results);
+                flow.UseSkillWithCurrentUnit(chosen.SkillIndex, chosen.TargetPosition, results);
                 action = chosen;
                 return true;
 

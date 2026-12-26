@@ -1,26 +1,35 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class BattleUnit
 {
+    private const int StartingStatusCapacity = 4;
+
     private readonly BattleUnitData data;
     private readonly BattleTeam team;
+    private readonly List<StatusInstance> statuses = new List<StatusInstance>(StartingStatusCapacity);
     private int currentHealth;
     private int shield; // 기본 쉴드. 라운드마다 다시 채운다(ShieldRefillEffect)
-    private int bonusShield; // 스킬(호령 등)로 받은 쉴드. 다시 채우지 않는다
-    private int bonusShieldRounds; // 받은 쉴드 남은 라운드. 0이면 없음
-    private int skillCooldown;
-    private float counterPercent;
-    private int counterRounds; // 반격 자세 남은 라운드. 0이면 자세가 아님
+    private readonly int[] skillCooldowns;
 
-    // 체력·쉴드(받은 쉴드 포함)·쿨타임·반격 자세가 실제로 바뀌었을 때만 알린다.
+    private int attack;
+    private int magicAttack;
+    private int defense;
+    private int speed;
+    private float critChance;
+    private float damageDealtMultiplier = 1f;
+    private float damageTakenMultiplier = 1f;
+
     public event Action Changed;
 
     public BattleUnit(BattleUnitData data, BattleTeam team)
     {
         this.data = data;
         this.team = team;
+        skillCooldowns = new int[data.SkillCount];
         currentHealth = data.MaxHealth;
+        RecalculateStats();
 
         if (currentHealth <= 0)
         {
@@ -37,17 +46,44 @@ public class BattleUnit
     public BattleTeam Team { get { return team; } }
     public BattleUnitData Data { get { return data; } }
     public int CurrentHealth { get { return currentHealth; } }
-    // 기본 쉴드 + 받은 쉴드. 화면은 이 값만 본다.
-    public int Shield { get { return shield + bonusShield; } }
-    public int BonusShield { get { return bonusShield; } }
-    public int BonusShieldRounds { get { return bonusShieldRounds; } }
     public bool IsDead { get { return currentHealth <= 0; } }
-    public int SkillCooldown { get { return skillCooldown; } }
-    public bool IsSkillReady { get { return skillCooldown == 0; } }
-    public bool IsInCounterStance { get { return counterRounds > 0; } }
-    // 단위: %. 받은 피해의 몇 %를 되받아치는지
-    public float CounterPercent { get { return counterPercent; } }
-    public int CounterRounds { get { return counterRounds; } }
+    public int SkillCooldown { get { return skillCooldowns.Length > 0 ? skillCooldowns[0] : 0; } }
+    public bool IsSkillReady { get { return SkillCooldown == 0; } }
+    public int StatusCount { get { return statuses.Count; } }
+
+    public int Attack { get { return attack; } }
+    public int MagicAttack { get { return magicAttack; } }
+    public int Defense { get { return defense; } }
+    public int Speed { get { return speed; } }
+    public float CritChance { get { return critChance; } }
+    public float DamageDealtMultiplier { get { return damageDealtMultiplier; } }
+    public float DamageTakenMultiplier { get { return damageTakenMultiplier; } }
+
+    public int Shield
+    {
+        get
+        {
+            int total = shield;
+            for (int i = 0; i < statuses.Count; i++)
+            {
+                total += statuses[i].Effect.GetShield(statuses[i]);
+            }
+
+            return total;
+        }
+    }
+
+    public StatusInstance GetStatus(int index)
+    {
+        return statuses[index];
+    }
+
+    public bool TryGetStatus(StatusEffect effect, out StatusInstance status)
+    {
+        int index = IndexOfStatus(effect);
+        status = index >= 0 ? statuses[index] : default;
+        return index >= 0;
+    }
 
     public void TakeDamage(int damage)
     {
@@ -57,24 +93,58 @@ public class BattleUnit
             return;
         }
 
-        // 다시 채워지는 기본 쉴드를 먼저 깎아서, 받은 쉴드가 오래 남게 한다.
         int baseAbsorbed = Mathf.Min(damage, shield);
-        int bonusAbsorbed = Mathf.Min(damage - baseAbsorbed, bonusShield);
-        int healthDamage = damage - baseAbsorbed - bonusAbsorbed;
-        int newHealth = Mathf.Max(currentHealth - healthDamage, 0);
-        bool shieldChanged = baseAbsorbed > 0 || bonusAbsorbed > 0;
-        if (!shieldChanged && newHealth == currentHealth)
+        int remainingDamage = damage - baseAbsorbed;
+        bool statusChanged = false;
+        for (int i = 0; i < statuses.Count && remainingDamage > 0; i++)
+        {
+            StatusInstance status = statuses[i];
+            int before = remainingDamage;
+            remainingDamage = status.Effect.AbsorbDamage(remainingDamage, ref status);
+            if (remainingDamage != before)
+            {
+                statuses[i] = status;
+                statusChanged = true;
+            }
+        }
+
+        int newHealth = Mathf.Max(currentHealth - remainingDamage, 0);
+        if (baseAbsorbed == 0 && !statusChanged && newHealth == currentHealth)
         {
             return; // 피해 0이거나 이미 쓰러진 유닛
         }
 
         shield -= baseAbsorbed;
-        bonusShield -= bonusAbsorbed;
         currentHealth = newHealth;
+        if (statusChanged)
+        {
+            RecalculateStats();
+        }
+
         Changed?.Invoke();
     }
 
-    // 기본 쉴드만 바꾼다. 받은 쉴드는 그대로.
+    // 유물처럼 전투 내내 유지되는 배율. 1이면 그대로, 1.2면 20% 늘어난다.
+    public void SetDamageMultipliers(float dealt, float taken)
+    {
+        if (dealt < 0f || taken < 0f)
+        {
+            Debug.LogError($"피해 배율이 음수: {team} ID {Id}, 주는 피해 {dealt}, 받는 피해 {taken}");
+            return;
+        }
+
+        damageDealtMultiplier = dealt;
+        damageTakenMultiplier = taken;
+    }
+
+    public void OnHitByAttack(BattleUnit attacker, int damage, DamageSettings settings, List<AttackResult> results)
+    {
+        for (int i = 0; i < statuses.Count; i++)
+        {
+            statuses[i].Effect.OnHitByAttack(statuses[i], this, attacker, damage, settings, results);
+        }
+    }
+
     public void SetBaseShield(int amount)
     {
         int newShield = Mathf.Max(amount, 0);
@@ -87,96 +157,147 @@ public class BattleUnit
         Changed?.Invoke();
     }
 
-    // rounds: 받은 라운드를 포함해 몇 라운드 동안인지. 라운드가 시작될 때 BonusShieldEffect가 1씩 줄인다.
-    // 남은 받은 쉴드가 있으면 더하지 않고 새 값으로 바꾼다.
-    public void StartBonusShield(int amount, int rounds)
+    public void AddStatus(StatusEffect effect, float power, int rounds)
     {
-        if (amount <= 0 || rounds <= 0)
+        if (effect == null)
         {
-            Debug.LogError($"받을 쉴드나 지속 라운드가 0 이하: {team} ID {Id}, 쉴드 {amount}, 라운드 {rounds}");
+            Debug.LogError($"걸 상태가 없음(null): {team} ID {Id}");
             return;
         }
 
-        if (amount == bonusShield && rounds == bonusShieldRounds)
+        if (power <= 0f || rounds <= 0)
         {
+            Debug.LogError($"상태 세기나 지속 라운드가 0 이하: {team} ID {Id}, {effect.name}, 세기 {power}, 라운드 {rounds}");
             return;
         }
 
-        bonusShield = amount;
-        bonusShieldRounds = rounds;
+        StatusInstance added = new StatusInstance(effect, power, rounds);
+        int index = IndexOfStatus(effect);
+        if (index < 0)
+        {
+            statuses.Add(added);
+        }
+        else
+        {
+            StatusInstance current = statuses[index];
+            if (Mathf.Approximately(current.Power, power) && current.Rounds == rounds)
+            {
+                return;
+            }
+
+            statuses[index] = added;
+        }
+
+        RecalculateStats();
         Changed?.Invoke();
     }
 
-    public void TickBonusShield()
+    public void TickStatuses()
     {
-        if (bonusShieldRounds == 0)
+        if (statuses.Count == 0)
         {
             return;
         }
 
-        bonusShieldRounds--;
-        if (bonusShieldRounds == 0)
+        for (int i = statuses.Count - 1; i >= 0; i--)
         {
-            bonusShield = 0;
+            int rounds = statuses[i].Rounds - 1;
+            if (rounds <= 0)
+            {
+                statuses.RemoveAt(i);
+            }
+            else
+            {
+                statuses[i] = statuses[i].WithRounds(rounds);
+            }
         }
 
+        RecalculateStats();
         Changed?.Invoke();
     }
 
-    // rounds: 쓴 라운드를 포함해 몇 라운드 동안인지. 라운드가 시작될 때 CounterStanceEffect가 1씩 줄인다.
-    // 이미 자세면 세기·남은 라운드를 새 값으로 바꾼다.
-    public void StartCounterStance(float percent, int rounds)
+    public int GetSkillCooldown(int skillIndex)
     {
-        if (percent <= 0f || rounds <= 0)
-        {
-            Debug.LogError($"반격 세기나 지속 라운드가 0 이하: {team} ID {Id}, 세기 {percent}, 라운드 {rounds}");
-            return;
-        }
-
-        if (Mathf.Approximately(percent, counterPercent) && rounds == counterRounds)
-        {
-            return;
-        }
-
-        counterPercent = percent;
-        counterRounds = rounds;
-        Changed?.Invoke();
+        return skillCooldowns[skillIndex];
     }
 
-    public void TickCounterStance()
-    {
-        if (counterRounds == 0)
-        {
-            return;
-        }
-
-        counterRounds--;
-        if (counterRounds == 0)
-        {
-            counterPercent = 0f;
-        }
-
-        Changed?.Invoke();
-    }
-
-    public void StartSkillCooldown(int rounds)
+    public void StartSkillCooldown(int skillIndex, int rounds)
     {
         int newCooldown = Mathf.Max(rounds, 0);
-        if (newCooldown == skillCooldown)
+        if (newCooldown == skillCooldowns[skillIndex])
         {
             return;
         }
 
-        skillCooldown = newCooldown;
+        skillCooldowns[skillIndex] = newCooldown;
         Changed?.Invoke();
     }
 
-    public void TickSkillCooldown()
+    public void TickSkillCooldowns()
     {
-        if (skillCooldown > 0)
+        bool changed = false;
+        for (int i = 0; i < skillCooldowns.Length; i++)
         {
-            skillCooldown--;
+            if (skillCooldowns[i] > 0)
+            {
+                skillCooldowns[i]--;
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
             Changed?.Invoke();
         }
+    }
+
+    private void RecalculateStats()
+    {
+        attack = ApplyStatuses(data.Attack, StatKind.Attack);
+        magicAttack = ApplyStatuses(data.MagicAttack, StatKind.MagicAttack);
+        defense = ApplyStatuses(data.Defense, StatKind.Defense);
+        speed = ApplyStatuses(data.Speed, StatKind.Speed);
+        critChance = Mathf.Max(data.CritChance + SumStatPercent(StatKind.CritChance) + SumStatAmount(StatKind.CritChance), 0f);
+    }
+
+    private int ApplyStatuses(int baseValue, StatKind kind)
+    {
+        float value = baseValue * (100f + SumStatPercent(kind)) / 100f + SumStatAmount(kind);
+        return Mathf.Max(Mathf.FloorToInt(value + 0.5f), 0);
+    }
+
+    private float SumStatPercent(StatKind kind)
+    {
+        float total = 0f;
+        for (int i = 0; i < statuses.Count; i++)
+        {
+            total += statuses[i].Effect.GetStatPercent(kind, statuses[i]);
+        }
+
+        return total;
+    }
+
+    private float SumStatAmount(StatKind kind)
+    {
+        float total = 0f;
+        for (int i = 0; i < statuses.Count; i++)
+        {
+            total += statuses[i].Effect.GetStatAmount(kind, statuses[i]);
+        }
+
+        return total;
+    }
+
+    private int IndexOfStatus(StatusEffect effect)
+    {
+        for (int i = 0; i < statuses.Count; i++)
+        {
+            if (statuses[i].Effect == effect)
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 }

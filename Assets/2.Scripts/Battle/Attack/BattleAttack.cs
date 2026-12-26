@@ -57,7 +57,6 @@ public class BattleAttack
         return true;
     }
 
-    // results 뒤에 더한다: 피해 한 줄, 맞은 유닛이 살아 있고 반격 자세면 반격 한 줄(Target = 공격한 유닛).
     // 쓰러짐 처리는 BattleFlow가 한다.
     public void Attack(BattleUnit attacker, BattleUnit target, List<AttackResult> results)
     {
@@ -66,15 +65,10 @@ public class BattleAttack
         target.TakeDamage(damage);
         results.Add(new AttackResult(target, damage, isCritical));
 
-        bool canCounter = !target.IsDead && target.IsInCounterStance;
-        if (!canCounter)
+        if (!target.IsDead)
         {
-            return;
+            target.OnHitByAttack(attacker, damage, settings, results);
         }
-
-        int counterDamage = DamageCalculator.CalculateCounter(damage, target.CounterPercent, target.Team, settings);
-        attacker.TakeDamage(counterDamage);
-        results.Add(AttackResult.Countered(attacker, counterDamage));
     }
 
     public bool CanAttackFrom(BattleUnit unit, GridPosition position)
