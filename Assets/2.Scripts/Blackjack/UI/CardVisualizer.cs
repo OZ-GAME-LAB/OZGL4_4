@@ -1,6 +1,7 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 
 //블랙잭 세션 도중 화면 상에 표시될 카드
@@ -8,14 +9,17 @@ using UnityEngine;
 public class CardVisualizer : MonoBehaviour
 {
     private CardInstance cardInstance;
-    [SerializeField] TMP_Text cardSuitText;
-    [SerializeField] TMP_Text cardRankText;
+    //[SerializeField] TMP_Text cardSuitText;
+    //[SerializeField] TMP_Text cardRankText;
 
     [Header("카드 뒤집기 연출 시간")]
     [SerializeField] private float flipDuration = 0.2f;
 
     [Header("카드 뒷면")]
     [SerializeField] private GameObject cardClose;
+
+    [Header("카드 앞면")]
+    [SerializeField] private Image image;
 
     private Vector3 originalScale;
 
@@ -24,6 +28,7 @@ public class CardVisualizer : MonoBehaviour
     private void Awake()
     {
         originalScale = transform.localScale;
+        image = GetComponent<Image>();        
     }
 
     //초기화하면서, 동시에 카드의 명칭을 필드에 표기한다.
@@ -48,14 +53,16 @@ public class CardVisualizer : MonoBehaviour
 
         if (cardInstance.isOpened)
         {
-            cardSuitText.text = cardInstance.Data.Suit.ToString();
-            cardRankText.text = cardInstance.Data.Rank.ToString();
+            //cardSuitText.text = cardInstance.Data.Suit.ToString();
+            //cardRankText.text = cardInstance.Data.Rank.ToString();
+            image.sprite = cardInstance.Data.CardFront;
+
             ShowFront();
         }
         else
         {
-            cardSuitText.text = "?";
-            cardRankText.text = "?";
+            //cardSuitText.text = "?";
+            //cardRankText.text = "?";
             ShowBack();
         }
     }

@@ -505,6 +505,7 @@ MonoBehaviour:
   nonePanel: {fileID: 4273804310621500129}
   playerTurnPanel: {fileID: 7696530240941338299}
   resultPanel: {fileID: 3389923690536239138}
+  cardImages: []
 --- !u!1 &1574246890119528090
 GameObject:
   m_ObjectHideFlags: 0

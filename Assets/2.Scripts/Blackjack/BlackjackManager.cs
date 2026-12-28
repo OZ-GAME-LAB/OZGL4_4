@@ -212,8 +212,8 @@ public class BlackjackManager : MonoBehaviour
 
         yield return wait;
 
-        //히트했을 때 21이상이라면 자동으로 Stand.
-        if (deckManager.PlayerHand.CurrentSum >= 21)
+        //히트했을 때 21이상 또는 파이브 카드 찰리라면 자동으로 Stand.
+        if (deckManager.PlayerHand.CurrentSum >= 21 || deckManager.PlayerHand.IsFiveCardCharlie)
         {
             isHit = false;
             PlayerStand();
@@ -353,7 +353,7 @@ public class BlackjackManager : MonoBehaviour
         {
             result = BlackjackResult.PlayerWin;
         }
-        else if (playerHand.IsBlackjack)
+        else if (playerHand.IsBlackjack || playerHand.IsFiveCardCharlie)
         {
             if (dealerHand.IsBlackjack)
             {
@@ -364,7 +364,7 @@ public class BlackjackManager : MonoBehaviour
                 result = BlackjackResult.PSpecialWin;
             }
         }
-        else if (dealerHand.IsBlackjack)
+        else if (dealerHand.IsBlackjack || dealerHand.IsFiveCardCharlie)
         {
             result = BlackjackResult.DSpecialWin;
         }

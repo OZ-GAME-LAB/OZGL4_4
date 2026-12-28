@@ -15,3 +15,4 @@ MonoBehaviour:
   cardID: Heart_4
   suit: 1
   rank: 4
+  cardFront: {fileID: -2016070669, guid: 0477250b621963b499c0c603bed608b1, type: 3}

@@ -1,3 +1,4 @@
+using DG.Tweening;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -116,8 +117,13 @@ public class UIBlackjackManager : MonoBehaviour
             return;
         }
 
-        CardVisualizer copiedPrefab = Instantiate(cardVisualizer, deckPos.anchoredPosition, Quaternion.identity);
+        CardVisualizer copiedPrefab = Instantiate(cardVisualizer, deckPos);
         copiedPrefab.Initialize(cardInstance);
+        RectTransform cardRect = copiedPrefab.GetComponent<RectTransform>();
+
+        //덱 위치에서 생성하고 root로 부모를 이동하되 위치를 유지한다.
+        cardRect.anchoredPosition = Vector2.zero;
+        cardRect.SetParent(deckPos.root, true);
 
         Debug.Log("[UIBlackjackManager] : 생성 및 초기화를 완료했습니다.");
 
@@ -125,20 +131,22 @@ public class UIBlackjackManager : MonoBehaviour
         {
             //이동 메서드
             playerHandList.Add(copiedPrefab.gameObject);
-            copiedPrefab.transform.SetParent(playerHandPos.transform, false);
-            MoveCardToHand(playerHandPos, copiedPrefab, playerHandList);
+            //copiedPrefab.transform.SetParent(playerHandPos.transform, false);
+            //TeleportCardFromDeckToHand(playerHandPos, copiedPrefab, playerHandList);
+            MoveCardToHand(playerHandPos, cardRect, playerHandList);
 
 
-            
         }
         else if(hand == BlackjackManager.Instance.DeckManager.DealerHand)
         {
             //이동 메서드
             dealerHandList.Add(copiedPrefab.gameObject);
-            copiedPrefab.transform.SetParent(dealerHandPos.transform, false);
-            MoveCardToHand(dealerHandPos, copiedPrefab, dealerHandList);
+            //copiedPrefab.transform.SetParent(dealerHandPos.transform, false);
+            //TeleportCardFromDeckToHand(dealerHandPos, copiedPrefab, dealerHandList);
+            MoveCardToHand(dealerHandPos, cardRect, dealerHandList);
 
-            
+
+
         }
         else
         {
@@ -148,9 +156,9 @@ public class UIBlackjackManager : MonoBehaviour
         }
     }
 
-    //카드를 지정한 부모에게 이동시키는 메서드
+    //카드를 지정한 부모에게 텔레포트시키는 테스트용 메서드
     //현 시점에서는 RectTransform을 매개변수로 받을 필요까진 없다. 왜냐하면 이미 부모로 설정해두기 때문이다.
-    private void MoveCardToHand(RectTransform handRect, CardVisualizer card, List<GameObject> targetHandList)
+    private void TeleportCardFromDeckToHand(RectTransform handRect, CardVisualizer card, List<GameObject> targetHandList)
     {
         RectTransform cardRect;
 
@@ -161,6 +169,37 @@ public class UIBlackjackManager : MonoBehaviour
 
         cardRect.anchoredPosition = new Vector2((targetHandList.Count-2) * 150, 0);
 
+    }
+
+    private void MoveCardToHand(RectTransform handRect, RectTransform cardRect, List<GameObject> targetHandList)
+    {
+        if(cardRect == null)
+        {
+            Debug.Log("[UIBlackjackManager] CardRect가 null이므로 이동이 불가합니다.");
+            return;
+        }
+
+        //연출에 필요한 위치값을 계산한다.
+        //배치해둔 딜러 패, 플레이어 패 오브젝트의 Pivot에 따라 위치가 달라질 수 있음에 유의한다.
+        Vector2 targetPos = new Vector2((targetHandList.Count - 2) * 150, handRect.rect.height * (0.5f - handRect.pivot.y)
+);
+
+        //목표 좌표를 월드 좌표로 변환
+        Vector3 targetWorldPos = handRect.TransformPoint(targetPos);
+
+        Vector3 risePos = cardRect.position + new Vector3(0, 150, 0);
+
+        Sequence seq = DOTween.Sequence();
+
+        seq.Append(cardRect.DOMove(risePos, 0.2f)).SetEase(Ease.OutQuad);
+
+        seq.Append(cardRect.DOMove(targetWorldPos, 0.35f)).SetEase(Ease.OutCubic);
+
+        seq.OnComplete(() =>
+        {
+            cardRect.SetParent(handRect, true);
+            //cardRect.anchoredPosition = targetPos;
+        });
     }
 
     //덱매니저의 카드 공개 이벤트를 수신할 메서드
@@ -213,9 +252,5 @@ public class UIBlackjackManager : MonoBehaviour
             dealerHandList.Clear();
 
         }
-    }
-
-    
-
-
+    }   
 }

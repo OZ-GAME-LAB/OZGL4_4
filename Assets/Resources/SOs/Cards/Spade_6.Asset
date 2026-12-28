@@ -15,3 +15,4 @@ MonoBehaviour:
   cardID: Spade_6
   suit: 0
   rank: 6
+  cardFront: {fileID: 62990164, guid: 0477250b621963b499c0c603bed608b1, type: 3}

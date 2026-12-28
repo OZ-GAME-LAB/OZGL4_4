@@ -15,3 +15,4 @@ MonoBehaviour:
   cardID: Diamond_7
   suit: 2
   rank: 7
+  cardFront: {fileID: -807291141, guid: 0477250b621963b499c0c603bed608b1, type: 3}
