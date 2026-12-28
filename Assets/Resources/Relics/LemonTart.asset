@@ -15,6 +15,7 @@ MonoBehaviour:
   relicId: lemon_tart
   displayName: "\uB808\uBAAC \uD0C0\uB974\uD2B8"
   rarity: 0
+  ownershipType: 2
   shopPrice: 30
   effectDescription: "\uCE74\uB4DC\uB85C \uC18C\uD658\uB418\uB294 \uBAA8\uB4E0 \uC720\uB2DB\uC758 \uC9C0\uB2A5\uC774 1 \uC99D\uAC00\uD55C\uB2E4."
   icon: {fileID: 21300006, guid: 4b1dc91b06d14df781ee6a7190a91acd, type: 3}
