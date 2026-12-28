@@ -16,6 +16,11 @@ public class CounterStance : BattleSkill
 
     public override SkillTargetSide TargetSide { get { return SkillTargetSide.Own; } }
 
+    public override string GetDescription(BattleUnit caster)
+    {
+        return string.Format(Description, counterPercent, durationRounds);
+    }
+
     // 자기 칸 하나
     public override int GetArea(GridPosition center, GridPosition[] cells)
     {

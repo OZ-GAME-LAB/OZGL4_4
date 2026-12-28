@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShieldBreaker
   cooldown: 3
   fx: {fileID: 11400000, guid: 61eb36981d0f7b8a3ac7c2e4570f15e8, type: 2}
+  icon: {fileID: 21300000, guid: ae94b13e0e58da048f9cb961bcba9d37, type: 3}
+  displayName: SHIELD BREAKER
+  description: Deal {0} damage, +{1}% vs shields. Defense -{2} ({3}R).
   power: 100
   shieldBonusPercent: 50
   defenseDownAmount: 10

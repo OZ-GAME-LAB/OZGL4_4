@@ -13,7 +13,10 @@ MonoBehaviour:
   m_Name: RallyCrySkill
   m_EditorClassIdentifier: Assembly-CSharp::RallyCry
   cooldown: 4
-  fx: {fileID: 0}
+  fx: {fileID: 11400000, guid: 792dadca43da39e49bd97fbb25598356, type: 2}
+  icon: {fileID: 21300000, guid: d1374f82a7fa4a6f9e51d3137e0ae4be, type: 3}
+  displayName: RALLY CRY
+  description: All allies gain {0} shield ({1}R).
   shieldAmount: 15
   shieldRounds: 2
   shieldStatus: {fileID: 11400000, guid: 89bcb3b9e50b6a140975ab9ea0d11059, type: 2}

@@ -22,6 +22,12 @@ public class ShieldBreaker : BattleSkill
     [Tooltip("걸 방어력 감소 상태 (SOs/Battle/Status)")]
     [SerializeField] private StatChangeStatus defenseDownStatus;
 
+    public override string GetDescription(BattleUnit caster)
+    {
+        int damage = DamageCalculator.PreviewPhysicalSkill(caster, power);
+        return string.Format(Description, damage, shieldBonusPercent, defenseDownAmount, defenseDownRounds);
+    }
+
     public override bool HasBonusAgainst(BattleUnit target)
     {
         return target.Shield > 0;

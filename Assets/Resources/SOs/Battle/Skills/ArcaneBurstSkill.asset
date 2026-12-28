@@ -14,4 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArcaneBurst
   cooldown: 3
   fx: {fileID: 11400000, guid: 2592a4b7a8f0236094acabd315e39617, type: 2}
+  icon: {fileID: 738816877, guid: 97674d34c3046274f9cee23fa0f2aec1, type: 3}
+  displayName: ARCANE BURST
+  description: 'Deal {0} damage to the target
+
+    and the tiles next to it.'
   basePower: 100

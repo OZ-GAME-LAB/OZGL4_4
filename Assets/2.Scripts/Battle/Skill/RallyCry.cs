@@ -19,6 +19,11 @@ public class RallyCry : BattleSkill
 
     public override SkillTargetSide TargetSide { get { return SkillTargetSide.Own; } }
 
+    public override string GetDescription(BattleUnit caster)
+    {
+        return string.Format(Description, shieldAmount, shieldRounds);
+    }
+
     // 우리 판 전부. 가운데 칸과 상관없다.
     public override int GetArea(GridPosition center, GridPosition[] cells)
     {

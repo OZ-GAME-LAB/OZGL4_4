@@ -10,6 +10,11 @@ public class PiercingShot : BattleSkill
     [Min(0)]
     [SerializeField] private float power = 60f;
 
+    public override string GetDescription(BattleUnit caster)
+    {
+        return string.Format(Description, DamageCalculator.PreviewPhysicalSkill(caster, power));
+    }
+
     // 가운데 칸과 같은 높이의 맞은편 열(전열↔후열) 칸
     public override int GetArea(GridPosition center, GridPosition[] cells)
     {

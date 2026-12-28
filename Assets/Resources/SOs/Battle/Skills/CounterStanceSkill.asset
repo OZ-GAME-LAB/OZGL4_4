@@ -13,7 +13,10 @@ MonoBehaviour:
   m_Name: CounterStanceSkill
   m_EditorClassIdentifier: Assembly-CSharp::CounterStance
   cooldown: 3
-  fx: {fileID: 0}
+  fx: {fileID: 11400000, guid: c9bd4d93807d4cd41ad2b1a74285da60, type: 2}
+  icon: {fileID: 21300000, guid: 91ed5dd479434962b82212b99936a302, type: 3}
+  displayName: COUNTER STANCE
+  description: Returns {0}% of basic attack damage taken ({1}R).
   counterPercent: 30
   durationRounds: 2
   stanceStatus: {fileID: 11400000, guid: fd60c85632dccb949b600d808e6c04c2, type: 2}

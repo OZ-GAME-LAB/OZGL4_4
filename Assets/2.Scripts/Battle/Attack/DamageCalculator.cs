@@ -22,18 +22,32 @@ public static class DamageCalculator
         return ApplyDefense(damage, attacker, target, settings);
     }
 
+    // 설명에 보여 줄 피해. 맞는 쪽 방어력과 치명타는 빼고 계산한다.
+    public static int PreviewAttack(BattleUnit attacker)
+    {
+        return RoundForPlayer(attacker.Attack * attacker.DamageDealtMultiplier, attacker.Team);
+    }
+
+    public static int PreviewSkill(BattleUnit caster, float basePower)
+    {
+        return RoundForPlayer(GetSkillDamage(caster, basePower) * caster.DamageDealtMultiplier, caster.Team);
+    }
+
+    public static int PreviewPhysicalSkill(BattleUnit caster, float power)
+    {
+        return RoundForPlayer(GetPhysicalSkillDamage(caster, power) * caster.DamageDealtMultiplier, caster.Team);
+    }
+
     // 스킬 피해: 마법 공격력 × (스킬 기본 위력 + 시전자 스킬 위력)% 뒤 방어를 적용한다. 치명타는 없다.
     public static int CalculateSkill(BattleUnit caster, BattleUnit target, float basePower, DamageSettings settings)
     {
-        float damage = caster.MagicAttack * (basePower + caster.Data.SkillPower) / 100f;
-        return ApplyDefense(damage, caster, target, settings);
+        return ApplyDefense(GetSkillDamage(caster, basePower), caster, target, settings);
     }
 
     // 물리 스킬 피해: 공격력 × 위력% 뒤 방어를 적용한다. 치명타는 없다.
     public static int CalculatePhysicalSkill(BattleUnit caster, BattleUnit target, float power, DamageSettings settings)
     {
-        float damage = caster.Attack * power / 100f;
-        return ApplyDefense(damage, caster, target, settings);
+        return ApplyDefense(GetPhysicalSkillDamage(caster, power), caster, target, settings);
     }
 
     // 반격 피해: 이번에 받은 피해 × 반격 세기%. 방어는 보지 않는다.
@@ -41,6 +55,16 @@ public static class DamageCalculator
     {
         float damage = receivedDamage * counterPercent / 100f;
         return Finish(damage, owner, attacker, settings);
+    }
+
+    private static float GetSkillDamage(BattleUnit caster, float basePower)
+    {
+        return caster.MagicAttack * (basePower + caster.Data.SkillPower) / 100f;
+    }
+
+    private static float GetPhysicalSkillDamage(BattleUnit caster, float power)
+    {
+        return caster.Attack * power / 100f;
     }
 
     private static int ApplyDefense(float damage, BattleUnit attacker, BattleUnit target, DamageSettings settings)
