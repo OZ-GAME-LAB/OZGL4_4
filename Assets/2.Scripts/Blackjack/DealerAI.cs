@@ -98,8 +98,8 @@ public class DealerAI : MonoBehaviour
             if (dealerHand.CurrentSum >= 21)
                 break;
 
-            // 16 이하라면 Hit
-            if (dealerHand.CurrentSum <= autoHitLimit)
+            //21미만이면서 플레이어의 패보다 자신의 패가 낮거나 같을 때에는 무조건 히트한다.
+            if (dealerHand.CurrentSum <= playerHand.CurrentSum)
             {
                 if (BlackjackManager.Instance.DeckManager.Hit(dealerHand) == null)
                     break;

@@ -45,9 +45,10 @@ public class BlackjackManager : MonoBehaviour
 
     //추후에 배팅 기능이 들어갈 때, int형 매개변수도 같이 건네야 할 것
     public event Action<BlackjackResult> BlackjackResultEvent;
-    public BlackjackState CurrentState => currentState;
-    public BlackjackResult CurrentResult => currentResult;
 
+    public event Action<int> BettingChanged;
+    public BlackjackState CurrentState => currentState;
+    public BlackjackResult CurrentResult => currentResult;   
     public DeckManager DeckManager => deckManager;
     public int BettingGold => bettingGold;
 
@@ -294,6 +295,7 @@ public class BlackjackManager : MonoBehaviour
         //2. 차감한 금액만큼 더한다.
         this.bettingGold = this.bettingGold + bettingGold;
         Debug.Log($"[BlackjackManager] : 배팅성공, 현재 소지금 :{gameManager.State.Gold}");
+        BettingChanged?.Invoke(this.bettingGold);
 
     
     }
@@ -335,6 +337,8 @@ public class BlackjackManager : MonoBehaviour
 
         this.bettingGold -= bettingGold;
         Debug.Log($"[BlackjackManager] : 반환성공, 현재 소지금 :{gameManager.State.Gold}");
+        BettingChanged?.Invoke(this.bettingGold);
+
     }
 
     //딜러의 행동이 완료된 뒤 실행되며, 플레이어의 패와 딜러의 패를 비교해서 승자를 가리는 메서드
@@ -489,6 +493,7 @@ public class BlackjackManager : MonoBehaviour
         bettingGold = 0;
         ChangeResult(BlackjackResult.None);
         ChangeState(BlackjackState.None);
+        BettingChanged?.Invoke(bettingGold);
 
     }
 
