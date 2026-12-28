@@ -233,7 +233,7 @@ MonoBehaviour:
   enemyStageTable: {fileID: 11400000, guid: 26b395c4cece4952b5f0ec5955cac884, type: 2}
   gameManager: {fileID: 104589}
   bonusMaxUnits: 0
-  victoryGold: 5
+  victoryGold: 15
 --- !u!114 &104592
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -53,6 +53,7 @@ internal sealed class PlaytestRelicShop
     private int RequiredCardCount => deckEdit != DeckEdit.None ? 1 : pendingCardRelic.Effect is CardRankEffectSO
         ? CardRankRelics.RequiredCardCount : SuitSealRelic.RequiredCardCount;
     private int CardChoiceCount => replacementFaces?.Length ?? eligibleCards.Length;
+    private int RoundsUntilRestock => RoundsPerRestock - (game.State.RoundNumber - 1) % RoundsPerRestock;
     private DeckEdit FocusedDeckEdit => relicIndex == ShopRelics.Length ? DeckEdit.Remove : DeckEdit.Change;
     private int RerollIndex => ShopRelics.Length + 2;
 
@@ -343,11 +344,13 @@ internal sealed class PlaytestRelicShop
     {
         RelicDataSO[] stock = ShopRelics;
         const float gap = 6f;
-        float actionWidth = Mathf.Min(555f, body.width);
-        float buttonWidth = (actionWidth - 2f * gap) / 3f;
+        float actionWidth = Mathf.Min(685f, body.width);
+        float restockWidth = Mathf.Min(138f, actionWidth * 0.23f);
+        float buttonWidth = (actionWidth - restockWidth - 3f * gap) / 3f;
         var remove = new Rect(body.center.x - actionWidth / 2f, body.yMax - 32, buttonWidth, 32);
         var change = new Rect(remove.xMax + gap, remove.y, buttonWidth, remove.height);
         var reroll = new Rect(change.xMax + gap, remove.y, buttonWidth, remove.height);
+        var restock = new Rect(reroll.xMax + gap, reroll.y, restockWidth, reroll.height);
         Rect display = Rect.MinMaxRect(body.x, body.y, body.xMax, remove.y - 12);
 
         Vector2 mouse = Event.current.mousePosition;
@@ -373,6 +376,10 @@ internal sealed class PlaytestRelicShop
             relicIndex == RerollIndex ? primaryStyle : buttonStyle))
             RerollOffers();
         if (relicIndex == RerollIndex) PlaytestMenuSkin.DrawFocus(reroll);
+        int rounds = RoundsUntilRestock;
+        CoreRoundFlowDemo.DrawBattlePanel(restock, plaque, border);
+        DrawColoredLabel(restock, $"Free restock\nin {rounds} {(rounds == 1 ? "round" : "rounds")}",
+            offerPrice, rounds == 1 ? gold : muted);
 
         if (Event.current.type != EventType.Repaint || relicToConfirm != null) return;
         if (hovered != null)
