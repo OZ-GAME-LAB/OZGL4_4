@@ -13,4 +13,10 @@ public class FxSheet : ScriptableObject
         int index = (int)(time * framesPerSecond);
         return index < frames.Length ? frames[index] : null;
     }
+
+    public Sprite GetLoopFrame(float time)
+    {
+        int index = (int)(time * framesPerSecond);
+        return frames[index % frames.Length];
+    }
 }

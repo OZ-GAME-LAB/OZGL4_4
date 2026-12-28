@@ -12,7 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e9f0d0a93f7fc94d812e2a0f677c8a5, type: 3}
   m_Name: PiercingShotFx
   m_EditorClassIdentifier: Assembly-CSharp::ActionFx
-  hitDelay: 0.45
+  motion: 5
+  hitDelay: 0.7
+  targetInterval: 0
+  minSeconds: 0
+  casterFx: {fileID: 11400000, guid: db80e7284513b104ca59ac20db047111, type: 2}
+  casterFxDelay: 0.12
+  casterFxOffset: {x: 0, y: 0}
   targetFx: {fileID: 0}
   targetFxLead: 0
   targetFxOffset: {x: 0, y: 0}
+  hidesHitSpark: 0
+  projectile: {fileID: 11400000, guid: 69b5fcdc69e6df2489011f3de73dcfc4, type: 2}
+  projectileSpeed: 14
+  launchOffset: {x: 0.4, y: 0.3}
+  hitHeight: 0.3
+  flyPastDistance: 1.5

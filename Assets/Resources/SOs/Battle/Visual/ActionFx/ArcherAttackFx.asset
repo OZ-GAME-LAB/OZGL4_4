@@ -12,7 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e9f0d0a93f7fc94d812e2a0f677c8a5, type: 3}
   m_Name: ArcherAttackFx
   m_EditorClassIdentifier: Assembly-CSharp::ActionFx
+  motion: 4
   hitDelay: 0.55
+  targetInterval: 0
+  minSeconds: 0
+  casterFx: {fileID: 0}
+  casterFxDelay: 0
+  casterFxOffset: {x: 0, y: 0}
   targetFx: {fileID: 0}
   targetFxLead: 0
   targetFxOffset: {x: 0, y: 0}
+  hidesHitSpark: 0
+  projectile: {fileID: 11400000, guid: 9d14ce2d051026a4c9c1e67bfd14e8f7, type: 2}
+  projectileSpeed: 16
+  launchOffset: {x: 0.35, y: 0.275}
+  hitHeight: 0.3
+  flyPastDistance: 0
