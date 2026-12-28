@@ -3,7 +3,7 @@ using UnityEngine;
 
 // 호령: 우리 판에 있는 동료 모두(자기 포함)에게 쉴드를 준다. 쓰러진 유닛은 판에서 이미 빠져 있다.
 // 맞으면 기본 쉴드부터 깎인다(BattleUnit.TakeDamage).
-[CreateAssetMenu(fileName = "RallyCry", menuName = "Battle/Skills/Rally Cry")]
+[CreateAssetMenu(fileName = "RallyCrySkill", menuName = "Battle/Skills/Rally Cry")]
 public class RallyCry : BattleSkill
 {
     [Tooltip("동료마다 주는 쉴드")]

@@ -3,7 +3,7 @@ using UnityEngine;
 
 // 관통 사격: 겨눈 칸과 같은 높이의 맞은편 열 칸까지 한 번에 맞힌다(공격력 기반 물리 스킬).
 // 피해는 DamageCalculator.CalculatePhysicalSkill이 계산한다.
-[CreateAssetMenu(fileName = "PiercingShot", menuName = "Battle/Skills/Piercing Shot")]
+[CreateAssetMenu(fileName = "PiercingShotSkill", menuName = "Battle/Skills/Piercing Shot")]
 public class PiercingShot : BattleSkill
 {
     [Tooltip("단위: %. 맞는 칸마다 피해 = 공격력 × 이 값 ÷ 100, 그 뒤 방어 적용")]

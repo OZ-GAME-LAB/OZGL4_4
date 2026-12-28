@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 방패 부수기: 한 명을 때리고 방어력을 낮춘다. 때리기 직전에 쉴드가 남아 있으면 더 아프다.
-[CreateAssetMenu(fileName = "ShieldBreaker", menuName = "Battle/Skills/Shield Breaker")]
+[CreateAssetMenu(fileName = "ShieldBreakerSkill", menuName = "Battle/Skills/Shield Breaker")]
 public class ShieldBreaker : BattleSkill
 {
     [Tooltip("단위: %. 피해 = 공격력 × 이 값 ÷ 100, 그 뒤 방어 적용")]
