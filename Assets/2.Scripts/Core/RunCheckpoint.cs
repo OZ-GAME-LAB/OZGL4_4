@@ -21,6 +21,12 @@ internal sealed class RunCheckpoint
     public int gold;
     public bool stageWon;
     public string[] cardIds;
+    public int[] activeCardIndices;
+    public int relicStockCycle;
+    public string[] relicStockIds;
+    public int relicRerolls;
+    public int cardRemovals;
+    public int cardChanges;
     public RelicPurchase[] relics;
     public int[] aceCardIndices;
     public UnitEntry[] units;

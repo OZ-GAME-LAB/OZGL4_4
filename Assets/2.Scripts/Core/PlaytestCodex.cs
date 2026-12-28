@@ -43,19 +43,21 @@ internal sealed class PlaytestCodex
         scroll = Vector2.zero;
     }
 
-    internal void Navigate(Vector2Int direction)
+    internal bool Navigate(Vector2Int direction)
     {
-        SelectTab(tabIndex + direction.x);
+        bool tabChanged = SelectTab(tabIndex + direction.x);
         scroll.y = Mathf.Max(0, scroll.y + direction.y * 64f);
+        return tabChanged;
     }
 
-    private void SelectTab(int index)
+    private bool SelectTab(int index)
     {
         index = Mathf.Clamp(index, 0, tabs.Length - 1);
-        if (index == tabIndex) return;
+        if (index == tabIndex) return false;
 
         tabIndex = index;
         scroll = Vector2.zero;
+        return true;
     }
 
     internal bool Draw(Font font, PlaytestCardArt cardArt, PlaytestMenuSkin skin)
@@ -173,7 +175,7 @@ internal sealed class PlaytestCodex
     private static string SkillText(BattleSkill skill) =>
         skill == null ? "" : $"\n스킬: {skill.name} · 재사용 대기 {skill.Cooldown} 라운드";
 
-    private static void DrawRelicIcon(Rect area, Sprite sprite)
+    internal static void DrawRelicIcon(Rect area, Sprite sprite)
     {
         if (sprite.packed || sprite.texture == null)
         {
