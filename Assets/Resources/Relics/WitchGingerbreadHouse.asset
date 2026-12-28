@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b321497bf2db43b5a6a04990300f1f9c, type: 3}
+  m_Name: WitchGingerbreadHouse
+  m_EditorClassIdentifier: Assembly-CSharp::BlackjackRoguelike.Relics.RelicDataSO
+  relicId: witch_gingerbread_house
+  displayName: "마녀의 과자집"
+  icon: {fileID: 21300000, guid: 57cfe014be224054ae7a67fd826fcb3b, type: 3}
+  rarity: 3
+  ownershipType: 0
+  shopPrice: 150
+  effectDescription: "블랙잭에서 승리할 때마다 딸기 조각 케이크, 블루베리 파르페, 피스타치오 마카롱, 레몬 타르트 중 하나를 무작위로 획득한다."
+  effect: {fileID: 11400000, guid: 71776a53f3b442dca7c2d4bf4bafb129, type: 2}

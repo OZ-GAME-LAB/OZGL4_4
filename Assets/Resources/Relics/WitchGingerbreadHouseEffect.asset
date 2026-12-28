@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d68d157efd584f24bfa331380cce5614, type: 3}
+  m_Name: WitchGingerbreadHouseEffect
+  m_EditorClassIdentifier: Assembly-CSharp::BlackjackRoguelike.Relics.BlackjackWinRewardEffectSO
+  rewards:
+  - {fileID: 11400000, guid: 296aaef2fae74d6b936e2ef987a139eb, type: 2}
+  - {fileID: 11400000, guid: 214e73f6043e4881a2c5f2fdf820879d, type: 2}
+  - {fileID: 11400000, guid: 5c2187785cf0471aa8b4c6d0cf5e3f51, type: 2}
+  - {fileID: 11400000, guid: 88cf3529efe24fafb805d849b7ac0df6, type: 2}

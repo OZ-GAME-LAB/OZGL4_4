@@ -47,17 +47,17 @@ namespace BlackjackRoguelike.Relics
             RecordResult(roundId, QuestRelicGoal.RoundVictory, won, ownedRelics, onDestroyed);
 
         // 무승부는 null로 전달한다.
-        public void RecordBlackjackResult(Guid roundId, bool? won, IList<RelicDataSO> ownedRelics,
+        public bool RecordBlackjackResult(Guid roundId, bool? won, IList<RelicDataSO> ownedRelics,
             Action<string> onDestroyed = null) =>
             RecordResult(roundId, QuestRelicGoal.BlackjackVictory, won, ownedRelics, onDestroyed);
 
-        private void RecordResult(Guid roundId, QuestRelicGoal goal, bool? won, IList<RelicDataSO> ownedRelics,
+        private bool RecordResult(Guid roundId, QuestRelicGoal goal, bool? won, IList<RelicDataSO> ownedRelics,
             Action<string> onDestroyed)
         {
             if (ownedRelics == null)
                 throw new ArgumentNullException(nameof(ownedRelics));
             if (roundId == Guid.Empty || !resolvedResults.Add((roundId, goal)) || !won.HasValue)
-                return;
+                return false;
 
             for (int index = ownedRelics.Count - 1; index >= 0; index--)
             {
@@ -89,6 +89,8 @@ namespace BlackjackRoguelike.Relics
                 ownedRelics[index] = reward;
                 pendingAceLimit = Math.Max(pendingAceLimit, rewardEffect.AceConversionLimit);
             }
+
+            return true;
         }
 
         public Rank GetEffectiveRank(CardInstance card) => CardRanks.GetEffectiveRank(card);
