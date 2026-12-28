@@ -15,6 +15,7 @@ MonoBehaviour:
   relicId: pistachio_macaron
   displayName: "\uD53C\uC2A4\uD0C0\uCE58\uC624 \uB9C8\uCE74\uB871"
   rarity: 0
+  ownershipType: 2
   shopPrice: 30
   effectDescription: "\uCE74\uB4DC\uB85C \uC18C\uD658\uB418\uB294 \uBAA8\uB4E0 \uC720\uB2DB\uC758 \uD589\uC6B4\uC774 1 \uC99D\uAC00\uD55C\uB2E4."
   icon: {fileID: 21300004, guid: 4b1dc91b06d14df781ee6a7190a91acd, type: 3}

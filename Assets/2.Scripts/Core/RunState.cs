@@ -8,6 +8,7 @@ public sealed class RunState
 {
     private readonly List<OwnedUnit> ownedUnits = new List<OwnedUnit>();
     private readonly List<RelicDataSO> ownedRelics = new List<RelicDataSO>();
+    private readonly Dictionary<string, int> relicStacks = new(StringComparer.Ordinal);
     private readonly List<RunCheckpoint.RelicPurchase> relicPurchases = new();
     private readonly SuitSealRelic suitSeals = new SuitSealRelic();
     private readonly QuestRelicRun questRelics = new QuestRelicRun();
@@ -110,7 +111,7 @@ public sealed class RunState
             if (matches.Count() != 1) return false;
             RelicDataSO relic = matches.First();
             var cards = purchase.cardIndices.Select(index => restored.PlayerDeck[index]).ToArray();
-            if (restored.OwnsRelic(relic) || !restored.TryApplyRelic(relic, cards)) return false;
+            if (!restored.CanAcquireRelic(relic) || !restored.TryApplyRelic(relic, cards)) return false;
 
             RelicDataSO activeRelic = relic;
             if (relic.Effect is QuestRelicEffectSO)
@@ -123,8 +124,7 @@ public sealed class RunState
                 return false;
             }
 
-            restored.ownedRelics.Add(activeRelic);
-            restored.relicPurchases.Add(purchase);
+            restored.RecordRelicPurchase(activeRelic, purchase);
         }
 
         if (!restored.TryRestoreAceConversions(checkpoint.aceCardIndices ?? Array.Empty<int>())) return false;
@@ -220,6 +220,17 @@ public sealed class RunState
     public bool OwnsRelic(RelicDataSO relic) =>
         relic != null && ownedRelics.Exists(owned => owned.RelicId == relic.RelicId);
 
+    public int GetRelicCount(RelicDataSO relic)
+    {
+        if (relic == null || string.IsNullOrWhiteSpace(relic.RelicId)) return 0;
+        if (relicStacks.TryGetValue(relic.RelicId, out int count)) return count;
+        return OwnsRelic(relic) ? 1 : 0;
+    }
+
+    internal bool CanAcquireRelic(RelicDataSO relic) =>
+        relic != null && !string.IsNullOrWhiteSpace(relic.RelicId) && !IsQuestCompleted(relic)
+        && (relic.OwnershipType != RelicOwnershipType.PermanentUnique || !OwnsRelic(relic));
+
     internal int GetQuestProgress(RelicDataSO relic) => questRelics.GetProgress(relic);
 
     internal bool IsQuestCompleted(RelicDataSO relic) =>
@@ -269,8 +280,7 @@ public sealed class RunState
 
     internal bool TryBuyRelic(RelicDataSO relic, IReadOnlyList<CardInstance> selectedCards)
     {
-        if (relic == null || string.IsNullOrWhiteSpace(relic.RelicId) || OwnsRelic(relic)
-            || relic.ShopPrice < 0 || relic.ShopPrice > Gold)
+        if (!CanAcquireRelic(relic) || relic.ShopPrice < 0 || relic.ShopPrice > Gold)
         {
             return false;
         }
@@ -288,9 +298,34 @@ public sealed class RunState
         }
 
         Gold -= relic.ShopPrice;
-        ownedRelics.Add(relic);
-        relicPurchases.Add(new RunCheckpoint.RelicPurchase { relicId = relic.RelicId, cardIndices = affectedCards });
+        RecordRelicPurchase(relic, new RunCheckpoint.RelicPurchase { relicId = relic.RelicId, cardIndices = affectedCards });
         return true;
+    }
+
+    private void RecordRelicPurchase(RelicDataSO relic, RunCheckpoint.RelicPurchase purchase)
+    {
+        // 일회성 유물도 카드 변경을 구매 순서대로 복원할 수 있도록 기록한다.
+        relicPurchases.Add(purchase);
+        if (relic.OwnershipType == RelicOwnershipType.OneTime) return;
+
+        if (relic.OwnershipType == RelicOwnershipType.PermanentStackable)
+        {
+            relicStacks.TryGetValue(relic.RelicId, out int count);
+            relicStacks[relic.RelicId] = count + 1;
+            if (count > 0) return;
+        }
+
+        ownedRelics.Add(relic);
+    }
+
+    // 보유 목록에는 종류별로 한 번만 표시하고 소환 효과는 보유 개수만큼 적용한다.
+    private IEnumerable<RelicDataSO> GetSummonRelics()
+    {
+        foreach (RelicDataSO relic in ownedRelics)
+        {
+            int count = relicStacks.TryGetValue(relic.RelicId, out int stacks) ? stacks : 1;
+            for (int i = 0; i < count; i++) yield return relic;
+        }
     }
 
     private bool TryApplyRelic(RelicDataSO relic, IReadOnlyList<CardInstance> selectedCards) => relic.Effect switch
@@ -309,7 +344,7 @@ public sealed class RunState
     {
         try
         {
-            stat = OwnedUnit.PreviewPrimaryStat(card, SummonStatRelics.CalculateBonus(card, ownedRelics));
+            stat = OwnedUnit.PreviewPrimaryStat(card, SummonStatRelics.CalculateBonus(card, GetSummonRelics()));
             return true;
         }
         catch (OverflowException)
@@ -336,7 +371,7 @@ public sealed class RunState
 
             try
             {
-                SummonStatBonus bonus = SummonStatRelics.CalculateBonus(card, ownedRelics);
+                SummonStatBonus bonus = SummonStatRelics.CalculateBonus(card, GetSummonRelics());
                 summonedUnits.Add(new OwnedUnit(card, bonus));
             }
             catch (OverflowException)
