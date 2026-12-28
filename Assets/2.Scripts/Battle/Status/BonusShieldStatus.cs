@@ -9,13 +9,14 @@ public class BonusShieldStatus : StatusEffect
 
     public override int AbsorbDamage(int damage, ref StatusInstance status)
     {
-        int absorbed = Mathf.Min(damage, GetShield(status));
+        int shield = GetShield(status);
+        int absorbed = Mathf.Min(damage, shield);
         if (absorbed <= 0)
         {
             return damage;
         }
 
-        status = status.WithPower(status.Power - absorbed);
+        status = status.WithPower(shield - absorbed);
         return damage - absorbed;
     }
 }
