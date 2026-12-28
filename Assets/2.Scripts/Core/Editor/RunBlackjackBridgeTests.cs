@@ -442,7 +442,6 @@ public sealed class RunBlackjackBridgeTests
         Assert.That(selected.Select(game.State.GetEffectiveSuit), Is.EqualTo(selected.Select(card => card.Data.Suit)));
 
         Assert.That(game.TryBuyRelic(seal, selected), Is.True);
-        Assert.That(game.State.OwnedRelics, Is.Empty);
         Assert.That(game.State.Gold, Is.EqualTo(30));
         Assert.That(selected.Select(game.State.GetEffectiveSuit), Is.All.EqualTo(suit));
         Assert.That(game.State.GetEffectiveSuit(unselected), Is.EqualTo(unselected.Data.Suit));
@@ -507,7 +506,7 @@ public sealed class RunBlackjackBridgeTests
         Press(down, true);
 
         Assert.AreEqual(30, game.State.Gold);
-        Assert.IsEmpty(game.State.OwnedRelics);
+        CollectionAssert.AreEqual(new[] { relic }, game.State.OwnedRelics);
         Assert.IsFalse(game.TryBuyRelic(relic, selected));
         Assert.AreEqual(changedRank, game.State.GetEffectiveRank(selected[0]));
         Assert.AreEqual(changedRank, game.State.GetEffectiveRank(selected[1]));

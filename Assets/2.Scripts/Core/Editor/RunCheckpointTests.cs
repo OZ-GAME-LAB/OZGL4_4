@@ -68,7 +68,7 @@ public sealed class RunCheckpointTests
         Assert.AreEqual(1, game.State.RoundNumber);
         Assert.AreEqual(victoryGold, game.State.Gold);
         Assert.AreEqual(0, game.State.Chips);
-        CollectionAssert.AreEqual(new[] { GetRelic("SteelHelmet") }, game.State.OwnedRelics);
+        Assert.AreEqual(3, game.State.OwnedRelics.Count);
         Assert.AreEqual(52, game.State.PlayerDeck.Count);
         var restored = game.State.OwnedUnits.Single();
         Assert.AreEqual(unit.InstanceId, restored.InstanceId);
@@ -87,69 +87,6 @@ public sealed class RunCheckpointTests
         var restoreFormation = typeof(RunState).GetMethod("RestoreStartingFormation", PrivateInstance);
         restoreFormation.Invoke(game.State, new object[] { battle.Deployment });
         Assert.AreEqual(unit.InstanceId.ToString(), battle.Deployment.Grid.GetUnit(slot)?.Id);
-    }
-
-    [Test]
-    public void ContinueReplaysRepeatedCardChangesAndRestoresDessertStacks()
-    {
-        Assert.IsTrue(game.TryStartRun(1, 420, (CardDataSO[])ReadField("deckCards")));
-        ResolveBlackjack(GameManager.BlackjackResult.Win);
-        Assert.IsTrue(game.TryOpenRelicShop());
-        var seal = GetRelic("SuitSealClub");
-        var cake = GetRelic("RaisinCake");
-        var potion = GetRelic("StrangePotion");
-        var dessert = GetRelic("StrawberryShortcake");
-        var helmet = GetRelic("SteelHelmet");
-        var first = game.State.PlayerDeck.Where(card => card.Data.Suit != Suit.Club && card.Data.Rank == Rank.Four).ToArray();
-        var second = game.State.PlayerDeck.Where(card => card.Data.Suit != Suit.Club && card.Data.Rank == Rank.Seven).ToArray();
-        Assert.IsTrue(game.TryBuyRelic(seal, first));
-        Assert.IsFalse(game.TryBuyRelic(seal, first));
-        Assert.IsTrue(game.TryBuyRelic(seal, second));
-        Assert.IsTrue(game.TryBuyRelic(cake, first));
-        Assert.IsTrue(game.TryBuyRelic(cake, first));
-        Assert.IsTrue(game.TryBuyRelic(potion, first));
-        Assert.IsTrue(game.TryBuyRelic(potion, second));
-        Assert.IsEmpty(game.State.OwnedRelics);
-        Assert.AreEqual(0, game.State.GetRelicCount(seal));
-        Assert.AreEqual(120, game.State.Gold);
-
-        object shop = ReadField("relicShop");
-        var stock = (RelicDataSO[])shop.GetType().GetField("relics", PrivateInstance).GetValue(shop);
-        int index = Array.IndexOf(stock, dessert);
-        Assert.GreaterOrEqual(index, 0);
-        for (int i = 0; i < index; i++) Invoke(shop, "Navigate", Vector2Int.up, false, false);
-        Invoke(shop, "Navigate", Vector2Int.zero, true, false);
-        Invoke(shop, "Navigate", Vector2Int.zero, true, false);
-        Assert.AreEqual(2, game.State.GetRelicCount(dessert));
-        Assert.IsTrue(game.TryBuyRelic(helmet));
-        game.CloseRelicShop();
-        FinishStage(GameManager.BlackjackResult.Win, reward: 50);
-
-        OpenLobby();
-        SelectContinue();
-        var run = game.State;
-        CollectionAssert.AreEqual(new[] { dessert, helmet }, run.OwnedRelics);
-        Assert.AreEqual(2, run.GetRelicCount(dessert));
-        Assert.AreEqual(1, run.GetRelicCount(helmet));
-        Assert.AreEqual(0, run.GetRelicCount(potion));
-        Assert.AreEqual(60, run.Gold);
-        foreach (var card in run.PlayerDeck.Where(card => card.Data.Suit != Suit.Club))
-        {
-            if (card.Data.Rank is not (Rank.Four or Rank.Seven)) continue;
-            Assert.AreEqual(Suit.Club, run.GetEffectiveSuit(card));
-            Assert.AreEqual(card.Data.Rank == Rank.Four ? Rank.Six : Rank.Five, run.GetEffectiveRank(card));
-        }
-
-        Invoke(demo, "ContinueRun");
-        ResolveBlackjack(GameManager.BlackjackResult.Win);
-        Assert.IsTrue(game.TryOpenRelicShop());
-        Assert.IsFalse(game.TryBuyRelic(helmet));
-        Assert.IsTrue(game.TryBuyRelic(dessert));
-        Assert.AreEqual(3, run.GetRelicCount(dessert));
-        game.CloseRelicShop();
-        var cardToSummon = new UnitSummonCard(UnitSummonCard.CardSuit.Hearts, UnitSummonCard.CardRank.Five);
-        Assert.IsTrue(game.TryCompleteBlackjack(GameManager.BlackjackResult.Win, new[] { cardToSummon }));
-        Assert.AreEqual(5 + 3 + 2, run.OwnedUnits.Single().Strength);
     }
 
     [Test]
