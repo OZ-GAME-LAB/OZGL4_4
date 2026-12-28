@@ -1,0 +1,86 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+public class BattleHudButton : MonoBehaviour
+{
+    [Tooltip("None이면 턴 종료처럼 행동을 고르지 않는 버튼")]
+    [SerializeField] private PlayerAction action;
+    [Tooltip("Skill일 때 몇 번째 스킬인지. 0부터")]
+    [Min(0)]
+    [SerializeField] private int skillIndex;
+    [Tooltip("누르는 것과 같은 단축키. None이면 없음")]
+    [SerializeField] private Key hotkey;
+    [SerializeField] private Button button;
+    [SerializeField] private TMP_Text label;
+    [Tooltip("고른 동안만 켜는 표시")]
+    [SerializeField] private GameObject selectedMark;
+    [Tooltip("누를 수 없을 때 어둡게 칠할 그림·글자")]
+    [SerializeField] private Graphic[] dimmedGraphics;
+    [SerializeField] private Color disabledColor = Color.gray;
+
+    private int enabledFrame;
+
+    public event Action<BattleHudButton> Clicked;
+
+    public PlayerAction Action { get { return action; } }
+    public int SkillIndex { get { return skillIndex; } }
+
+    private void OnEnable()
+    {
+        button.onClick.AddListener(OnClick);
+        enabledFrame = Time.frameCount;
+    }
+
+    private void OnDisable()
+    {
+        button.onClick.RemoveListener(OnClick);
+    }
+
+    private void Update()
+    {
+        // 버튼을 띄운 바로 그 키 입력(전투 시작 Space 등)에 이어서 눌리지 않게 한다.
+        if (hotkey == Key.None || !button.interactable || Time.frameCount == enabledFrame)
+        {
+            return;
+        }
+
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard != null && keyboard[hotkey].wasPressedThisFrame)
+        {
+            Clicked?.Invoke(this);
+        }
+    }
+
+    public void Show(bool isInteractable, bool isSelected)
+    {
+        button.interactable = isInteractable;
+        Color tint = isInteractable ? Color.white : disabledColor;
+        for (int i = 0; i < dimmedGraphics.Length; i++)
+        {
+            dimmedGraphics[i].color = tint;
+        }
+
+        selectedMark.SetActive(isSelected);
+    }
+
+    public void SetLabel(string text)
+    {
+        label.SetText(text);
+    }
+
+    public void SetLabel(string format, int number)
+    {
+        label.SetText(format, number);
+    }
+
+    private void OnClick()
+    {
+        // 선택된 채 두면 Enter·Space가 같은 버튼을 또 누른다.
+        EventSystem.current.SetSelectedGameObject(null);
+        Clicked?.Invoke(this);
+    }
+}

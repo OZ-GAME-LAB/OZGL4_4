@@ -11,35 +11,35 @@ public class BattleSkillCaster
         this.traitTable = traitTable;
     }
 
-    public bool CanCast(BattleUnit caster, BattleField field)
+    public bool CanCast(BattleUnit caster, int skillIndex, BattleField field)
     {
         if (caster == null || !field.TryGetPosition(caster, out GridPosition position))
         {
             return false;
         }
 
-        return CanCastFrom(caster, position);
+        return CanCastFrom(caster, skillIndex, position);
     }
 
-    public bool CanTarget(BattleUnit caster, BattleField field, GridPosition center)
+    public bool CanTarget(BattleUnit caster, int skillIndex, BattleField field, GridPosition center)
     {
         if (caster == null || !field.TryGetPosition(caster, out GridPosition position))
         {
             return false;
         }
 
-        return CanTargetFrom(caster, field, position, center);
+        return CanTargetFrom(caster, skillIndex, field, position, center);
     }
 
     // from 칸에 있다고 가정 (적 AI용)
-    public bool CanTargetFrom(BattleUnit caster, BattleField field, GridPosition from, GridPosition center)
+    public bool CanTargetFrom(BattleUnit caster, int skillIndex, BattleField field, GridPosition from, GridPosition center)
     {
-        if (caster == null || !CanCastFrom(caster, from))
+        if (caster == null || !CanCastFrom(caster, skillIndex, from))
         {
             return false;
         }
 
-        BattleSkill skill = caster.Data.Skill;
+        BattleSkill skill = caster.Data.GetSkill(skillIndex);
         if (skill.TargetSide == SkillTargetSide.Own && center != from)
         {
             return false; // 우리 편 스킬의 가운데는 자기 칸뿐
@@ -48,15 +48,14 @@ public class BattleSkillCaster
         return skill.CanTarget(GetTargetGrid(skill, caster, field), center);
     }
 
-    private bool CanCastFrom(BattleUnit caster, GridPosition from)
+    private bool CanCastFrom(BattleUnit caster, int skillIndex, GridPosition from)
     {
-        BattleSkill skill = caster.Data.Skill;
-        if (skill == null)
+        if (!HasSkill(caster, skillIndex))
         {
-            return false; // 스킬이 없음
+            return false;
         }
 
-        if (!caster.IsSkillReady)
+        if (caster.GetSkillCooldown(skillIndex) > 0)
         {
             return false; // 쿨타임 중
         }
@@ -67,28 +66,45 @@ public class BattleSkillCaster
         }
 
         // 우리 편 스킬은 공격이 아니라서 공격 자리 규칙을 보지 않는다.
-        return skill.TargetSide == SkillTargetSide.Own || traits.CanAttackFrom(from.Line);
+        return caster.Data.GetSkill(skillIndex).TargetSide == SkillTargetSide.Own || traits.CanAttackFrom(from.Line);
     }
 
     // 상대 편 스킬이면 맞힐 적 수, 우리 편 스킬이면 받을 동료 수
-    public int CountTargets(BattleUnit caster, BattleField field, GridPosition center)
+    public int CountTargets(BattleUnit caster, int skillIndex, BattleField field, GridPosition center)
     {
-        if (caster == null || caster.Data.Skill == null)
+        if (caster == null || !HasSkill(caster, skillIndex))
         {
             return 0;
         }
 
-        BattleSkill skill = caster.Data.Skill;
+        BattleSkill skill = caster.Data.GetSkill(skillIndex);
         return skill.CountTargets(GetTargetGrid(skill, caster, field), center);
     }
 
+    // 상대 편 스킬이 겨눈 칸의 유닛. 우리 편 스킬이거나 빈 칸이면 null
+    public BattleUnit GetTarget(BattleUnit caster, int skillIndex, BattleField field, GridPosition center)
+    {
+        if (caster == null || !HasSkill(caster, skillIndex) || !BattleGrid.IsInside(center))
+        {
+            return null;
+        }
+
+        BattleSkill skill = caster.Data.GetSkill(skillIndex);
+        return skill.TargetSide == SkillTargetSide.Opponent ? GetTargetGrid(skill, caster, field).GetUnit(center) : null;
+    }
+
     // 결과는 results를 비우고 채운다. 스킬 쪽은 더하기만 하면 된다.
-    public void Cast(BattleUnit caster, BattleField field, GridPosition center, List<AttackResult> results)
+    public void Cast(BattleUnit caster, int skillIndex, BattleField field, GridPosition center, List<AttackResult> results)
     {
         results.Clear();
-        BattleSkill skill = caster.Data.Skill;
+        BattleSkill skill = caster.Data.GetSkill(skillIndex);
         skill.Cast(caster, GetTargetGrid(skill, caster, field), center, damageSettings, results);
-        caster.StartSkillCooldown(skill.Cooldown);
+        caster.StartSkillCooldown(skillIndex, skill.Cooldown);
+    }
+
+    private static bool HasSkill(BattleUnit caster, int skillIndex)
+    {
+        return skillIndex >= 0 && skillIndex < caster.Data.SkillCount;
     }
 
     private static BattleGrid GetTargetGrid(BattleSkill skill, BattleUnit caster, BattleField field)

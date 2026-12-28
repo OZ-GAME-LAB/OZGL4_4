@@ -18,18 +18,22 @@ MonoBehaviour:
     canAttackFromBack: 0
     ignoresFrontUnit: 0
     skill: {fileID: 0}
+    body: {fileID: 7693149461269702839, guid: 372d290701eab0e478cc204b1cf0b1a3, type: 3}
   - unitTypeId: archer
     displayName: "\uAD81\uC218"
     canAttackFromBack: 1
     ignoresFrontUnit: 0
     skill: {fileID: 0}
+    body: {fileID: 1401490554329410781, guid: b4632daf10522334c8c850a47bbddead, type: 3}
   - unitTypeId: mage
     displayName: "\uB9C8\uBC95\uC0AC"
     canAttackFromBack: 1
     ignoresFrontUnit: 0
     skill: {fileID: 11400000, guid: 61a862d8d87c417da24ee76eec9f55ba, type: 2}
+    body: {fileID: 4037964538686556162, guid: f499921aa24e0e64e8bf5a239cea2751, type: 3}
   - unitTypeId: rogue
     displayName: "\uB3C4\uC801"
     canAttackFromBack: 0
     ignoresFrontUnit: 1
     skill: {fileID: 0}
+    body: {fileID: 2271749141496782214, guid: b6835dd45611e954597a4c74475540d4, type: 3}

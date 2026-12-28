@@ -14,12 +14,15 @@ public struct UnitTraits
     [SerializeField] private bool ignoresFrontUnit;
     [Tooltip("이 직업이 처음부터 가진 스킬. 비우면 스킬 없음")]
     [SerializeField] private BattleSkill skill;
+    [Tooltip("몸 프리팹 (Units/Allies)")]
+    [SerializeField] private UnitMotionAnimator body;
 
     public readonly string UnitTypeId { get { return unitTypeId; } }
     public readonly string DisplayName { get { return displayName; } }
     public readonly bool CanAttackFromBack { get { return canAttackFromBack; } }
     public readonly bool IgnoresFrontUnit { get { return ignoresFrontUnit; } }
     public readonly BattleSkill Skill { get { return skill; } }
+    public readonly UnitMotionAnimator Body { get { return body; } }
 
     public readonly bool CanAttackFrom(GridLine line)
     {

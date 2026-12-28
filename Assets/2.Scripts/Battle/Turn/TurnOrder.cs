@@ -85,6 +85,6 @@ public class TurnOrder
 
     private static int CompareSpeed(BattleUnit a, BattleUnit b)
     {
-        return b.Data.Speed.CompareTo(a.Data.Speed);
+        return b.Speed.CompareTo(a.Speed);
     }
 }

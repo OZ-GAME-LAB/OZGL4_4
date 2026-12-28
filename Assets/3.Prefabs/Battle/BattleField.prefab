@@ -59,6 +59,9 @@ MonoBehaviour:
   - {fileID: 1686468396877515703}
   - {fileID: 7687097692796094022}
   - {fileID: 1169692114682459590}
+  clickSize: {x: 1.4, y: 1.4}
+  selectableColor: {r: 1, g: 0.9411765, b: 0.47058824, a: 1}
+  affectedColor: {r: 1, g: 0.47058824, b: 0.19607843, a: 1}
 --- !u!1 &4530186934215695624
 GameObject:
   m_ObjectHideFlags: 0
@@ -118,6 +121,9 @@ MonoBehaviour:
   - {fileID: 2350651979228352363}
   - {fileID: 4408044962082936812}
   - {fileID: 26158203380906122}
+  clickSize: {x: 1.4, y: 1.4}
+  selectableColor: {r: 1, g: 0.9411765, b: 0.47058824, a: 1}
+  affectedColor: {r: 1, g: 0.47058824, b: 0.19607843, a: 1}
 --- !u!1 &7109096443695355814
 GameObject:
   m_ObjectHideFlags: 0
@@ -127,6 +133,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2531305800217665281}
+  - component: {fileID: 1533819680084916409}
+  - component: {fileID: 2082827681067331941}
+  - component: {fileID: 4376457836868784327}
+  - component: {fileID: 5464120363882164162}
   m_Layer: 0
   m_Name: BattleField
   m_TagString: Untagged
@@ -151,6 +161,72 @@ Transform:
   - {fileID: 1958818430742980658}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1533819680084916409
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7109096443695355814}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 197ca548350e7ab498fd10c1ff0e25be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BattleActionDirector
+  hitSheet: {fileID: 11400000, guid: 824fb7b6307d84745b3b898d293ce798, type: 2}
+  fxTable: {fileID: 11400000, guid: 2a12f0b0316c9a04684c1670aeded4d9, type: 2}
+  numberPrefab: {fileID: 1801320936418409281, guid: faefbdd273665bf4ab64c15afd4a5074, type: 3}
+--- !u!114 &2082827681067331941
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7109096443695355814}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15fac104b243e34de108a391de3a7a85, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BattleFieldView
+  battle: {fileID: 0}
+  allyGrid: {fileID: 7636319405967603556}
+  enemyGrid: {fileID: 5356877418586379646}
+  director: {fileID: 1533819680084916409}
+  statusPrefab: {fileID: 2226442403843283743, guid: 7e0ae4848f4a4c647982058740f82eba, type: 3}
+  footOffset: {x: 0, y: -0.38}
+  unitScale: 0.9
+--- !u!114 &4376457836868784327
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7109096443695355814}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35dc0e2f6272f35063206cf9ed4d5ffc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerTurnController
+  battle: {fileID: 0}
+  fieldView: {fileID: 2082827681067331941}
+  allyGrid: {fileID: 7636319405967603556}
+  enemyGrid: {fileID: 5356877418586379646}
+  worldCamera: {fileID: 0}
+--- !u!114 &5464120363882164162
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7109096443695355814}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efc2fbea81212a3368f86ae970995d30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyTurnPlayer
+  battle: {fileID: 0}
+  fieldView: {fileID: 2082827681067331941}
+  delay: 0.3
 --- !u!1001 &107155161066038283
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -205,15 +281,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.b
-      value: 0.72
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.g
-      value: 0.62
+      value: 0.74509805
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.r
-      value: 0.55
+      value: 0.54901963
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -279,15 +355,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.b
-      value: 0.55
+      value: 0.49019608
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.g
-      value: 0.57
+      value: 0.54901963
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.r
-      value: 0.72
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -353,15 +429,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.b
-      value: 0.55
+      value: 0.49019608
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.g
-      value: 0.57
+      value: 0.54901963
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.r
-      value: 0.72
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -427,15 +503,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.b
-      value: 0.55
+      value: 0.49019608
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.g
-      value: 0.57
+      value: 0.54901963
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.r
-      value: 0.72
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -501,15 +577,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.b
-      value: 0.55
+      value: 0.49019608
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.g
-      value: 0.57
+      value: 0.54901963
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.r
-      value: 0.72
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -575,15 +651,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.b
-      value: 0.72
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.g
-      value: 0.62
+      value: 0.74509805
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.r
-      value: 0.55
+      value: 0.54901963
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -649,15 +725,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.b
-      value: 0.72
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.g
-      value: 0.62
+      value: 0.74509805
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.r
-      value: 0.55
+      value: 0.54901963
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -723,15 +799,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.b
-      value: 0.72
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.g
-      value: 0.62
+      value: 0.74509805
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.r
-      value: 0.55
+      value: 0.54901963
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -797,15 +873,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.b
-      value: 0.55
+      value: 0.49019608
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.g
-      value: 0.57
+      value: 0.54901963
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.r
-      value: 0.72
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -871,15 +947,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.b
-      value: 0.72
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.g
-      value: 0.62
+      value: 0.74509805
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.r
-      value: 0.55
+      value: 0.54901963
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -945,15 +1021,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.b
-      value: 0.55
+      value: 0.49019608
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.g
-      value: 0.57
+      value: 0.54901963
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.r
-      value: 0.72
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1019,15 +1095,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.b
-      value: 0.72
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.g
-      value: 0.62
+      value: 0.74509805
       objectReference: {fileID: 0}
     - target: {fileID: 4737718748037025879, guid: ebbaf5c18b4458448996ebad8561b9da, type: 3}
       propertyPath: m_Color.r
-      value: 0.55
+      value: 0.54901963
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

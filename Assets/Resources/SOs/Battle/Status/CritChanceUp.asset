@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa7cba2f0183c8b419c51843c24b2152, type: 3}
+  m_Name: CritChanceUp
+  m_EditorClassIdentifier: Assembly-CSharp::StatChangeStatus
+  icon: {fileID: 21300000, guid: 5734557c0d4f4e66287a49d9da397607, type: 3}
+  loopMotion: 0
+  stat: 4
+  isDecrease: 0
