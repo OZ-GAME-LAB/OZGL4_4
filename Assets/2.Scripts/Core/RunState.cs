@@ -6,8 +6,19 @@ using UnityEngine;
 
 public sealed class RunState
 {
+    internal const int DeckEditLimit = 3;
+    internal const int MinimumDeckSize = 4;
+    private const int CardRemovalBasePrice = 30;
+    private const int CardChangeBasePrice = 50;
+    private const int DeckEditPriceStep = 10;
+    private const int RelicRerollBasePrice = 20;
+    internal const int RelicRerollPriceStep = 10;
+
     private readonly List<OwnedUnit> ownedUnits = new List<OwnedUnit>();
     private readonly List<RelicDataSO> ownedRelics = new List<RelicDataSO>();
+    private readonly List<CardInstance> playerDeck = new();
+    // Keep stable checkpoint indices for cards previously targeted by a relic.
+    private readonly List<CardInstance> savedCards = new();
     private readonly List<RunCheckpoint.RelicPurchase> relicPurchases = new();
     private readonly SuitSealRelic suitSeals = new SuitSealRelic();
     private readonly QuestRelicRun questRelics = new QuestRelicRun();
@@ -27,6 +38,14 @@ public sealed class RunState
     public float AllyDamageDealtMultiplier => (float)QuestRelicBonuses.AllyDamageDealtMultiplier(Gold, OwnedRelics);
 
     internal bool IsRelicShopBlocked => QuestRelicBonuses.BlocksShop(OwnedRelics);
+    internal int RelicStockCycle { get; private set; } = -1;
+    internal IReadOnlyList<string> RelicStockIds { get; private set; } = Array.Empty<string>();
+    internal int RelicRerolls { get; private set; }
+    internal long RelicRerollPrice => RelicRerollBasePrice + (long)RelicRerolls * RelicRerollPriceStep;
+    internal int CardRemovals { get; private set; }
+    internal int CardChanges { get; private set; }
+    internal int CardRemovalPrice => CardRemovalBasePrice + CardRemovals * DeckEditPriceStep;
+    internal int CardChangePrice => CardChangeBasePrice + CardChanges * DeckEditPriceStep;
     internal bool HasPendingAceConversion => questRelics.HasPendingAceConversion;
     internal bool HasBlackjackQuest => ownedRelics.Any(relic =>
         relic.Effect is QuestRelicEffectSO { Goal: QuestRelicGoal.BlackjackVictory });
@@ -39,7 +58,6 @@ public sealed class RunState
         Gold = startingGold;
         OwnedUnits = ownedUnits.AsReadOnly();
         OwnedRelics = ownedRelics.AsReadOnly();
-        var playerDeck = new List<CardInstance>();
         if (deckCards != null)
         {
             foreach (CardDataSO card in deckCards)
@@ -50,6 +68,7 @@ public sealed class RunState
                 }
             }
         }
+        savedCards.AddRange(playerDeck);
         PlayerDeck = playerDeck.AsReadOnly();
     }
 
@@ -59,14 +78,20 @@ public sealed class RunState
         chips = Chips,
         gold = Gold,
         stageWon = stageWon,
-        cardIds = PlayerDeck.Select(card => card.Data.CardID).ToArray(),
+        cardIds = savedCards.Select(card => card.Data.CardID).ToArray(),
+        activeCardIndices = playerDeck.Select(card => savedCards.IndexOf(card)).ToArray(),
+        relicStockCycle = RelicStockCycle,
+        relicStockIds = RelicStockIds.ToArray(),
+        relicRerolls = RelicRerolls,
+        cardRemovals = CardRemovals,
+        cardChanges = CardChanges,
         relics = relicPurchases.Select(purchase => new RunCheckpoint.RelicPurchase
         {
             relicId = purchase.relicId,
             cardIndices = purchase.cardIndices,
             questWins = questRelics.GetProgress(purchase.relicId)
         }).ToArray(),
-        aceCardIndices = aceCardIndices,
+        aceCardIndices = aceCardIndices.Select(index => savedCards.IndexOf(playerDeck[index])).ToArray(),
         units = ownedUnits.Select(unit => unit.CaptureCheckpoint()).ToArray(),
         formation = startingFormation.Select(entry => new RunCheckpoint.FormationEntry
         {
@@ -81,7 +106,9 @@ public sealed class RunState
     {
         state = null;
         if (checkpoint == null || checkpoint.roundNumber < 1 || checkpoint.gold < 0 || checkpoint.chips < 0
-            || (!checkpoint.stageWon && checkpoint.chips == 0) || checkpoint.cardIds is not { Length: >= 4 }
+            || (!checkpoint.stageWon && checkpoint.chips == 0) || checkpoint.cardIds is not { Length: >= MinimumDeckSize }
+            || checkpoint.cardRemovals is < 0 or > DeckEditLimit || checkpoint.cardChanges is < 0 or > DeckEditLimit
+            || checkpoint.relicRerolls < 0
             || checkpoint.relics == null || checkpoint.units == null || checkpoint.formation == null)
         {
             return false;
@@ -95,7 +122,12 @@ public sealed class RunState
             if (matches.Count() != 1) return false;
             deck[i] = matches.First();
         }
-        var restored = new RunState(checkpoint.chips, checkpoint.gold, deck) { RoundNumber = checkpoint.roundNumber };
+        var restored = new RunState(checkpoint.chips, checkpoint.gold, deck)
+        {
+            RoundNumber = checkpoint.roundNumber,
+            CardRemovals = checkpoint.cardRemovals,
+            CardChanges = checkpoint.cardChanges
+        };
 
         var relicsById = Resources.LoadAll<RelicDataSO>("Relics").ToLookup(relic => relic.RelicId, StringComparer.Ordinal);
         foreach (RunCheckpoint.RelicPurchase purchase in checkpoint.relics)
@@ -128,6 +160,22 @@ public sealed class RunState
         }
 
         if (!restored.TryRestoreAceConversions(checkpoint.aceCardIndices ?? Array.Empty<int>())) return false;
+        if (checkpoint.activeCardIndices != null)
+        {
+            int[] active = checkpoint.activeCardIndices;
+            if (active.Length < MinimumDeckSize || active.Distinct().Count() != active.Length
+                || active.Any(index => index < 0 || index >= deck.Length)) return false;
+            restored.playerDeck.Clear();
+            restored.playerDeck.AddRange(active.Select(index => restored.savedCards[index]));
+            restored.aceCardIndices = restored.aceCardIndices
+                .Select(index => restored.playerDeck.IndexOf(restored.savedCards[index]))
+                .Where(index => index >= 0).ToArray();
+        }
+        if (checkpoint.relicStockIds is { Length: > 0 })
+        {
+            restored.SetRelicShopStock(checkpoint.relicStockCycle, checkpoint.relicStockIds);
+            restored.RelicRerolls = checkpoint.relicRerolls;
+        }
 
         var unitIds = new HashSet<string>();
         try
@@ -163,6 +211,61 @@ public sealed class RunState
     public Suit GetEffectiveSuit(CardInstance card) => suitSeals.GetEffectiveSuit(card);
 
     public Rank GetEffectiveRank(CardInstance card) => questRelics.GetEffectiveRank(card);
+
+    internal void SetRelicShopStock(int cycle, IEnumerable<string> relicIds)
+    {
+        if (RelicStockCycle != cycle) RelicRerolls = 0;
+        RelicStockCycle = cycle;
+        RelicStockIds = relicIds.ToArray();
+    }
+
+    internal bool TryRerollRelicShop(IEnumerable<string> relicIds)
+    {
+        long price = RelicRerollPrice;
+        if (RelicStockCycle < 0 || price > Gold) return false;
+
+        string[] stock = relicIds.ToArray();
+        if (!stock.Any(id => !RelicStockIds.Contains(id)) || !TrySpendGold((int)price)) return false;
+
+        RelicStockIds = stock;
+        RelicRerolls++;
+        return true;
+    }
+
+    internal bool CanChangeCard(CardInstance card, Suit suit, Rank rank)
+    {
+        if (card == null || !playerDeck.Contains(card) || !CardDataByFace.ContainsKey((suit, rank))) return false;
+
+        bool changesSuit = suit != GetEffectiveSuit(card);
+        bool changesRank = rank != GetEffectiveRank(card);
+        return changesSuit != changesRank;
+    }
+
+    internal bool TryRemoveShopCard(CardInstance card)
+    {
+        int index = playerDeck.IndexOf(card);
+        if (index < 0 || playerDeck.Count <= MinimumDeckSize || CardRemovals >= DeckEditLimit
+            || !TrySpendGold(CardRemovalPrice)) return false;
+
+        playerDeck.RemoveAt(index);
+        aceCardIndices = aceCardIndices.Where(slot => slot != index).Select(slot => slot > index ? slot - 1 : slot).ToArray();
+        CardRemovals++;
+        return true;
+    }
+
+    internal bool TryChangeShopCard(CardInstance card, Suit suit, Rank rank)
+    {
+        if (CardChanges >= DeckEditLimit || !CanChangeCard(card, suit, rank)
+            || !TrySpendGold(CardChangePrice)) return false;
+
+        int index = playerDeck.IndexOf(card);
+        var replacement = new CardInstance(CardDataByFace[(suit, rank)]);
+        playerDeck[index] = replacement;
+        aceCardIndices = aceCardIndices.Where(slot => slot != index).ToArray();
+        savedCards.Add(replacement);
+        CardChanges++;
+        return true;
+    }
 
     internal bool TryPreviewRankChange(CardInstance card, CardRankEffectSO effect, out Rank changedRank)
     {
@@ -283,8 +386,7 @@ public sealed class RunState
         int[] affectedCards = Array.Empty<int>();
         if (relic.Effect is SuitSealEffectSO or CardRankEffectSO)
         {
-            var deck = PlayerDeck.ToArray();
-            affectedCards = selectedCards.Select(card => Array.IndexOf(deck, card)).ToArray();
+            affectedCards = selectedCards.Select(card => savedCards.IndexOf(card)).ToArray();
         }
 
         Gold -= relic.ShopPrice;
@@ -451,6 +553,8 @@ public sealed class RunState
 
         RoundNumber++;
         Chips = nextChipCount;
+        CardRemovals = 0;
+        CardChanges = 0;
         return true;
     }
 }
