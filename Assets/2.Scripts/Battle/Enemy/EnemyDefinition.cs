@@ -9,6 +9,8 @@ public class EnemyDefinition : ScriptableObject
     [SerializeField] private string unitTypeId;
     [Tooltip("화면에 보일 이름")]
     [SerializeField] private string displayName;
+    [Tooltip("한글 글꼴을 넣기 전까지 전투 화면에 보일 영어 이름")]
+    [SerializeField] private string englishName;
 
     [Header("전투 수치")]
     [SerializeField] private CombatStats stats;
@@ -26,6 +28,7 @@ public class EnemyDefinition : ScriptableObject
     [SerializeField] private UnitMotionAnimator body;
 
     public string UnitTypeId { get { return unitTypeId; } }
+    public string EnglishName { get { return englishName; } }
     public int MaxHealth { get { return stats.MaxHealth; } }
     public EnemyBehaviour Behaviour { get { return behaviour; } }
     public IReadOnlyList<BattleSkill> ExtraSkills { get { return extraSkills; } }

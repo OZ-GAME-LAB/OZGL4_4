@@ -8,6 +8,8 @@ public struct UnitTraits
     [SerializeField] private string unitTypeId;
     [Tooltip("화면에 보일 직업 이름 (예: 전사)")]
     [SerializeField] private string displayName;
+    [Tooltip("한글 글꼴을 넣기 전까지 전투 화면에 보일 영어 이름")]
+    [SerializeField] private string englishName;
     [Tooltip("후열에서도 공격할 수 있다.")]
     [SerializeField] private bool canAttackFromBack;
     [Tooltip("앞의 적이 대신 맞는 규칙을 무시하고 후열을 직접 때린다.")]
@@ -16,13 +18,20 @@ public struct UnitTraits
     [SerializeField] private BattleSkill skill;
     [Tooltip("몸 프리팹 (Units/Allies)")]
     [SerializeField] private UnitMotionAnimator body;
+    [Tooltip("공격 버튼에 보일 무기 그림")]
+    [SerializeField] private Sprite attackIcon;
+    [Tooltip("흡수될 때 바뀌는 카드 앞면")]
+    [SerializeField] private Texture2D absorbCard;
 
     public readonly string UnitTypeId { get { return unitTypeId; } }
     public readonly string DisplayName { get { return displayName; } }
+    public readonly string EnglishName { get { return englishName; } }
     public readonly bool CanAttackFromBack { get { return canAttackFromBack; } }
     public readonly bool IgnoresFrontUnit { get { return ignoresFrontUnit; } }
     public readonly BattleSkill Skill { get { return skill; } }
     public readonly UnitMotionAnimator Body { get { return body; } }
+    public readonly Sprite AttackIcon { get { return attackIcon; } }
+    public readonly Texture2D AbsorbCard { get { return absorbCard; } }
 
     public readonly bool CanAttackFrom(GridLine line)
     {

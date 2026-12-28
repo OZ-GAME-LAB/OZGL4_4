@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
   unitTypeId: rogue
   displayName: "\uACE0\uBE14\uB9B0 \uC554\uC0B4\uC790"
+  englishName: GOBLIN ASSASSIN
   stats:
     maxHealth: 100
     attack: 35
@@ -26,4 +27,5 @@ MonoBehaviour:
     skillPower: 0
   behaviour: {fileID: 11400000, guid: 66d85b1568374e0aa3cab6e64c89091f, type: 2}
   skill: {fileID: 0}
+  extraSkills: []
   body: {fileID: 1100524332457672784, guid: 7bf7332c2dd3610478fec265655a50b5, type: 3}

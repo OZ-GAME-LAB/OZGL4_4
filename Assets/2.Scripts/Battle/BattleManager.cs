@@ -21,12 +21,13 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private int victoryGold;
 
     private BattleDeployment deployment;
+    private IReadOnlyList<OwnedUnit> deployedFrom; // 배치 유닛을 만든 코어 유닛들
     private EnemyParty enemies;
     private BattleFlow flow;
     private EnemyTurnRunner enemyTurnRunner;
     private Guid roundId; // 배치를 시작한 코어 라운드. 전투 시작·결과를 알릴 때 돌려준다.
-    private readonly List<AttackResult> legacyResults = new List<AttackResult>(BattleSkill.MaxAreaSize); // 옛 PlayEnemyTurn 전용
 
+    public event Action DeploymentStarted;
     public event Action BattleStarted;
     public event Action<BattleResult> BattleFinished;
     public event Action BattleCleared;
@@ -34,6 +35,7 @@ public class BattleManager : MonoBehaviour
     public BattleDeployment Deployment { get { return deployment; } }
     public EnemyParty Enemies { get { return enemies; } }
     public BattleFlow Flow { get { return flow; } }
+    public int StageNumber { get; private set; }
 
     public bool CanStartBattle
     {
@@ -141,8 +143,19 @@ public class BattleManager : MonoBehaviour
 
         int maxUnits = deploymentSettings.BaseMaxUnits + extraMaxUnits;
         deployment = new BattleDeployment(ConvertOwnedUnits(ownedUnits), maxUnits);
+        deployedFrom = ownedUnits;
         enemies = createdEnemies;
+        StageNumber = stageNumber;
+        DeploymentStarted?.Invoke();
         return true;
+    }
+
+    public bool CanAbsorb { get { return gameManager != null && gameManager.CanAbsorbUnits; } }
+
+    // 유닛을 합치는 일은 코어가 하고, 결과는 OnUnitAbsorbed로 돌아온다.
+    public bool TryAbsorb(BattleUnit target, BattleUnit material)
+    {
+        return CanAbsorb && gameManager.TryAbsorb(Guid.Parse(target.Id), Guid.Parse(material.Id));
     }
 
     public bool ApplyAbsorption(OwnedUnit updatedUnit, Guid materialId)
@@ -206,6 +219,47 @@ public class BattleManager : MonoBehaviour
         return true;
     }
 
+    // 힘·민첩 같은 주스탯은 코어 유닛에만 있다. 적은 코어 유닛이 없어서 false
+    public bool TryGetOwnedUnit(BattleUnit unit, out OwnedUnit ownedUnit)
+    {
+        ownedUnit = null;
+        if (deployedFrom == null || unit.Team != BattleTeam.Ally || !Guid.TryParse(unit.Id, out Guid id))
+        {
+            return false;
+        }
+
+        for (int i = 0; i < deployedFrom.Count; i++)
+        {
+            if (deployedFrom[i].InstanceId == id)
+            {
+                ownedUnit = deployedFrom[i];
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public bool TryGetStatParts(OwnedUnit unit, out CombatStatParts parts)
+    {
+        return CombatValueCalculator.TryCalculateParts(unit, combatValueTable, out parts);
+    }
+
+    public bool TryGetTraits(BattleUnit unit, out UnitTraits traits)
+    {
+        return unitTraitTable.TryGetTraits(unit.Data.UnitTypeId, out traits);
+    }
+
+    public string GetEnglishName(BattleUnit unit)
+    {
+        if (unit.Team == BattleTeam.Enemy)
+        {
+            return enemies.GetEnglishName(unit);
+        }
+
+        return TryGetTraits(unit, out UnitTraits traits) ? traits.EnglishName : "";
+    }
+
     public bool TryGetBody(BattleUnit unit, out UnitMotionAnimator body)
     {
         body = null;
@@ -256,27 +310,20 @@ public class BattleManager : MonoBehaviour
         return enemyTurnRunner.PlayTurn(out action, results);
     }
 
-    // 옛 모양 (코어 데모용). results는 다음 차례에 덮어씀
-    [Obsolete("PlayEnemyTurn(out action, List<AttackResult> results)를 쓸 것")]
-    public bool PlayEnemyTurn(out EnemyAction action, out IReadOnlyList<AttackResult> results)
-    {
-        results = legacyResults;
-        return PlayEnemyTurn(out action, legacyResults);
-    }
-
     public void EndBattle()
     {
-        bool hadBattle = flow != null;
-        if (hadBattle)
+        bool hadDeployment = deployment != null; // 배치만 하다 끝난 것도 화면을 치워야 한다.
+        if (flow != null)
         {
             flow.Finished -= OnFlowFinished;
         }
 
         deployment = null;
+        deployedFrom = null;
         enemies = null;
         flow = null;
         enemyTurnRunner = null;
-        if (hadBattle)
+        if (hadDeployment)
         {
             BattleCleared?.Invoke();
         }
