@@ -175,7 +175,7 @@ internal sealed class PlaytestCodex
     private static string SkillText(BattleSkill skill) =>
         skill == null ? "" : $"\n스킬: {skill.name} · 재사용 대기 {skill.Cooldown} 라운드";
 
-    private static void DrawRelicIcon(Rect area, Sprite sprite)
+    internal static void DrawRelicIcon(Rect area, Sprite sprite)
     {
         if (sprite.packed || sprite.texture == null)
         {
