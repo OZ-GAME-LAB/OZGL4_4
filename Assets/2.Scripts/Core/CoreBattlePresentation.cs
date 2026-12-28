@@ -38,6 +38,7 @@ internal sealed class CoreBattlePresentation : IDisposable
     private readonly GameObject root;
     private readonly BattleGrid allies;
     private readonly BattleGrid enemies;
+    private readonly CoreSoundEffects sounds;
     private UnitView queuedActor;
     private UnitView attackingView;
     private UnitMotion queuedMotion;
@@ -47,10 +48,12 @@ internal sealed class CoreBattlePresentation : IDisposable
     private float animationTimeout;
 
     internal CoreBattlePresentation(Transform parent, Camera camera, float depth, BattleDeployment deployment,
-        EnemyParty enemyParty, Func<BattleUnit, GameObject> defaultPrefabFor, UnitStatusView hudPrefab)
+        EnemyParty enemyParty, Func<BattleUnit, GameObject> defaultPrefabFor, UnitStatusView hudPrefab,
+        CoreSoundEffects sounds)
     {
         this.camera = camera;
         this.depth = depth;
+        this.sounds = sounds;
         allies = deployment.Grid;
         enemies = enemyParty.Grid;
         root = new GameObject("Core battle units");
@@ -162,10 +165,12 @@ internal sealed class CoreBattlePresentation : IDisposable
         if (queuedActor != null && now >= attackAt)
         {
             queuedActor.Motion.Play(queuedMotion);
+            if (queuedMotion == UnitMotion.Attack || reactions.Count > 0) sounds?.Play(CoreSound.Attack);
             queuedActor = null;
         }
         if (now < impactAt) return;
 
+        bool playedReaction = false;
         for (int i = reactions.Count - 1; i >= 0; i--)
         {
             BattleUnit target = reactions[i].Target;
@@ -175,12 +180,14 @@ internal sealed class CoreBattlePresentation : IDisposable
                 if (defender == attackingView && defender.Motion.IsBusy && now < animationTimeout) continue;
 
                 defender.Motion.Play(target.IsDead ? UnitMotion.Death : UnitMotion.Hit);
+                playedReaction = true;
                 if (target.IsDead) defender.HideAfterDeath = now + MotionTimeout;
                 if (defender == attackingView) animationTimeout = now + MotionTimeout;
                 holdUntil = Mathf.Max(holdUntil, now + ReactionHold);
             }
             reactions.RemoveAt(i);
         }
+        if (playedReaction) sounds?.Play(CoreSound.Impact);
     }
 
     internal void Update(Rect allyArea, Rect enemyArea, BattleUnit selected, bool visible)
