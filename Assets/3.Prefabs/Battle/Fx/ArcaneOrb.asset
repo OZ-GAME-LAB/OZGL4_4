@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54da95c1a2dfa37449595615347e07c2, type: 3}
+  m_Name: ArcaneOrb
+  m_EditorClassIdentifier: Assembly-CSharp::FxSheet
+  frames:
+  - {fileID: 5156834522988441771, guid: 174fe6f6e20132c4391980b89937afbb, type: 3}
+  - {fileID: 432385912428069669, guid: 174fe6f6e20132c4391980b89937afbb, type: 3}
+  - {fileID: -4852479111729797062, guid: 174fe6f6e20132c4391980b89937afbb, type: 3}
+  - {fileID: 345501343803311898, guid: 174fe6f6e20132c4391980b89937afbb, type: 3}
+  - {fileID: 7469750392852150289, guid: 174fe6f6e20132c4391980b89937afbb, type: 3}
+  - {fileID: 8079038632719702305, guid: 174fe6f6e20132c4391980b89937afbb, type: 3}
+  - {fileID: 1894410293012764790, guid: 174fe6f6e20132c4391980b89937afbb, type: 3}
+  - {fileID: -3599510971442584488, guid: 174fe6f6e20132c4391980b89937afbb, type: 3}
+  - {fileID: -5437725109266777070, guid: 174fe6f6e20132c4391980b89937afbb, type: 3}
+  - {fileID: 5825128048966347417, guid: 174fe6f6e20132c4391980b89937afbb, type: 3}
+  framesPerSecond: 30

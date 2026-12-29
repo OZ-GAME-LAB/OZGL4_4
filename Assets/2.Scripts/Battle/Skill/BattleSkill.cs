@@ -12,16 +12,29 @@ public abstract class BattleSkill : ScriptableObject
     [Tooltip("비우면 효과 없이 바로 맞음")]
     [SerializeField] private ActionFx fx;
 
+    [Header("버튼·상태창 설명")]
+    [SerializeField] private Sprite icon;
+    [SerializeField] private string displayName;
+    [Tooltip("{0}, {1} 자리에 들어갈 값은 각 스킬의 GetDescription이 정한다")]
+    [TextArea]
+    [SerializeField] private string description;
+
     private readonly GridPosition[] areaBuffer = new GridPosition[MaxAreaSize]; // 한 번 부를 때만 쓰는 임시 칸. 호출 사이에 값을 남기지 않는다
 
     public int Cooldown { get { return cooldown; } }
     public ActionFx Fx { get { return fx; } }
+    public Sprite Icon { get { return icon; } }
+    public string DisplayName { get { return displayName; } }
+    protected string Description { get { return description; } }
 
     // 우리 편 스킬은 가운데 칸이 늘 시전자 자신의 칸이고, 공격 자리 규칙(전열만 등)을 보지 않는다.
     public virtual SkillTargetSide TargetSide { get { return SkillTargetSide.Opponent; } }
 
     // 피해를 마법 공격력으로 계산하는 스킬이면 true. 화면이 마법 공격력을 보여 줄지 정할 때 본다.
     public virtual bool UsesMagicAttack { get { return false; } }
+
+    // 설명 글에 이 스킬의 값을 끼워 넣는다.
+    public abstract string GetDescription(BattleUnit caster);
 
     // 이 유닛을 맞히면 효과가 더 큰지. 적 AI가 대상을 고를 때 본다.
     public virtual bool HasBonusAgainst(BattleUnit target)
@@ -37,6 +50,12 @@ public abstract class BattleSkill : ScriptableObject
 
     // 시전자 쪽 조건(쿨타임·자리)은 BattleSkillCaster가 본다. 여기서는 겨눈 칸만 본다.
     public abstract bool CanTarget(BattleGrid targetGrid, GridPosition center);
+
+    // 시전자가 from 칸에 있을 때 그 칸을 겨눌 수 있는지. 자리에 따라 겨눌 칸이 달라지는 스킬만 덮어쓴다.
+    public virtual bool CanAimFrom(GridPosition from, GridPosition center)
+    {
+        return true;
+    }
 
     // targetGrid: TargetSide에 맞는 판 (상대 편이면 상대 판, 우리 편이면 우리 판)
     // 유닛마다 일어난 일(피해·쉴드·자세)을 results에 더하기만 한다. 목록은 BattleSkillCaster가 미리 비워 둔다.

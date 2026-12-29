@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
   unitTypeId: mage
   displayName: "\uACE0\uBE14\uB9B0 \uB9C8\uBC95\uC0AC"
+  englishName: GOBLIN MAGE
   stats:
     maxHealth: 60
     attack: 14
@@ -22,8 +23,9 @@ MonoBehaviour:
     critChance: 0
     critDamage: 150
     shield: 0
-    magicAttack: 15
+    magicAttack: 11
     skillPower: 0
   behaviour: {fileID: 11400000, guid: 1b0f5db0aa614e618c64aad85370c482, type: 2}
   skill: {fileID: 11400000, guid: 61a862d8d87c417da24ee76eec9f55ba, type: 2}
+  extraSkills: []
   body: {fileID: 8971873183745485201, guid: 5f06be4b9fdf7e54e829b7240430140f, type: 3}

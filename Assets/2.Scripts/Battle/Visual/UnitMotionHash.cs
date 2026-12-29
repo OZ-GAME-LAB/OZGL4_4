@@ -13,6 +13,7 @@ public static class UnitMotionHash
     private static readonly int skill = Animator.StringToHash("Skill");
     private static readonly int hit = Animator.StringToHash("Hit");
     private static readonly int death = Animator.StringToHash("Death");
+    private static readonly int shout = Animator.StringToHash("Shout");
 
     public static int GetMotion(UnitMotion motion)
     {
@@ -34,6 +35,8 @@ public static class UnitMotionHash
                 return hit;
             case UnitMotion.Death:
                 return death;
+            case UnitMotion.Shout:
+                return shout;
             default:
                 Debug.LogError($"UnitMotionHash에 없는 동작: {motion}");
                 return idle;

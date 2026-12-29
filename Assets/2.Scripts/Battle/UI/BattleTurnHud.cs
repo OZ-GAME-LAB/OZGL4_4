@@ -16,6 +16,10 @@ public class BattleTurnHud : MonoBehaviour
     [Tooltip("앞에서부터 채운다. 두 판의 칸 수만큼 둔다")]
     [SerializeField] private TurnOrderSlot[] slots;
 
+    [Header("라운드 시작")]
+    [SerializeField] private GameObject roundIntroPanel;
+    [SerializeField] private TMP_Text roundIntroLabel;
+
     [Header("승패")]
     [SerializeField] private GameObject resultPanel;
     [SerializeField] private TMP_Text resultLabel;
@@ -40,6 +44,8 @@ public class BattleTurnHud : MonoBehaviour
 
         isSubscribed = true;
         fieldView.TurnShown += OnTurnShown;
+        fieldView.RoundIntroStarted += ShowRoundIntro;
+        fieldView.RoundIntroEnded += HideRoundIntro;
         battle.BattleStarted += HideAll;
         battle.BattleCleared += HideAll;
         if (battle.Flow != null && !fieldView.IsBusy)
@@ -57,6 +63,8 @@ public class BattleTurnHud : MonoBehaviour
 
         isSubscribed = false;
         fieldView.TurnShown -= OnTurnShown;
+        fieldView.RoundIntroStarted -= ShowRoundIntro;
+        fieldView.RoundIntroEnded -= HideRoundIntro;
         battle.BattleStarted -= HideAll;
         battle.BattleCleared -= HideAll;
     }
@@ -88,8 +96,22 @@ public class BattleTurnHud : MonoBehaviour
         Refresh();
     }
 
+    private void ShowRoundIntro()
+    {
+        int round = battle.Flow.Round;
+        roundLabel.SetText("ROUND {0}", round);
+        roundIntroLabel.SetText("ROUND {0}", round);
+        roundIntroPanel.SetActive(true);
+    }
+
+    private void HideRoundIntro()
+    {
+        roundIntroPanel.SetActive(false);
+    }
+
     private void HideAll()
     {
+        HideRoundIntro();
         isResultWaiting = false;
         orderPanel.SetActive(false);
         resultPanel.SetActive(false);

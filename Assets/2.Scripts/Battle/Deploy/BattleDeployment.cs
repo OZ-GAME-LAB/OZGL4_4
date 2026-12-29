@@ -80,6 +80,32 @@ public class BattleDeployment
         return true;
     }
 
+    // 놓지 않은 유닛을, 이미 놓인 유닛과 바꿀 수 있는지
+    public bool CanReplace(BattleUnit unit, GridPosition position)
+    {
+        if (isLocked || !units.Contains(unit) || deployedUnits.Contains(unit))
+        {
+            return false;
+        }
+
+        return BattleGrid.IsInside(position) && grid.GetUnit(position) != null;
+    }
+
+    public bool Replace(BattleUnit unit, GridPosition position)
+    {
+        if (!CanReplace(unit, position))
+        {
+            return false;
+        }
+
+        BattleUnit previous = grid.GetUnit(position);
+        grid.Remove(previous);
+        grid.Place(unit, position);
+        deployedUnits[deployedUnits.IndexOf(previous)] = unit;
+        Changed?.Invoke();
+        return true;
+    }
+
     public bool Remove(BattleUnit unit)
     {
         if (isLocked || !deployedUnits.Contains(unit))

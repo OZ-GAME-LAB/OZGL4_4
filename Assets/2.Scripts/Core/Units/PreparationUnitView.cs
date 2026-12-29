@@ -94,9 +94,12 @@ public sealed class PreparationUnitView : MonoBehaviour
             label += $"\n{attack}{magic}HP {data.MaxHealth}";
         }
 
-        statsLabel.text = $"{label}\n{FormatStat("STR", Unit.StrengthBreakdown)}\n{FormatStat("AGI", Unit.AgilityBreakdown)}" +
-            $"\n{FormatStat("INT", Unit.IntelligenceBreakdown)}\n{FormatStat("LCK", Unit.LuckBreakdown)}";
+        statsLabel.text = $"{label}\n{FormatPrimaryStats(Unit)}";
     }
+
+    internal static string FormatPrimaryStats(OwnedUnit unit) =>
+        $"{FormatStat("STR", unit.StrengthBreakdown)}\n{FormatStat("AGI", unit.AgilityBreakdown)}" +
+        $"\n{FormatStat("INT", unit.IntelligenceBreakdown)}\n{FormatStat("LCK", unit.LuckBreakdown)}";
 
     private static string FormatStat(string name, UnitStatBreakdown stat)
     {

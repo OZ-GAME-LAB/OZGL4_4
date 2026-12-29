@@ -58,6 +58,11 @@ public class BlackjackResultPanel : MonoBehaviour
             return;
         }
 
+        if(BlackjackManager.Instance == null)
+        {
+            return;
+        }
+
         blackjackResultText.text = BlackjackManager.Instance.CurrentResult.ToString();
 
         //플레이어가 뽑았던 카드들을 표시한다.

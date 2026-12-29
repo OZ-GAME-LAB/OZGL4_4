@@ -1,14 +1,19 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 관통 사격: 겨눈 칸과 같은 높이의 맞은편 열 칸까지 한 번에 맞힌다(공격력 기반 물리 스킬).
+// 관통 사격: 쏘는 유닛과 같은 행의 전열·후열 칸을 한 번에 맞힌다(공격력 기반 물리 스킬).
 // 피해는 DamageCalculator.CalculatePhysicalSkill이 계산한다.
-[CreateAssetMenu(fileName = "PiercingShot", menuName = "Battle/Skills/Piercing Shot")]
+[CreateAssetMenu(fileName = "PiercingShotSkill", menuName = "Battle/Skills/Piercing Shot")]
 public class PiercingShot : BattleSkill
 {
     [Tooltip("단위: %. 맞는 칸마다 피해 = 공격력 × 이 값 ÷ 100, 그 뒤 방어 적용")]
     [Min(0)]
     [SerializeField] private float power = 60f;
+
+    public override string GetDescription(BattleUnit caster)
+    {
+        return string.Format(Description, DamageCalculator.PreviewPhysicalSkill(caster, power));
+    }
 
     // 가운데 칸과 같은 높이의 맞은편 열(전열↔후열) 칸
     public override int GetArea(GridPosition center, GridPosition[] cells)
@@ -28,6 +33,12 @@ public class PiercingShot : BattleSkill
     public override bool CanTarget(BattleGrid targetGrid, GridPosition center)
     {
         return BattleGrid.IsInside(center) && targetGrid.GetUnit(center) != null;
+    }
+
+    // 일직선으로 쏘므로 같은 행만 겨눈다.
+    public override bool CanAimFrom(GridPosition from, GridPosition center)
+    {
+        return from.Lane == center.Lane;
     }
 
     // 범위 공격이라 앞 유닛이 대신 맞는 규칙과 반격을 쓰지 않는다.

@@ -12,7 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e9f0d0a93f7fc94d812e2a0f677c8a5, type: 3}
   m_Name: ShieldBreakerFx
   m_EditorClassIdentifier: Assembly-CSharp::ActionFx
-  hitDelay: 0.3
-  targetFx: {fileID: 0}
-  targetFxLead: 0
+  motion: 5
+  hitDelay: 0.54
+  targetInterval: 0
+  minSeconds: 0
+  casterFx: {fileID: 11400000, guid: f6e19602114378344a05c9f738ab9d63, type: 2}
+  casterFxDelay: 0.54
+  casterFxOffset: {x: 0, y: 0}
+  targetFx: {fileID: 11400000, guid: 3fa0a7975e10719448fe549a5f23a66c, type: 2}
+  targetFxLead: 0.26
   targetFxOffset: {x: 0, y: 0}
+  hidesHitSpark: 0
+  projectile: {fileID: 0}
+  projectileSpeed: 16
+  launchOffset: {x: 0, y: 0}
+  hitHeight: 0
+  flyPastDistance: 0

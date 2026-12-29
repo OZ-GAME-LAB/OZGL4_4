@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using BlackjackRoguelike.Relics;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -137,6 +138,67 @@ public sealed class RunBlackjackBridgeTests
     }
 
     [UnityTest]
+    public IEnumerator CoreUsesTheDeploymentAndBattleHudPrefabs()
+    {
+        var demoFields = new SerializedObject(demo);
+        var battle = game.GetComponent<BattleManager>();
+        var field = (BattleFieldView)demoFields.FindProperty("battleFieldView").objectReferenceValue;
+        var deploymentView = (DeploymentFieldView)demoFields.FindProperty("deploymentFieldView").objectReferenceValue;
+        var statHud = (UnitStatHud)demoFields.FindProperty("battleUnitStatHud").objectReferenceValue;
+        var hud = (BattleHud)demoFields.FindProperty("battleControlsHud").objectReferenceValue;
+        var deploymentController = field.GetComponent<DeploymentController>();
+        var deploymentHud = hud.GetComponent<DeploymentHud>();
+
+        Assert.AreSame(battle, SceneReference(deploymentView, "battle"));
+        Assert.AreSame(battle, SceneReference(deploymentController, "battle"));
+        Assert.AreSame(deploymentView, SceneReference(deploymentController, "fieldView"));
+        Assert.AreSame(Camera.main, SceneReference(deploymentController, "worldCamera"));
+        Assert.AreSame(battle, SceneReference(deploymentHud, "battle"));
+        Assert.AreSame(deploymentController, SceneReference(deploymentHud, "controller"));
+        Assert.AreSame(battle, SceneReference(statHud, "battle"));
+        Assert.AreSame(field, SceneReference(statHud, "fieldView"));
+        Assert.AreSame(Camera.main, SceneReference(statHud, "worldCamera"));
+        Assert.IsNotNull(demoFields.FindProperty("battleStageBanner").objectReferenceValue);
+        Assert.IsNotNull(demoFields.FindProperty("battleTurnOrder").objectReferenceValue);
+        Assert.IsNotNull(demoFields.FindProperty("battleTurnSlots").objectReferenceValue);
+
+        if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) yield break;
+
+        typeof(CoreRoundFlowDemo).GetField("tableCamera", InstanceMethods).SetValue(demo, Camera.main);
+        yield return Deal("Heart_10", "Club_9", "Spade_8", "Diamond_3", "Club_5");
+        manager.PlayerStand();
+        yield return WaitForResult();
+        CallDemo("SummonBlackjackHand");
+        CallDemo("LateUpdate");
+        var ally = battle.Deployment.Units[0];
+        Assert.IsTrue(deploymentView.isActiveAndEnabled);
+        Assert.IsTrue(deploymentController.isActiveAndEnabled);
+        Assert.IsTrue(deploymentHud.isActiveAndEnabled);
+        Assert.IsTrue(deploymentView.TryGetAllyView(ally.Id, out _));
+        var slot = new GridPosition(GridLine.Front, 0);
+        Assert.IsTrue(battle.Deployment.Place(ally, slot));
+        var material = battle.Deployment.Units[1];
+        Assert.IsTrue(battle.TryAbsorb(ally, material));
+        Assert.IsFalse(deploymentView.TryGetAllyView(material.Id, out _));
+        var upgraded = battle.Deployment.Grid.GetUnit(slot);
+        Assert.IsTrue(deploymentView.TryGetAllyView(upgraded.Id, out BattleUnitView upgradedView));
+        Assert.AreSame(upgraded, upgradedView.Unit);
+
+        var startButton = (BattleHudButton)SceneReference(deploymentHud, "startButton");
+        var button = (UnityEngine.UI.Button)SceneReference(startButton, "button");
+        Assert.IsTrue(button.IsInteractable());
+        bool introStarted = false;
+        field.RoundIntroStarted += () => introStarted = true;
+        button.onClick.Invoke();
+        Assert.AreEqual(RoundPhase.Battle, game.CurrentPhase);
+        Assert.IsNotNull(battle.Flow);
+        Assert.IsTrue(field.TryGetView(upgraded, out _));
+        Assert.IsFalse(deploymentView.TryGetAllyView(upgraded.Id, out _));
+        Assert.IsTrue(statHud.isActiveAndEnabled);
+        yield return WaitFor(() => introStarted, "native battle round intro");
+    }
+
+    [UnityTest]
     public IEnumerator OpeningDealIgnoresBlackjackInputAndDefaultsToHit()
     {
         var two = cards.Single(card => card.CardID == "Heart_2");
@@ -235,16 +297,16 @@ public sealed class RunBlackjackBridgeTests
     }
 
     [UnityTest]
-    public IEnumerator StandingLetsDealerDrawToSeventeen()
+    public IEnumerator DealerKeepsDrawingAtSeventeenUntilPassingThePlayer()
     {
-        yield return Deal("Heart_10", "Club_9", "Spade_8", "Diamond_3", "Club_5");
+        yield return Deal("Heart_10", "Club_9", "Spade_8", "Diamond_3", "Club_5", "Heart_2", "Spade_2");
         manager.PlayerStand();
         yield return WaitForResult();
         Assert.AreEqual(18, bridge.Player.CurrentSum);
-        Assert.AreEqual(17, bridge.Dealer.CurrentSum);
-        Assert.AreEqual(3, bridge.Dealer.CardCount);
-        Assert.AreEqual(GameManager.BlackjackResult.Win, game.LastBlackjackResult);
-        Assert.AreEqual(10, bridge.SummonStatModifierPercent);
+        Assert.AreEqual(19, bridge.Dealer.CurrentSum);
+        Assert.AreEqual(4, bridge.Dealer.CardCount);
+        Assert.AreEqual(GameManager.BlackjackResult.Loss, game.LastBlackjackResult);
+        Assert.AreEqual(-10, bridge.SummonStatModifierPercent);
         Assert.That(bridge.PlayerCards.Select(card => card.Data.CardID), Is.EqualTo(new[] { "Heart_10", "Spade_8" }));
     }
 
@@ -386,24 +448,45 @@ public sealed class RunBlackjackBridgeTests
         Assert.AreEqual(21, bridge.Player.CurrentSum);
         Assert.AreEqual(GameManager.BlackjackResult.Loss, game.LastBlackjackResult);
         Assert.AreEqual(70, game.State.Gold);
+        Assert.IsTrue(OutcomeFlag("IsDealerNaturalBlackjackWin"));
+        Assert.IsFalse(OutcomeFlag("IsDealerCharlieWin"));
         Assert.IsTrue(bridge.TrySummon());
         Assert.AreEqual(3, game.State.OwnedUnits.Count);
         Assert.AreEqual(BlackjackState.None, manager.CurrentState);
     }
 
     [UnityTest]
-    public IEnumerator FifthCardStopsHitsButAllowsStandAndPreservesTheRunDeck()
+    public IEnumerator FifthCardAutomaticallyResolvesCharlieAndKeepsEverySummon()
     {
-        yield return Deal(Enumerable.Repeat("Heart_2", 12).ToArray());
+        yield return Deal("Heart_2", "Club_6", "Spade_2", "Diamond_5", "Club_2", "Diamond_2", "Heart_2", "Spade_10");
         for (int i = 0; i < 3; i++) yield return HitAndWait();
         bridge.Hit();
-        Assert.AreEqual(5, bridge.Player.CardCount);
-        Assert.IsFalse(bridge.CanHit);
-        Assert.AreEqual(12, game.State.PlayerDeck.Count);
-        manager.PlayerStand();
         yield return WaitForResult();
+        Assert.AreEqual(BlackjackResult.PSpecialWin, manager.CurrentResult);
+        Assert.AreEqual(GameManager.BlackjackResult.Win, game.LastBlackjackResult);
+        Assert.IsTrue(OutcomeFlag("IsPlayerCharlieWin"));
+        Assert.IsFalse(bridge.IsNaturalBlackjackWin);
+        Assert.IsFalse(bridge.CanHit);
+        Assert.AreEqual(8, game.State.PlayerDeck.Count);
         Assert.IsTrue(bridge.TrySummon());
         Assert.AreEqual(5, game.State.OwnedUnits.Count);
+    }
+
+    [UnityTest]
+    public IEnumerator DealerCharlieEndsDrawingAndIsReportedSeparatelyFromNatural()
+    {
+        yield return Deal(10, "Heart_10", "Club_2", "Spade_8", "Diamond_2", "Heart_2", "Spade_2", "Heart_3", "Club_10");
+        manager.PlayerStand();
+        yield return WaitForResult();
+
+        Assert.AreEqual(5, bridge.Dealer.CardCount);
+        Assert.AreEqual(11, bridge.Dealer.CurrentSum);
+        Assert.AreEqual(1, manager.DeckManager.Deck.CardCount);
+        Assert.AreEqual(BlackjackResult.DSpecialWin, manager.CurrentResult);
+        Assert.AreEqual(GameManager.BlackjackResult.Loss, game.LastBlackjackResult);
+        Assert.IsTrue(OutcomeFlag("IsDealerCharlieWin"));
+        Assert.IsFalse(OutcomeFlag("IsDealerNaturalBlackjackWin"));
+        Assert.AreEqual(70, game.State.Gold);
     }
 
     [UnityTest]
@@ -506,7 +589,7 @@ public sealed class RunBlackjackBridgeTests
         Press(down, true);
 
         Assert.AreEqual(30, game.State.Gold);
-        CollectionAssert.AreEqual(new[] { relic }, game.State.OwnedRelics);
+        Assert.IsEmpty(game.State.OwnedRelics);
         Assert.IsFalse(game.TryBuyRelic(relic, selected));
         Assert.AreEqual(changedRank, game.State.GetEffectiveRank(selected[0]));
         Assert.AreEqual(changedRank, game.State.GetEffectiveRank(selected[1]));
@@ -546,7 +629,7 @@ public sealed class RunBlackjackBridgeTests
         var scarab = Resources.Load<RelicDataSO>("Relics/CursedScarab");
         var reward = Resources.Load<RelicDataSO>("Relics/RadiantScarabOfTheSunGod");
         string[] order = hits == 0
-            ? new[] { "Heart_8", "Spade_10", "Diamond_10", "Club_7", "Heart_2", "Spade_3" }
+            ? new[] { "Heart_8", "Spade_3", "Diamond_10", "Club_7", "Heart_2", "Spade_10" }
             : new[] { "Heart_3", "Spade_10", "Diamond_3", "Club_7", "Heart_4", "Spade_4", "Club_4" };
         Assert.IsTrue(game.TryStartRun(1, 400, CardsInDealOrder(order)));
 
@@ -659,6 +742,12 @@ public sealed class RunBlackjackBridgeTests
 
     private void CallDemo(string method, params object[] args) =>
         typeof(CoreRoundFlowDemo).GetMethod(method, InstanceMethods).Invoke(demo, args);
+
+    private bool OutcomeFlag(string name) =>
+        (bool)typeof(RunBlackjackBridge).GetProperty(name, InstanceMethods).GetValue(bridge);
+
+    private static Object SceneReference(Object component, string field) =>
+        new SerializedObject(component).FindProperty(field).objectReferenceValue;
 
     private IEnumerator WaitForOpeningDeal() => WaitFor(
         () => manager.CurrentState != BlackjackState.Preparation, "opening deal");

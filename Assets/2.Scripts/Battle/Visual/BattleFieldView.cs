@@ -12,19 +12,31 @@ public class BattleFieldView : MonoBehaviour
     [Tooltip("발밑·머리 위 표시")]
     [SerializeField] private UnitStatusView statusPrefab;
     [Tooltip("칸 가운데에서 발까지")]
-    [SerializeField] private Vector2 footOffset = new Vector2(0f, -0.38f);
+    [SerializeField] private Vector2 footOffset = new Vector2(0f, -0.27f);
     [Min(0.1f)]
     [SerializeField] private float unitScale = 0.9f;
+    [SerializeField] private RoundIntro roundIntro = new RoundIntro();
 
     private readonly List<BattleUnitView> views = new List<BattleUnitView>();
     private BattleFlow flow;
     private BattleUnit markedUnit; // 발밑에 차례 표시를 켠 유닛
     private int shownRound;
+    private int introducedRound; // ROUND 글자를 띄운 마지막 라운드
     private BattleResult celebratingResult = BattleResult.None;
 
     public event Action TurnShown;
+    public event Action RoundIntroStarted;
+    public event Action RoundIntroEnded;
 
-    public bool IsBusy
+    // 라운드가 바뀐 순간부터 true라서 조작과 적 차례가 새 라운드를 보여 줄 때까지 기다린다.
+    public bool IsBusy { get { return IsPlayingAction || NeedsRoundIntro || roundIntro.IsPlaying; } }
+
+    // 화면에 차례로 표시된 유닛. 연출이 끝난 뒤에 바뀌므로 규칙의 차례보다 늦다. 라운드 시작 연출 중에는 null
+    public BattleUnit ShownTurnUnit { get { return markedUnit; } }
+
+    private bool NeedsRoundIntro { get { return flow != null && !flow.IsFinished && flow.Round != introducedRound; } }
+
+    private bool IsPlayingAction
     {
         get
         {
@@ -53,13 +65,15 @@ public class BattleFieldView : MonoBehaviour
             return;
         }
 
-        battle.BattleStarted += ShowBattle;
+        battle.DeploymentStarted += ShowGrids;
+        battle.BattleStarted += OnBattleStarted;
         battle.BattleFinished += OnBattleFinished;
-        battle.BattleCleared += ClearBattle;
-        SetGridsVisible(false);
+        battle.BattleCleared += OnBattleCleared;
+        SetGridsVisible(battle.Deployment != null);
         if (battle.Flow != null)
         {
             ShowBattle();
+            introducedRound = flow.Round; // 전투 중에 다시 켜진 화면은 라운드 시작을 되풀이하지 않는다.
         }
     }
 
@@ -67,18 +81,35 @@ public class BattleFieldView : MonoBehaviour
     {
         if (battle != null)
         {
-            battle.BattleStarted -= ShowBattle;
+            battle.DeploymentStarted -= ShowGrids;
+            battle.BattleStarted -= OnBattleStarted;
             battle.BattleFinished -= OnBattleFinished;
-            battle.BattleCleared -= ClearBattle;
+            battle.BattleCleared -= OnBattleCleared;
         }
 
-        ClearBattle();
+        OnBattleCleared();
     }
 
     private void Update()
     {
-        if (flow == null || IsBusy)
+        if (flow == null || IsPlayingAction)
         {
+            return;
+        }
+
+        if (NeedsRoundIntro)
+        {
+            BeginRoundIntro();
+            return;
+        }
+
+        if (roundIntro.IsPlaying)
+        {
+            if (roundIntro.Tick(Time.deltaTime))
+            {
+                ShowRoundStart();
+            }
+
             return;
         }
 
@@ -111,11 +142,43 @@ public class BattleFieldView : MonoBehaviour
         return false;
     }
 
+    // 그 자리의 칸에 서 있는 유닛
+    public bool TryGetViewAt(Vector2 worldPoint, out BattleUnitView view)
+    {
+        view = null;
+        if (flow == null)
+        {
+            return false;
+        }
+
+        BattleTeam team = BattleTeam.Ally;
+        if (!allyGrid.TryGetCell(worldPoint, out GridPosition cell))
+        {
+            team = BattleTeam.Enemy;
+            if (!enemyGrid.TryGetCell(worldPoint, out cell))
+            {
+                return false;
+            }
+        }
+
+        for (int i = 0; i < views.Count; i++)
+        {
+            BattleUnit unit = views[i].Unit;
+            if (unit.Team == team && flow.TryGetPosition(unit, out GridPosition position) && position == cell)
+            {
+                view = views[i];
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private void ShowBattle()
     {
         ClearBattle();
         flow = battle.Flow;
-        SetGridsVisible(true);
+        flow.RoundStarting += KeepRoundEnd;
         flow.Moved += WalkToCells;
         flow.Attacked += director.PlayAttack;
         flow.SkillUsed += director.PlaySkill;
@@ -123,21 +186,32 @@ public class BattleFieldView : MonoBehaviour
         AddUnits(battle.Enemies.Units);
     }
 
+    private void OnBattleStarted()
+    {
+        ShowBattle();
+        for (int i = 0; i < views.Count; i++)
+        {
+            views[i].Model.KeepBattleStart();
+        }
+    }
+
     private void ClearBattle()
     {
         if (flow != null)
         {
+            flow.RoundStarting -= KeepRoundEnd;
             flow.Moved -= WalkToCells;
             flow.Attacked -= director.PlayAttack;
             flow.SkillUsed -= director.PlaySkill;
             director.Clear();
             flow = null;
-            SetGridsVisible(false);
         }
 
         celebratingResult = BattleResult.None;
         markedUnit = null;
         shownRound = 0;
+        introducedRound = 0;
+        roundIntro.Stop();
 
         for (int i = 0; i < views.Count; i++)
         {
@@ -181,19 +255,51 @@ public class BattleFieldView : MonoBehaviour
         }
     }
 
+    private void KeepRoundEnd()
+    {
+        for (int i = 0; i < views.Count; i++)
+        {
+            views[i].Model.KeepRoundEnd();
+        }
+    }
+
+    private void BeginRoundIntro()
+    {
+        introducedRound = flow.Round;
+        ClearMark();
+        roundIntro.Begin();
+        RoundIntroStarted?.Invoke();
+    }
+
+    private void ShowRoundStart()
+    {
+        for (int i = 0; i < views.Count; i++)
+        {
+            views[i].Model.ShowRoundStart();
+        }
+
+        RoundIntroEnded?.Invoke();
+    }
+
     // 행동하면 차례가 바로 넘어가므로 연출이 끝난 뒤에 옮긴다.
     private void MarkCurrentUnit()
     {
-        if (markedUnit != null && TryGetView(markedUnit, out BattleUnitView previousView))
-        {
-            previousView.SetSelection(UnitSelectionMark.None);
-        }
-
+        ClearMark();
         markedUnit = flow.CurrentUnit;
         if (markedUnit != null && TryGetView(markedUnit, out BattleUnitView view))
         {
             view.SetSelection(markedUnit.Team == BattleTeam.Ally ? UnitSelectionMark.Ally : UnitSelectionMark.Enemy);
         }
+    }
+
+    private void ClearMark()
+    {
+        if (markedUnit != null && TryGetView(markedUnit, out BattleUnitView view))
+        {
+            view.SetSelection(UnitSelectionMark.None);
+        }
+
+        markedUnit = null;
     }
 
     private void OnBattleFinished(BattleResult result)
@@ -214,10 +320,25 @@ public class BattleFieldView : MonoBehaviour
         }
     }
 
+    private void OnBattleCleared()
+    {
+        ClearBattle();
+        SetGridsVisible(false);
+    }
+
+    private void ShowGrids()
+    {
+        SetGridsVisible(true);
+    }
+
+    // 블랙잭 화면에 칸이 겹쳐 보이지 않게 배치·전투 중에만 켠다. 씬이 닫힐 때는 판이 먼저 사라질 수 있다.
     private void SetGridsVisible(bool isVisible)
     {
-        allyGrid.gameObject.SetActive(isVisible);
-        enemyGrid.gameObject.SetActive(isVisible);
+        if (allyGrid != null && enemyGrid != null)
+        {
+            allyGrid.gameObject.SetActive(isVisible);
+            enemyGrid.gameObject.SetActive(isVisible);
+        }
     }
 
     private Vector3 GetFootPosition(BattleTeam team, GridPosition cell)

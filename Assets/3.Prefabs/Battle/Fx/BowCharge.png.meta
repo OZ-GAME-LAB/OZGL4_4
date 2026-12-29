@@ -1,0 +1,764 @@
+fileFormatVersion: 2
+guid: 277a9e59ee314a149a48c68301cfef64
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 40
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: BowCharge_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 165
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d7e1c93c69263c40800000000000000
+      internalID: 5491622340427114456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_1
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 165
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdbb5a4692eb507c0800000000000000
+      internalID: -4105666400286819365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_2
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 165
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd8f6f9384d898310800000000000000
+      internalID: 1407811699879639261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_3
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 165
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f980c8eb6aaa0870800000000000000
+      internalID: 8649913414761613808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_4
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 165
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e424c1cc1bc1b1c0800000000000000
+      internalID: -4489584029141293856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 132
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ce7ea789d8b5df20800000000000000
+      internalID: 3446864334245756612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_6
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 132
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4dcadd9ebb04c65c0800000000000000
+      internalID: -4220927574926316332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_7
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 132
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13fc2797f001b3a50800000000000000
+      internalID: 6501808145687564081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_8
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 132
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f124715e3520f0f30800000000000000
+      internalID: 4543853108389167647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_9
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 132
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6aa8dd1dcc48033d0800000000000000
+      internalID: -3228934917595493722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 99
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d672739e50ab7c7f0800000000000000
+      internalID: -592300291425622163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_11
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 99
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1a8c843f90c96e20800000000000000
+      internalID: 3344415988313262622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_12
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 99
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a38c216cbb3cc6c0800000000000000
+      internalID: -4121853878680648794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_13
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 99
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2724ee7ac67626600800000000000000
+      internalID: 460043828316750450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_14
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 99
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7feaf3bc8e276230800000000000000
+      internalID: 3631922806347460477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 66
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fde75189933d9d5e0800000000000000
+      internalID: -1884242724759699745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_16
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 66
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1783abc940b7126d0800000000000000
+      internalID: -3016995015621986191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_17
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 66
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aac98811c64941780800000000000000
+      internalID: -8713176187183522646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_18
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 66
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e2db4d56c6fec010800000000000000
+      internalID: 1211176681638449893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_19
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 66
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59559602e51b62f30800000000000000
+      internalID: 4550519491333281173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 33
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6838d071a4a3a7b30800000000000000
+      internalID: 4285802085285200774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_21
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 33
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5752fc810e0e31580800000000000000
+      internalID: -8857488789014108811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_22
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 33
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84abe4e64d4905c30800000000000000
+      internalID: 4346137280517159496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_23
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 33
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e2d98f032823bf40800000000000000
+      internalID: 5742978080877171431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_24
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 33
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbbfbe278f79e55f0800000000000000
+      internalID: -766007793270654021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_25
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48c16b093e91f2230800000000000000
+      internalID: 3616137490977922180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BowCharge_26
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 0
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26744187, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bba9eb2378add07c0800000000000000
+      internalID: -4103383411257861445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      BowCharge_0: 5491622340427114456
+      BowCharge_1: -4105666400286819365
+      BowCharge_10: -592300291425622163
+      BowCharge_11: 3344415988313262622
+      BowCharge_12: -4121853878680648794
+      BowCharge_13: 460043828316750450
+      BowCharge_14: 3631922806347460477
+      BowCharge_15: -1884242724759699745
+      BowCharge_16: -3016995015621986191
+      BowCharge_17: -8713176187183522646
+      BowCharge_18: 1211176681638449893
+      BowCharge_19: 4550519491333281173
+      BowCharge_2: 1407811699879639261
+      BowCharge_20: 4285802085285200774
+      BowCharge_21: -8857488789014108811
+      BowCharge_22: 4346137280517159496
+      BowCharge_23: 5742978080877171431
+      BowCharge_24: -766007793270654021
+      BowCharge_25: 3616137490977922180
+      BowCharge_26: -4103383411257861445
+      BowCharge_3: 8649913414761613808
+      BowCharge_4: -4489584029141293856
+      BowCharge_5: 3446864334245756612
+      BowCharge_6: -4220927574926316332
+      BowCharge_7: 6501808145687564081
+      BowCharge_8: 4543853108389167647
+      BowCharge_9: -3228934917595493722
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

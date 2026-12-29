@@ -11,6 +11,9 @@ public class BattleUnitView : MonoBehaviour
     public BattleUnit Unit { get { return unit; } }
     public BattleUnitViewModel Model { get { return model; } }
 
+    // 맞는 순간을 기다리느라 바뀐 값을 아직 안 보여 주고 있으면 true
+    public bool IsStatusHeld { get { return statusView != null && statusView.IsHeld; } }
+
     public static BattleUnitView Create(Transform parent, Vector3 localFootPosition, UnitStatusView statusPrefab)
     {
         BattleUnitView view = new GameObject("UnitView").AddComponent<BattleUnitView>();

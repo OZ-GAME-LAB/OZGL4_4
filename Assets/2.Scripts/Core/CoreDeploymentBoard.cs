@@ -43,6 +43,8 @@ internal sealed class CoreDeploymentBoard
     internal bool TryGetAllyCell(Vector2 worldPoint, out GridPosition position) =>
         allyGrid.TryGetCell(worldPoint, out position);
 
+    internal Vector3 GetAllyCellPosition(GridPosition position) => allyGrid.GetCellPosition(position);
+
     internal Vector3 GetTeamLabelPosition(BattleTeam team)
     {
         BattleGridView grid = team == BattleTeam.Ally ? allyGrid : enemyGrid;

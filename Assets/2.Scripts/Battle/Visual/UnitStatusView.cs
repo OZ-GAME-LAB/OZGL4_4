@@ -10,34 +10,26 @@ public class UnitStatusView : MonoBehaviour
     [SerializeField] private Color enemyRingColor = new Color(1f, 0.3f, 0.25f);
     [SerializeField] private Color absorbRingColor = new Color(0.8f, 0.45f, 1f);
 
-    [Header("체력 하트")]
-    [SerializeField] private SpriteRenderer heartFull;
-    [SerializeField] private Transform heartFillMask;
+    [Header("체력바")]
+    [Tooltip("왼쪽 끝이 기준인 1픽셀 폭 그림. 가로로 늘려서 채운다")]
+    [SerializeField] private SpriteRenderer healthFill;
+    [Tooltip("가득 찼을 때의 폭")]
+    [Min(1)]
+    [SerializeField] private int fillPixels = 40;
+    [SerializeField] private Sprite healthSprite;
+    [Tooltip("쉴드가 있는 동안 쓰는 그림")]
+    [SerializeField] private Sprite shieldedSprite;
     [SerializeField] private TMP_Text healthText;
 
-    [Header("쉴드 방패")]
+    [Header("쉴드")]
     [SerializeField] private GameObject shieldRoot;
     [SerializeField] private TMP_Text shieldText;
-
-    [Header("공격력")]
-    [SerializeField] private TMP_Text attackText;
-    [SerializeField] private Transform attackPlate;
-    [SerializeField] private GameObject magicRoot;
-    [SerializeField] private TMP_Text magicText;
-    [SerializeField] private Transform magicPlate;
-    [SerializeField] private float plateDigitWidth = 0.05f;
-    [SerializeField] private float platePadding = 0.02f;
-    [SerializeField] private SpriteRenderer attackArrow;
-    [SerializeField] private SpriteRenderer magicArrow;
-    [SerializeField] private Sprite upArrow;
-    [SerializeField] private Sprite downArrow;
 
     [Header("버프·디버프 줄")]
     [SerializeField] private UnitStatusRow buffs;
     [SerializeField] private UnitStatusRow debuffs;
 
     private const int NotShown = int.MinValue; // 아직 안 그림. 어떤 값이 와도 새로 그린다.
-    private const int Hidden = -1; // 마법 칸을 숨긴 상태
 
     private BattleUnitViewModel model;
     private Action changedHandler;
@@ -48,10 +40,8 @@ public class UnitStatusView : MonoBehaviour
     private int shownHealth = NotShown;
     private int shownMaxHealth = NotShown;
     private int shownShield = NotShown;
-    private int shownAttack = NotShown;
-    private int shownMagicAttack = NotShown;
-    private int heartRows;
-    private float heartRowHeight;
+
+    public bool IsHeld { get { return holdCount > 0; } }
 
     private void Awake()
     {
@@ -69,13 +59,6 @@ public class UnitStatusView : MonoBehaviour
         changedHandler = MarkDirty;
         selectionRing.gameObject.SetActive(false);
         shieldRoot.SetActive(false);
-        magicRoot.SetActive(false);
-        attackArrow.gameObject.SetActive(false);
-        magicArrow.gameObject.SetActive(false);
-
-        Sprite heart = heartFull.sprite;
-        heartRows = Mathf.RoundToInt(heart.rect.height);
-        heartRowHeight = heart.bounds.size.y / heartRows;
     }
 
     private void OnDestroy()
@@ -95,7 +78,7 @@ public class UnitStatusView : MonoBehaviour
 
         model.Changed += changedHandler;
         holdCount = 0;
-        shownHealth = shownMaxHealth = shownShield = shownAttack = shownMagicAttack = NotShown;
+        shownHealth = shownMaxHealth = shownShield = NotShown;
         buffs.Reset(this);
         debuffs.Reset(this);
         Refresh();
@@ -157,8 +140,6 @@ public class UnitStatusView : MonoBehaviour
         isDirty = false;
         SetHealth(model.CurrentHealth, model.MaxHealth);
         SetShield(model.Shield);
-        SetAttack(model.Attack, model.AttackTrend);
-        SetMagicAttack(model.UsesMagicAttack, model.MagicAttack, model.MagicAttackTrend);
         buffs.Refresh(model, false);
         debuffs.Refresh(model, true);
     }
@@ -172,12 +153,11 @@ public class UnitStatusView : MonoBehaviour
 
         shownHealth = current;
         shownMaxHealth = max;
-        healthText.SetText("{0}", current);
+        healthText.SetText("{0}/{1}", current, max);
 
-        int rows = GetFilledRows(current, max);
-        Vector3 scale = heartFillMask.localScale;
-        scale.y = rows * heartRowHeight;
-        heartFillMask.localScale = scale;
+        Vector3 scale = healthFill.transform.localScale;
+        scale.x = GetFilledPixels(current, max);
+        healthFill.transform.localScale = scale;
     }
 
     private void SetShield(int amount)
@@ -190,85 +170,23 @@ public class UnitStatusView : MonoBehaviour
         shownShield = amount;
         bool isShown = amount > 0;
         shieldRoot.SetActive(isShown);
+        healthFill.sprite = isShown ? shieldedSprite : healthSprite;
         if (isShown)
         {
             shieldText.SetText("{0}", amount);
         }
     }
 
-    private void SetAttack(int attack, int trend)
-    {
-        if (attack == shownAttack)
-        {
-            return;
-        }
-
-        shownAttack = attack;
-        SetBadge(attackText, attackPlate, attack);
-        SetArrow(attackArrow, trend);
-    }
-
-    private void SetMagicAttack(bool isShown, int magicAttack, int trend)
-    {
-        int shown = isShown ? magicAttack : Hidden;
-        if (shown == shownMagicAttack)
-        {
-            return;
-        }
-
-        shownMagicAttack = shown;
-        magicRoot.SetActive(isShown);
-        if (isShown)
-        {
-            SetBadge(magicText, magicPlate, magicAttack);
-            SetArrow(magicArrow, trend);
-        }
-    }
-
-    private void SetArrow(SpriteRenderer arrow, int trend)
-    {
-        bool isShown = trend != 0;
-        arrow.gameObject.SetActive(isShown);
-        if (isShown)
-        {
-            arrow.sprite = trend > 0 ? upArrow : downArrow;
-        }
-    }
-
-    private void SetBadge(TMP_Text text, Transform plate, int value)
-    {
-        text.SetText("{0}", value);
-        float width = CountDigits(value) * plateDigitWidth + platePadding;
-        Vector3 scale = plate.localScale;
-        scale.x = width;
-        plate.localScale = scale;
-        Vector3 position = plate.localPosition;
-        position.x = -width * 0.5f;
-        plate.localPosition = position;
-    }
-
-    private static int CountDigits(int value)
-    {
-        int digits = 1;
-        while (value >= 10)
-        {
-            value /= 10;
-            digits++;
-        }
-
-        return digits;
-    }
-
-    // 살아 있으면 한 줄은 남겨서 거의 빈 하트와 죽은 하트를 구분한다.
-    private int GetFilledRows(int current, int max)
+    // 살아 있으면 1픽셀은 남겨서 거의 빈 막대와 죽은 막대를 구분한다.
+    private int GetFilledPixels(int current, int max)
     {
         if (current <= 0 || max <= 0)
         {
             return 0;
         }
 
-        int rows = Mathf.RoundToInt(heartRows * Mathf.Clamp01((float)current / max));
-        return Mathf.Max(1, rows);
+        int pixels = Mathf.RoundToInt(fillPixels * Mathf.Clamp01((float)current / max));
+        return Mathf.Max(1, pixels);
     }
 
     private Color GetRingColor(UnitSelectionMark mark)

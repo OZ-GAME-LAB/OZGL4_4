@@ -12,7 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e9f0d0a93f7fc94d812e2a0f677c8a5, type: 3}
   m_Name: MageAttackFx
   m_EditorClassIdentifier: Assembly-CSharp::ActionFx
-  hitDelay: 0.3
-  targetFx: {fileID: 0}
+  motion: 4
+  hitDelay: 0.62
+  targetInterval: 0
+  minSeconds: 0
+  casterFx: {fileID: 11400000, guid: 13dae421819ab5c4688f0738741a19a8, type: 2}
+  casterFxDelay: 0.14
+  casterFxOffset: {x: 0, y: 0}
+  targetFx: {fileID: 11400000, guid: 71147f244f85a6047bd0b9369a883730, type: 2}
   targetFxLead: 0
   targetFxOffset: {x: 0, y: 0}
+  hidesHitSpark: 0
+  projectile: {fileID: 11400000, guid: 1cfdde39b2c6f8c48b8dcea84c03d406, type: 2}
+  projectileSpeed: 13
+  launchOffset: {x: 0.62, y: 0.22}
+  hitHeight: 0.325
+  flyPastDistance: 0

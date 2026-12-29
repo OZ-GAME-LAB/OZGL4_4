@@ -4,9 +4,31 @@ public static class CombatValueCalculator
 {
     public static bool TryCalculate(OwnedUnit unit, CombatValueTable table, string displayName, BattleSkill skill, out BattleUnitData data)
     {
-        if (!table.TryGetBaseValues(unit.UnitTypeId, out UnitTypeBaseValues baseValues))
+        if (!TryCalculateParts(unit, table, out CombatStatParts parts))
         {
             data = default;
+            return false;
+        }
+
+        CombatStats stats = new CombatStats(
+            maxHealth: parts.MaxHealth.Total,
+            attack: parts.Attack.Total,
+            defense: parts.Defense.Total,
+            speed: parts.Speed.Total,
+            critChance: parts.CritChance,
+            critDamage: table.BaseCritDamage + parts.CritDamageBonus,
+            shield: parts.Shield.Total,
+            magicAttack: parts.MagicAttack.Total,
+            skillPower: parts.SkillPower);
+        data = new BattleUnitData(unit.InstanceId.ToString(), unit.UnitTypeId, displayName, stats, skill);
+        return true;
+    }
+
+    public static bool TryCalculateParts(OwnedUnit unit, CombatValueTable table, out CombatStatParts parts)
+    {
+        if (!table.TryGetBaseValues(unit.UnitTypeId, out UnitTypeBaseValues baseValues))
+        {
+            parts = default;
             return false;
         }
 
@@ -15,34 +37,34 @@ public static class CombatValueCalculator
         float intelligence = unit.Intelligence;
         float luck = unit.Luck;
 
-        int maxHealth = Round(baseValues.Health + strength * table.HealthPerStrength);
-        int attack = Round(baseValues.Attack + strength * table.AttackPerStrength + agility * table.AttackPerAgility + luck * table.AttackPerLuck);
-        int defense = Round(strength * table.DefensePerStrength);
-        int speed = Round(baseValues.Speed + agility * table.SpeedPerAgility + intelligence * table.SpeedPerIntelligence + luck * table.SpeedPerLuck);
-        int shield = Round(baseValues.Shield + strength * baseValues.ShieldPerStrength + agility * baseValues.ShieldPerAgility);
+        StatParts maxHealth = new StatParts(baseValues.Health, strength: strength * table.HealthPerStrength);
+
+        StatParts attack = new StatParts(baseValues.Attack,
+            strength: strength * table.AttackPerStrength,
+            agility: agility * table.AttackPerAgility,
+            luck: luck * table.AttackPerLuck);
+
+        StatParts defense = new StatParts(0f, strength: strength * table.DefensePerStrength);
+
+        StatParts speed = new StatParts(baseValues.Speed,
+            agility: agility * table.SpeedPerAgility,
+            intelligence: intelligence * table.SpeedPerIntelligence,
+            luck: luck * table.SpeedPerLuck);
+
+        StatParts shield = new StatParts(baseValues.Shield,
+            strength: strength * baseValues.ShieldPerStrength,
+            agility: agility * baseValues.ShieldPerAgility);
+
+        StatParts magicAttack = new StatParts(0f, intelligence: intelligence * table.MagicAttackPerIntelligence);
 
         float critChance = Mathf.Min(agility * table.CritChancePerAgility, table.MaxCritChance);
-        float critDamage = table.BaseCritDamage + luck * table.CritDamagePerLuck;
 
-        int magicAttack = Round(intelligence * table.MagicAttackPerIntelligence);
+        float critDamageBonus = luck * table.CritDamagePerLuck;
+
         float skillPower = intelligence * table.SkillPowerPerIntelligence;
 
-        CombatStats stats = new CombatStats(
-            maxHealth: maxHealth,
-            attack: attack,
-            defense: defense,
-            speed: speed,
-            critChance: critChance,
-            critDamage: critDamage,
-            shield: shield,
-            magicAttack: magicAttack,
-            skillPower: skillPower);
-        data = new BattleUnitData(unit.InstanceId.ToString(), unit.UnitTypeId, displayName, stats, skill);
+        parts = new CombatStatParts(maxHealth, attack, defense, speed, shield,
+            critChance, critDamageBonus, magicAttack, skillPower);
         return true;
-    }
-
-    private static int Round(float value)
-    {
-        return Mathf.FloorToInt(value + 0.5f);
     }
 }
