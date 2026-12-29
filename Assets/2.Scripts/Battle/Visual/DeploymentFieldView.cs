@@ -27,11 +27,17 @@ public class DeploymentFieldView : MonoBehaviour
     [Tooltip("간격이 이보다 좁아지면 유닛도 그만큼 작게 그린다")]
     [Min(0.1f)]
     [SerializeField] private float fullSizeSpacing = 1.05f;
+    [Tooltip("유닛 가운데에서 아래 띠 윗선까지. 머리가 띠 안에 들어올 만큼")]
+    [Min(0f)]
+    [SerializeField] private float rosterTopOffset = 0.6f;
 
     private readonly List<BattleUnitView> allyViews = new List<BattleUnitView>();
     private readonly List<BattleUnitView> enemyViews = new List<BattleUnitView>();
     private BattleDeployment deployment; // 배치 중이 아니면 null
     private BattleUnit liftedUnit;       // 마우스로 들고 있는 유닛
+
+    // 보유 유닛 줄을 다 담는 윗선의 월드 높이
+    public float RosterTop { get { return rosterStart.y + rosterTopOffset; } }
 
     private void OnEnable()
     {
