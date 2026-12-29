@@ -10,12 +10,15 @@ public class CardDataSO : ScriptableObject
     [SerializeField] private Suit suit;
     [Header("카드 번호")]
     [SerializeField] private Rank rank;
+    [Header("카드 앞면 이미지")]
+    [SerializeField] private Sprite cardFront;
 
 
 
     public string CardID => cardID;
     public Suit Suit => suit;
     public Rank Rank => rank;
+    public Sprite CardFront => cardFront;
 
 
     //10, J, Queen, King 모두 10을 반환하고, A만 11을 반환하게 하는 메서드

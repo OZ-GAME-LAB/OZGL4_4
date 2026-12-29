@@ -19,9 +19,10 @@ public class Hand
     public IReadOnlyList<CardInstance> Hands => hands;
 
 
-    //결과 프로퍼티. 블랙잭은 초기 2장으로 21을 달성한 경우.
+    //결과 프로퍼티. 블랙잭은 초기 2장으로 21을 달성한 경우. 파이브카드찰리는 21이하에서 카드가 5장인 경우
     public bool IsBust => CurrentSum >21;
     public bool IsBlackjack => CardCount == 2 && CurrentSum == 21;
+    public bool IsFiveCardCharlie => CardCount == 5 && CurrentSum <= 21;
 
     public void AddCardToHand(CardInstance cardInstance)
     {

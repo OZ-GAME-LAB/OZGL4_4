@@ -15,3 +15,4 @@ MonoBehaviour:
   cardID: Club_10
   suit: 3
   rank: 10
+  cardFront: {fileID: -1279388635, guid: 0477250b621963b499c0c603bed608b1, type: 3}
