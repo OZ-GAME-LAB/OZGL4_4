@@ -16,6 +16,8 @@ public struct UnitTraits
     [SerializeField] private bool ignoresFrontUnit;
     [Tooltip("이 직업이 처음부터 가진 스킬. 비우면 스킬 없음")]
     [SerializeField] private BattleSkill skill;
+    [Tooltip("추가 스킬. 전투 화면의 스킬 버튼 수(지금 2개)를 넘기지 않는다")]
+    [SerializeField] private BattleSkill[] extraSkills;
     [Tooltip("몸 프리팹 (Units/Allies)")]
     [SerializeField] private UnitMotionAnimator body;
     [Tooltip("공격 버튼에 보일 무기 그림")]
@@ -29,6 +31,7 @@ public struct UnitTraits
     public readonly bool CanAttackFromBack { get { return canAttackFromBack; } }
     public readonly bool IgnoresFrontUnit { get { return ignoresFrontUnit; } }
     public readonly BattleSkill Skill { get { return skill; } }
+    public readonly BattleSkill[] ExtraSkills { get { return extraSkills; } }
     public readonly UnitMotionAnimator Body { get { return body; } }
     public readonly Sprite AttackIcon { get { return attackIcon; } }
     public readonly Texture2D AbsorbCard { get { return absorbCard; } }
