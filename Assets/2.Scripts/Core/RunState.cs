@@ -33,6 +33,10 @@ public sealed class RunState
     public IReadOnlyList<OwnedUnit> OwnedUnits { get; }
     public IReadOnlyList<RelicDataSO> OwnedRelics { get; }
     public IReadOnlyList<CardInstance> PlayerDeck { get; }
+    // The result is available when GameManager enters BlackjackResolved and lasts until the next round.
+    public BlackjackResolution? LastBlackjackResolution { get; private set; }
+    public bool LastBlackjackWasCharlieWin => LastBlackjackResolution is
+        { Outcome: GameManager.BlackjackResult.Win, WinType: BlackjackWinType.FiveCardCharlie };
 
     // 현재 보유 유물과 골드를 기준으로 전투에 전달할 배율을 계산한다.
     public float AllyDamageTakenMultiplier => (float)QuestRelicBonuses.AllyDamageTakenMultiplier(OwnedRelics);
@@ -363,8 +367,13 @@ public sealed class RunState
     internal void RecordRoundResult(Guid roundId, bool won) =>
         questRelics.RecordRoundResult(roundId, won, ownedRelics, RemoveDestroyedQuest);
 
-    internal void RecordBlackjackResult(Guid roundId, bool? won) =>
+    internal void RecordBlackjackResult(Guid roundId, BlackjackResolution resolution)
+    {
+        bool? won = resolution.Outcome == GameManager.BlackjackResult.Draw
+            ? null : resolution.Outcome == GameManager.BlackjackResult.Win;
         questRelics.RecordBlackjackResult(roundId, won, ownedRelics, RemoveDestroyedQuest);
+        LastBlackjackResolution = resolution;
+    }
 
     private void RemoveDestroyedQuest(string relicId) =>
         relicPurchases.RemoveAll(purchase => purchase.relicId == relicId);
@@ -588,6 +597,7 @@ public sealed class RunState
         Chips = nextChipCount;
         CardRemovals = 0;
         CardChanges = 0;
+        LastBlackjackResolution = null;
         return true;
     }
 }

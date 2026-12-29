@@ -32,6 +32,12 @@ public sealed class RelicShopTests
         Assert.That(game.TryStartBlackjack(), Is.True);
         Assert.That(game.TryOpenRelicShop(), Is.False);
         Assert.That(game.TryResolveBlackjack(game.CurrentRoundId, GameManager.BlackjackResult.Win), Is.True);
+        Assert.That(game.State.LastBlackjackResolution.HasValue, Is.True);
+        var resolution = game.State.LastBlackjackResolution.Value;
+        Assert.That(resolution.Outcome, Is.EqualTo(GameManager.BlackjackResult.Win));
+        Assert.That(resolution.WinType, Is.Null);
+        Assert.That(resolution.PlayerTotal, Is.Null);
+        Assert.That(resolution.PlayerCardCount, Is.Null);
         Assert.That(game.TryBuyRelic(flat), Is.False);
         Assert.That(game.TryOpenRelicShop(), Is.True);
         Assert.That(game.TryBuyRelic(flat), Is.True);

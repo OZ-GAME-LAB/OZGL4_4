@@ -356,6 +356,7 @@ public sealed class RunBlackjackBridgeTests
         Assert.AreEqual(3, bridge.PlayerCards.Count);
         Assert.IsFalse(bridge.IsNaturalBlackjackWin);
         Assert.AreEqual(20, bridge.SummonStatModifierPercent);
+        AssertResolution(game.State.LastBlackjackResolution, GameManager.BlackjackResult.Win, BlackjackWinType.Regular, 21, 3);
     }
 
     [UnityTest]
@@ -430,6 +431,9 @@ public sealed class RunBlackjackBridgeTests
         Assert.AreEqual(expected == GameManager.BlackjackResult.Win ? 90 : 80, game.State.Gold);
         Assert.AreEqual(expected == GameManager.BlackjackResult.Win, bridge.IsNaturalBlackjackWin);
         Assert.AreEqual(expected == GameManager.BlackjackResult.Win ? 20 : 0, bridge.SummonStatModifierPercent);
+        BlackjackWinType winType = expected == GameManager.BlackjackResult.Win
+            ? BlackjackWinType.NaturalBlackjack : BlackjackWinType.None;
+        AssertResolution(game.State.LastBlackjackResolution, expected, winType, 21, 2);
         Assert.AreEqual(revealed, bridge.Dealer.Hands[1].isOpened);
         Assert.IsTrue(game.TryOpenRelicShop());
         Assert.IsTrue(game.TryBuyRelic(Resources.Load<RelicDataSO>("Relics/StrawberryShortcake")));
@@ -450,6 +454,7 @@ public sealed class RunBlackjackBridgeTests
         Assert.AreEqual(70, game.State.Gold);
         Assert.IsTrue(OutcomeFlag("IsDealerNaturalBlackjackWin"));
         Assert.IsFalse(OutcomeFlag("IsDealerCharlieWin"));
+        AssertResolution(game.State.LastBlackjackResolution, GameManager.BlackjackResult.Loss, BlackjackWinType.NaturalBlackjack, 21, 3);
         Assert.IsTrue(bridge.TrySummon());
         Assert.AreEqual(3, game.State.OwnedUnits.Count);
         Assert.AreEqual(BlackjackState.None, manager.CurrentState);
@@ -458,18 +463,29 @@ public sealed class RunBlackjackBridgeTests
     [UnityTest]
     public IEnumerator FifthCardAutomaticallyResolvesCharlieAndKeepsEverySummon()
     {
+        BlackjackResolution? published = null;
+        game.PhaseChanged += phase =>
+        {
+            if (phase == RoundPhase.BlackjackResolved)
+                published = game.State.LastBlackjackResolution;
+        };
+
         yield return Deal("Heart_2", "Club_6", "Spade_2", "Diamond_5", "Club_2", "Diamond_2", "Heart_2", "Spade_10");
+        Assert.IsNull(game.State.LastBlackjackResolution);
         for (int i = 0; i < 3; i++) yield return HitAndWait();
         bridge.Hit();
         yield return WaitForResult();
         Assert.AreEqual(BlackjackResult.PSpecialWin, manager.CurrentResult);
         Assert.AreEqual(GameManager.BlackjackResult.Win, game.LastBlackjackResult);
         Assert.IsTrue(OutcomeFlag("IsPlayerCharlieWin"));
+        Assert.IsTrue(game.State.LastBlackjackWasCharlieWin);
+        AssertResolution(published, GameManager.BlackjackResult.Win, BlackjackWinType.FiveCardCharlie, 10, 5);
         Assert.IsFalse(bridge.IsNaturalBlackjackWin);
         Assert.IsFalse(bridge.CanHit);
         Assert.AreEqual(8, game.State.PlayerDeck.Count);
         Assert.IsTrue(bridge.TrySummon());
         Assert.AreEqual(5, game.State.OwnedUnits.Count);
+        Assert.AreEqual(published, game.State.LastBlackjackResolution);
     }
 
     [UnityTest]
@@ -485,7 +501,9 @@ public sealed class RunBlackjackBridgeTests
         Assert.AreEqual(BlackjackResult.DSpecialWin, manager.CurrentResult);
         Assert.AreEqual(GameManager.BlackjackResult.Loss, game.LastBlackjackResult);
         Assert.IsTrue(OutcomeFlag("IsDealerCharlieWin"));
+        Assert.IsFalse(game.State.LastBlackjackWasCharlieWin);
         Assert.IsFalse(OutcomeFlag("IsDealerNaturalBlackjackWin"));
+        AssertResolution(game.State.LastBlackjackResolution, GameManager.BlackjackResult.Loss, BlackjackWinType.FiveCardCharlie, 18, 2);
         Assert.AreEqual(70, game.State.Gold);
     }
 
@@ -635,6 +653,8 @@ public sealed class RunBlackjackBridgeTests
 
         for (int stage = 1; stage <= 4; stage++)
         {
+            Assert.IsNull(game.State.LastBlackjackResolution);
+            Assert.IsFalse(game.State.LastBlackjackWasCharlieWin);
             Random.InitState(ShuffleSeed);
             Assert.IsTrue(bridge.TryDeal());
             yield return WaitForOpeningDeal();
@@ -642,6 +662,7 @@ public sealed class RunBlackjackBridgeTests
             manager.PlayerStand();
             yield return WaitForResult();
             Assert.AreEqual(GameManager.BlackjackResult.Win, game.LastBlackjackResult);
+            Assert.AreEqual(hits == 3, game.State.LastBlackjackWasCharlieWin);
 
             if (stage == 1)
             {
@@ -745,6 +766,17 @@ public sealed class RunBlackjackBridgeTests
 
     private bool OutcomeFlag(string name) =>
         (bool)typeof(RunBlackjackBridge).GetProperty(name, InstanceMethods).GetValue(bridge);
+
+    private static void AssertResolution(BlackjackResolution? published, GameManager.BlackjackResult outcome,
+        BlackjackWinType winType, int playerTotal, int playerCardCount)
+    {
+        Assert.IsTrue(published.HasValue);
+        BlackjackResolution resolution = published.Value;
+        Assert.AreEqual(outcome, resolution.Outcome);
+        Assert.AreEqual(winType, resolution.WinType);
+        Assert.AreEqual(playerTotal, resolution.PlayerTotal);
+        Assert.AreEqual(playerCardCount, resolution.PlayerCardCount);
+    }
 
     private static Object SceneReference(Object component, string field) =>
         new SerializedObject(component).FindProperty(field).objectReferenceValue;
