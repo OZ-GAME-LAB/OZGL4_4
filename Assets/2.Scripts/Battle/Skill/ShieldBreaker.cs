@@ -35,13 +35,7 @@ public class ShieldBreaker : BattleSkill
 
     public override int GetArea(GridPosition center, GridPosition[] cells)
     {
-        if (!BattleGrid.IsInside(center))
-        {
-            return 0;
-        }
-
-        cells[0] = center;
-        return 1;
+        return GetSingleCell(center, cells);
     }
 
     // 앞에 유닛이 있으면 뒤 유닛은 겨눌 수 없다.

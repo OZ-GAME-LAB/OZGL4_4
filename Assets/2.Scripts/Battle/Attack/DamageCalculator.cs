@@ -50,6 +50,12 @@ public static class DamageCalculator
         return ApplyDefense(GetPhysicalSkillDamage(caster, power), caster, target, settings);
     }
 
+    // 무조건 치명타인 물리 스킬의 위력(%). 미리 보기와 실제 피해가 같은 값을 쓴다.
+    public static float GetCriticalPower(BattleUnit caster, float power)
+    {
+        return power * caster.Data.CritDamage / 100f;
+    }
+
     // 반격 피해: 이번에 받은 피해 × 반격 세기%. 방어는 보지 않는다.
     public static int CalculateCounter(BattleUnit owner, BattleUnit attacker, int receivedDamage, float counterPercent, DamageSettings settings)
     {

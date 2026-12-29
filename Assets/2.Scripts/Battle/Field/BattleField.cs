@@ -41,17 +41,31 @@ public class BattleField
         return GetGrid(unit.Team).TryGetPosition(unit, out position);
     }
 
+    // 이미 판에 놓인 유닛을 목록에 넣는다.
+    public void AddSummon(BattleUnit unit)
+    {
+        if (unit.Team == BattleTeam.Ally)
+        {
+            allies.Add(unit);
+        }
+        else
+        {
+            enemies.Add(unit);
+        }
+    }
+
     public void Remove(BattleUnit unit)
     {
         GetGrid(unit.Team).Remove(unit);
     }
 
+    // 차례가 없는 유닛은 세지 않는다.
     public bool AreAllDead(BattleTeam team)
     {
         IReadOnlyList<BattleUnit> units = team == BattleTeam.Ally ? allies : enemies;
         for (int i = 0; i < units.Count; i++)
         {
-            if (!units[i].IsDead)
+            if (!units[i].IsDead && units[i].CanAct)
             {
                 return false;
             }

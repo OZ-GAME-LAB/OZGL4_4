@@ -20,6 +20,9 @@ public abstract class StatusEffect : ScriptableObject
 
     public virtual bool IsDebuff { get { return false; } }
 
+    // 걸려 있으면 자기 차례에 아무것도 못 한다. 그 차례가 끝나면 풀린다.
+    public virtual bool BlocksTurn { get { return false; } }
+
     public virtual string GetDescription(float power)
     {
         return string.Format(description, Mathf.RoundToInt(power));
@@ -33,6 +36,17 @@ public abstract class StatusEffect : ScriptableObject
     public virtual float GetStatAmount(StatKind kind, in StatusInstance status)
     {
         return 0f;
+    }
+
+    // 받는 피해가 몇 % 늘거나 주는지. 30이면 30% 더 아프다.
+    public virtual float GetDamageTakenPercent(in StatusInstance status)
+    {
+        return 0f;
+    }
+
+    // 막힌 차례가 끝나 이 상태가 풀린 직후
+    public virtual void OnBlockedTurnEnded(BattleUnit owner)
+    {
     }
 
     public virtual int GetShield(in StatusInstance status)

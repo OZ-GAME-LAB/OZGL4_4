@@ -27,6 +27,9 @@ public class PlayerTurnController : MonoBehaviour
 
     public BattleUnit Actor { get { return actor; } }
 
+    // 겨누고 있는 스킬 번호. 스킬을 겨누는 중이 아니면 -1
+    public int SelectedSkillIndex { get { return selectedAction == PlayerAction.Skill ? selectedSkillIndex : -1; } }
+
     private void Awake()
     {
         bool hasGrids = allyGrid != null && enemyGrid != null;
@@ -107,6 +110,11 @@ public class PlayerTurnController : MonoBehaviour
         {
             SelectAction(action, skillIndex);
         }
+    }
+
+    public void CancelAction()
+    {
+        SelectAction(PlayerAction.None, 0);
     }
 
     public void EndTurn()
@@ -213,7 +221,7 @@ public class PlayerTurnController : MonoBehaviour
     private BattleGridView GetTargetGrid()
     {
         bool isOwnSkill = selectedAction == PlayerAction.Skill
-            && actor.Data.GetSkill(selectedSkillIndex).TargetSide == SkillTargetSide.Own;
+            && actor.Data.GetSkill(selectedSkillIndex).TargetSide != SkillTargetSide.Opponent;
         return selectedAction == PlayerAction.Move || isOwnSkill ? allyGrid : enemyGrid;
     }
 

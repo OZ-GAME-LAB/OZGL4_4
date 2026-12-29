@@ -61,6 +61,17 @@ public abstract class BattleSkill : ScriptableObject
     // 유닛마다 일어난 일(피해·쉴드·자세)을 results에 더하기만 한다. 목록은 BattleSkillCaster가 미리 비워 둔다.
     public abstract void Cast(BattleUnit caster, BattleGrid targetGrid, GridPosition center, DamageSettings damageSettings, List<AttackResult> results);
 
+    protected static int GetSingleCell(GridPosition center, GridPosition[] cells)
+    {
+        if (!BattleGrid.IsInside(center))
+        {
+            return 0;
+        }
+
+        cells[0] = center;
+        return 1;
+    }
+
     public int CountTargets(BattleGrid targetGrid, GridPosition center)
     {
         int areaCount = GetArea(center, areaBuffer);

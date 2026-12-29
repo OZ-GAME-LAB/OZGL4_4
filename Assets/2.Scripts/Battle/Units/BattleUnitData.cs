@@ -14,17 +14,17 @@ public struct BattleUnitData
     [SerializeField] private BattleSkill[] skills;
 
     public BattleUnitData(string id, string unitTypeId, string displayName, CombatStats stats, BattleSkill skill)
-        : this(id, unitTypeId, displayName, stats, skill == null ? Array.Empty<BattleSkill>() : new[] { skill })
+        : this(id, unitTypeId, displayName, stats, skill, Array.Empty<BattleSkill>())
     {
     }
 
-    public BattleUnitData(string id, string unitTypeId, string displayName, CombatStats stats, BattleSkill[] skills)
+    public BattleUnitData(string id, string unitTypeId, string displayName, CombatStats stats, BattleSkill skill, BattleSkill[] extraSkills)
     {
         this.id = id;
         this.unitTypeId = unitTypeId;
         this.displayName = displayName;
         this.stats = stats;
-        this.skills = skills;
+        skills = CreateSkillList(skill, extraSkills);
     }
 
     public readonly string Id { get { return id; } }
@@ -46,5 +46,18 @@ public struct BattleUnitData
     public readonly BattleSkill GetSkill(int index)
     {
         return skills[index];
+    }
+
+    private static BattleSkill[] CreateSkillList(BattleSkill skill, BattleSkill[] extraSkills)
+    {
+        if (skill == null)
+        {
+            return extraSkills;
+        }
+
+        BattleSkill[] list = new BattleSkill[extraSkills.Length + 1];
+        list[0] = skill;
+        extraSkills.CopyTo(list, 1);
+        return list;
     }
 }

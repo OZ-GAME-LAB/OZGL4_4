@@ -181,9 +181,10 @@ public class BattleFieldView : MonoBehaviour
         flow.RoundStarting += KeepRoundEnd;
         flow.Moved += WalkToCells;
         flow.Attacked += director.PlayAttack;
+        flow.Summoned += AddHiddenUnit;
         flow.SkillUsed += director.PlaySkill;
-        AddUnits(battle.Deployment.DeployedUnits);
-        AddUnits(battle.Enemies.Units);
+        AddUnits(flow.Allies);
+        AddUnits(flow.Enemies);
     }
 
     private void OnBattleStarted()
@@ -202,6 +203,7 @@ public class BattleFieldView : MonoBehaviour
             flow.RoundStarting -= KeepRoundEnd;
             flow.Moved -= WalkToCells;
             flow.Attacked -= director.PlayAttack;
+            flow.Summoned -= AddHiddenUnit;
             flow.SkillUsed -= director.PlaySkill;
             director.Clear();
             flow = null;
@@ -227,20 +229,35 @@ public class BattleFieldView : MonoBehaviour
     {
         for (int i = 0; i < units.Count; i++)
         {
-            BattleUnit unit = units[i];
-            if (!flow.TryGetPosition(unit, out GridPosition cell))
+            if (flow.TryGetPosition(units[i], out GridPosition cell))
             {
-                continue;
+                AddUnit(units[i], cell);
             }
-
-            battle.TryGetBody(unit, out UnitMotionAnimator body);
-            BattleUnitView view = BattleUnitView.Create(transform, Vector3.zero, statusPrefab);
-            view.transform.position = GetFootPosition(unit.Team, cell);
-            view.transform.localScale = Vector3.one * unitScale;
-            view.Bind(unit, body);
-            director.Register(view);
-            views.Add(view);
         }
+    }
+
+    private BattleUnitView AddUnit(BattleUnit unit, GridPosition cell)
+    {
+        battle.TryGetBody(unit, out UnitMotionAnimator body);
+        BattleUnitView view = BattleUnitView.Create(transform, Vector3.zero, statusPrefab);
+        view.transform.position = GetFootPosition(unit.Team, cell);
+        view.transform.localScale = Vector3.one * unitScale;
+        view.Bind(unit, body);
+        director.Register(view);
+        views.Add(view);
+        return view;
+    }
+
+    // 시전 동작 중에는 숨겨 두고, 연출 지휘가 때맞춰 보여 준다.
+    private void AddHiddenUnit(BattleUnit unit)
+    {
+        if (!flow.TryGetPosition(unit, out GridPosition cell))
+        {
+            Debug.LogError($"판에 없는 유닛이라 화면에 못 세움: {unit.Team} ID {unit.Id}", this);
+            return;
+        }
+
+        AddUnit(unit, cell).gameObject.SetActive(false);
     }
 
     private void WalkToCells()

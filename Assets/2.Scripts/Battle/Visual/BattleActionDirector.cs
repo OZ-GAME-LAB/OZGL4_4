@@ -44,6 +44,13 @@ public class BattleActionDirector : MonoBehaviour
         }
     }
 
+    // 숨겨 둔 유닛을 보여 줄 때
+    private struct PendingReveal
+    {
+        public float Left;
+        public BattleUnitView Target;
+    }
+
     // 맞는 순간에 숫자를 띄우고 체력 표시를 바꾼다.
     private struct PendingHit
     {
@@ -64,6 +71,7 @@ public class BattleActionDirector : MonoBehaviour
     private readonly List<PendingFx> pendingFx = new List<PendingFx>(StartingFxCapacity);
     private readonly List<PendingShot> pendingShots = new List<PendingShot>(StartingFxCapacity);
     private readonly List<PendingHit> pendingHits = new List<PendingHit>(StartingFxCapacity);
+    private readonly List<PendingReveal> pendingReveals = new List<PendingReveal>();
     private float minSecondsLeft;
     private FxPool fxPool;
     private FloatingNumberPool numberPool;
@@ -71,7 +79,11 @@ public class BattleActionDirector : MonoBehaviour
     // 이미 뜬 숫자가 사라지는 것은 기다리지 않는다.
     public bool HasPendingFx
     {
-        get { return minSecondsLeft > 0f || pendingFx.Count > 0 || pendingShots.Count > 0 || pendingHits.Count > 0; }
+        get
+        {
+            bool isWaitingForFx = minSecondsLeft > 0f || pendingFx.Count > 0 || pendingShots.Count > 0;
+            return isWaitingForFx || pendingHits.Count > 0 || pendingReveals.Count > 0;
+        }
     }
 
     private void Awake()
@@ -151,6 +163,7 @@ public class BattleActionDirector : MonoBehaviour
         minSecondsLeft = 0f;
         pendingFx.Clear();
         pendingShots.Clear();
+        pendingReveals.Clear();
         if (fxPool != null)
         {
             fxPool.StopAll();
@@ -204,6 +217,23 @@ public class BattleActionDirector : MonoBehaviour
                 continue;
             }
 
+            if (result.Kind == AttackResultKind.Dismissed)
+            {
+                targetView.Character.PlayLater(UnitMotion.Death, hitDelay);
+                continue;
+            }
+
+            if (result.Kind == AttackResultKind.Summoned)
+            {
+                pendingReveals.Add(new PendingReveal { Left = hitDelay, Target = targetView });
+                if (fx != null)
+                {
+                    QueueTargetFx(fx, targetView, isFacingLeft, hitDelay);
+                }
+
+                continue;
+            }
+
             if (result.Kind == AttackResultKind.Counter)
             {
                 QueueResult(result, targetView, null, isFacingLeft, hitDelay + CounterGap); // 반격은 공통 불꽃만
@@ -251,7 +281,7 @@ public class BattleActionDirector : MonoBehaviour
 
     private static bool IsShownResult(AttackResultKind kind)
     {
-        return kind == AttackResultKind.Damage || kind == AttackResultKind.Counter || kind == AttackResultKind.Shield;
+        return kind != AttackResultKind.Stance && kind != AttackResultKind.StatusApplied;
     }
 
     private void Update()
@@ -261,6 +291,28 @@ public class BattleActionDirector : MonoBehaviour
         PlayDueFx(deltaTime);
         LaunchDueShots(deltaTime);
         PlayDueHits(deltaTime);
+        RevealDueUnits(deltaTime);
+    }
+
+    private void RevealDueUnits(float deltaTime)
+    {
+        for (int i = pendingReveals.Count - 1; i >= 0; i--)
+        {
+            PendingReveal reveal = pendingReveals[i];
+            reveal.Left -= deltaTime;
+            if (reveal.Left > 0f)
+            {
+                pendingReveals[i] = reveal;
+                continue;
+            }
+
+            pendingReveals.RemoveAt(i);
+            if (reveal.Target != null)
+            {
+                reveal.Target.gameObject.SetActive(true);
+                reveal.Target.Character.PlayLater(UnitMotion.Appear, 0f);
+            }
+        }
     }
 
     private void PlayDueFx(float deltaTime)
