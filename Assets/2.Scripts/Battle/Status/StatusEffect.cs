@@ -13,10 +13,19 @@ public abstract class StatusEffect : ScriptableObject
     [SerializeField] private Sprite icon;
     [Tooltip("걸려 있는 동안 틀어 둘 반복 동작. 없으면 Idle")]
     [SerializeField] private UnitMotion loopMotion = UnitMotion.Idle;
+    [Tooltip("걸려 있는 동안 몸에 되풀이할 효과. 비우면 없음")]
+    [SerializeField] private FxSheet holdFx;
+    [Tooltip("풀릴 때 한 번 틀 효과. 비우면 없음")]
+    [SerializeField] private FxSheet endFx;
+    [Tooltip("켜면 걸려 있는 동안 반복 동작을 멈춘다")]
+    [SerializeField] private bool stopsMotion;
 
     public string DisplayName { get { return displayName; } }
     public Sprite Icon { get { return icon; } }
     public UnitMotion LoopMotion { get { return loopMotion; } }
+    public FxSheet HoldFx { get { return holdFx; } }
+    public FxSheet EndFx { get { return endFx; } }
+    public bool StopsMotion { get { return stopsMotion; } }
 
     public virtual bool IsDebuff { get { return false; } }
 

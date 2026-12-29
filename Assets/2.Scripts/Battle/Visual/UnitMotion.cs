@@ -13,4 +13,5 @@ public enum UnitMotion
     Death = 7,
     Shout = 8,
     Appear = 9,
+    Slam = 10,
 }

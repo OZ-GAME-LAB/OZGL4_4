@@ -14,7 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FrozenStatus
   displayName: FROZEN
   description: Loses its next turn.
-  icon: {fileID: 21300000, guid: e65cecf6ab5c0617af4ddd2a223092a4, type: 3}
+  icon: {fileID: 21300000, guid: ddb4828bf702f6e4dbf26cdc112b666e, type: 3}
   loopMotion: 0
+  holdFx: {fileID: 11400000, guid: 75a7262e1fab6f44da915f5e8ece5abc, type: 2}
+  endFx: {fileID: 11400000, guid: 85535f7efdc7fbe498feca991f4d8bc9, type: 2}
+  stopsMotion: 1
   guardStatus: {fileID: 11400000, guid: 47f22a95f1c0fc34d8f9f9cde26e565e, type: 2}
   guardRounds: 2

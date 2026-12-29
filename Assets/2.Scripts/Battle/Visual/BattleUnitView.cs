@@ -4,8 +4,10 @@ public class BattleUnitView : MonoBehaviour
 {
     private UnitCharacter character;
     private UnitStatusView statusView;
+    private UnitBodyFx bodyFx;
     private BattleUnit unit;
     private BattleUnitViewModel model;
+    private bool needsBodyFxRefresh;
 
     public UnitCharacter Character { get { return character; } }
     public BattleUnit Unit { get { return unit; } }
@@ -21,6 +23,7 @@ public class BattleUnitView : MonoBehaviour
         view.transform.localPosition = localFootPosition;
         view.character = UnitCharacter.Create(view.transform);
         view.character.CorpseFinished += view.Hide;
+        view.bodyFx = UnitBodyFx.Create(view.transform);
         if (statusPrefab != null)
         {
             view.statusView = Instantiate(statusPrefab, view.transform, false);
@@ -52,8 +55,8 @@ public class BattleUnitView : MonoBehaviour
         }
 
         character.Show(bodyPrefab, newUnit.Team == BattleTeam.Enemy);
-        model.Changed += RefreshLoop;
-        RefreshLoop();
+        model.Changed += OnModelChanged;
+        OnModelChanged();
     }
 
     public void WalkTo(Vector3 footPosition)
@@ -72,12 +75,17 @@ public class BattleUnitView : MonoBehaviour
 
         if (model != null)
         {
-            model.Changed -= RefreshLoop;
+            model.Changed -= OnModelChanged;
             model.Dispose();
             model = null;
         }
 
         unit = null;
+        needsBodyFxRefresh = false;
+        if (bodyFx != null)
+        {
+            bodyFx.Clear();
+        }
     }
 
     public void SetSelection(UnitSelectionMark mark)
@@ -104,9 +112,24 @@ public class BattleUnitView : MonoBehaviour
         }
     }
 
-    private void RefreshLoop()
+    private void OnModelChanged()
     {
         character.SetLoop(model.LoopMotion);
+        needsBodyFxRefresh = true;
+    }
+
+    // 상태는 스킬을 쓰는 순간 걸리지만, 몸 효과는 맞는 순간에 맞춰 띄운다.
+    private void LateUpdate()
+    {
+        if (!needsBodyFxRefresh || IsStatusHeld)
+        {
+            return;
+        }
+
+        needsBodyFxRefresh = false;
+        StatusEffect effect = model.IsDead ? null : model.BodyEffect;
+        character.SetStopped(effect != null && effect.StopsMotion);
+        bodyFx.Show(effect);
     }
 
     private void Hide()

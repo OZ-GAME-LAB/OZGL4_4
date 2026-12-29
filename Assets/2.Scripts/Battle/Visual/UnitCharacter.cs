@@ -100,6 +100,14 @@ public class UnitCharacter : MonoBehaviour
         }
     }
 
+    public void SetStopped(bool isStopped)
+    {
+        if (animator != null)
+        {
+            animator.SetStopped(isStopped);
+        }
+    }
+
     public void PlayLater(UnitMotion motion, float delay)
     {
         if (animator == null)

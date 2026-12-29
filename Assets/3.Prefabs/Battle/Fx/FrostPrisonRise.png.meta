@@ -1,0 +1,741 @@
+fileFormatVersion: 2
+guid: b00967d6983324c4bbeeee863394d167
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 40
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FrostPrisonRise_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 235
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0eb80138a046913f0800000000000000
+      internalID: -929601851763946528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_1
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 235
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7c9fdd48c71eeed0800000000000000
+      internalID: -2382941003765015430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_2
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 235
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 742a9985ccc05f410800000000000000
+      internalID: 1510127321851994695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_3
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 235
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 804ff52800b807790800000000000000
+      internalID: -7534369342287252472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_4
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 235
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e0c4bdacac4631f0800000000000000
+      internalID: -1065579957294153498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 188
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f381af89a065a2b40800000000000000
+      internalID: 5416236105382631487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_6
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 188
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44f0a7bce596fd120800000000000000
+      internalID: 2440785378919714628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_7
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 188
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c330b64e463668a50800000000000000
+      internalID: 6523010395272839996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_8
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 188
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ee8e093cb84fc820800000000000000
+      internalID: 2940649054944530151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_9
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 188
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4184188855b635970800000000000000
+      internalID: 8742449316762830868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 141
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2b5ab3465dc17f00800000000000000
+      internalID: 1112896353324391215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_11
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 141
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 726d31aee931a3f80800000000000000
+      internalID: -8126161004383709657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_12
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 141
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6423d2b902eab370800000000000000
+      internalID: 8339226191312659567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_13
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 141
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbe0da499f0344c40800000000000000
+      internalID: 5495571293798207163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_14
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 141
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a71d167e520da1220800000000000000
+      internalID: 2457505407898341754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 94
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d48c4ba5d7f237210800000000000000
+      internalID: 1329458530443642957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_16
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 94
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a63f097d8f85d9d0800000000000000
+      internalID: -2750134159655618909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_17
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 94
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12356ef53df7073f0800000000000000
+      internalID: -905082979277712607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_18
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 94
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f29f6395ea529610800000000000000
+      internalID: 1626462357501743859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_19
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 94
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 302e68179f8f40450800000000000000
+      internalID: 6054237549327999491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 47
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84c122131993bbb00800000000000000
+      internalID: 845332650819460168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_21
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 47
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbdc291a49c0e11b0800000000000000
+      internalID: -5684091847189541445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_22
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 47
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e760f3a94cac3560800000000000000
+      internalID: 7294894928716392419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_23
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 47
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4953b4bb400c94210800000000000000
+      internalID: 1317795492537251220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_24
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 47
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17ab781878c6f4ba0800000000000000
+      internalID: -6102539640814192015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonRise_25
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 62
+        height: 47
+      alignment: 9
+      pivot: {x: 0.44354838, y: 0.20212767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d2f6f25c7ddb1460800000000000000
+      internalID: 7213602754201580242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      FrostPrisonRise_0: -929601851763946528
+      FrostPrisonRise_1: -2382941003765015430
+      FrostPrisonRise_10: 1112896353324391215
+      FrostPrisonRise_11: -8126161004383709657
+      FrostPrisonRise_12: 8339226191312659567
+      FrostPrisonRise_13: 5495571293798207163
+      FrostPrisonRise_14: 2457505407898341754
+      FrostPrisonRise_15: 1329458530443642957
+      FrostPrisonRise_16: -2750134159655618909
+      FrostPrisonRise_17: -905082979277712607
+      FrostPrisonRise_18: 1626462357501743859
+      FrostPrisonRise_19: 6054237549327999491
+      FrostPrisonRise_2: 1510127321851994695
+      FrostPrisonRise_20: 845332650819460168
+      FrostPrisonRise_21: -5684091847189541445
+      FrostPrisonRise_22: 7294894928716392419
+      FrostPrisonRise_23: 1317795492537251220
+      FrostPrisonRise_24: -6102539640814192015
+      FrostPrisonRise_25: 7213602754201580242
+      FrostPrisonRise_3: -7534369342287252472
+      FrostPrisonRise_4: -1065579957294153498
+      FrostPrisonRise_5: 5416236105382631487
+      FrostPrisonRise_6: 2440785378919714628
+      FrostPrisonRise_7: 6523010395272839996
+      FrostPrisonRise_8: 2940649054944530151
+      FrostPrisonRise_9: 8742449316762830868
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

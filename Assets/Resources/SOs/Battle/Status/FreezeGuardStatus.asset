@@ -14,5 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FreezeGuardStatus
   displayName: FREEZE GUARD
   description: Cannot be frozen.
-  icon: {fileID: 21300000, guid: d24331a871245d4d1f0d3cec0b95d78b, type: 3}
+  icon: {fileID: 21300000, guid: 64089f4c247ae51449d56db85840c548, type: 3}
   loopMotion: 0
+  holdFx: {fileID: 0}
+  endFx: {fileID: 0}
+  stopsMotion: 0
