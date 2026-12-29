@@ -506,7 +506,7 @@ public sealed class RunBlackjackBridgeTests
         Press(down, true);
 
         Assert.AreEqual(30, game.State.Gold);
-        CollectionAssert.AreEqual(new[] { relic }, game.State.OwnedRelics);
+        Assert.IsEmpty(game.State.OwnedRelics);
         Assert.IsFalse(game.TryBuyRelic(relic, selected));
         Assert.AreEqual(changedRank, game.State.GetEffectiveRank(selected[0]));
         Assert.AreEqual(changedRank, game.State.GetEffectiveRank(selected[1]));
@@ -546,7 +546,7 @@ public sealed class RunBlackjackBridgeTests
         var scarab = Resources.Load<RelicDataSO>("Relics/CursedScarab");
         var reward = Resources.Load<RelicDataSO>("Relics/RadiantScarabOfTheSunGod");
         string[] order = hits == 0
-            ? new[] { "Heart_8", "Spade_10", "Diamond_10", "Club_7", "Heart_2", "Spade_3" }
+            ? new[] { "Heart_8", "Spade_3", "Diamond_10", "Club_7", "Heart_2", "Spade_10" }
             : new[] { "Heart_3", "Spade_10", "Diamond_3", "Club_7", "Heart_4", "Spade_4", "Club_4" };
         Assert.IsTrue(game.TryStartRun(1, 400, CardsInDealOrder(order)));
 

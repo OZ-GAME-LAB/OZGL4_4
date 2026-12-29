@@ -16,10 +16,29 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private const int PlaytestStartingGold = 150;
     private const int BetStepGold = 10;
     private const float CombatStatsTooltipMaxWidth = 266f;
+    private const int TableMenuIndex = 0;
+    private const int DeckMenuIndex = 1;
+    private const int ShopMenuIndex = 2;
+    private const float RunHeaderMargin = 12f;
+    private const float RunHeaderHeight = 43f;
+    private const float RunHeaderControlTop = 6f;
+    private const float RunHeaderControlHeight = 30f;
+    private const float RunHeaderGap = 8f;
     private static readonly string[] TableColors = { "Green", "Burgundy", "Navy", "Black" };
+    private static readonly Color[] TableSwatches =
+    {
+        new Color32(36, 109, 70, 255), new Color32(115, 46, 57, 255),
+        new Color32(48, 68, 111, 255), new Color32(46, 43, 48, 255)
+    };
     private static readonly Color BattlePanel = new Color(0.095f, 0.098f, 0.125f);
     private static readonly Color BattlePanelEdge = new Color(0.25f, 0.29f, 0.37f);
     private static readonly Color BattleAccent = new Color(1f, 0.84f, 0.31f);
+    private static readonly Color RunHeaderFill = new Color32(36, 24, 26, 248);
+    private static readonly Color RunRelicShelfFill = new Color32(26, 19, 22, 242);
+    private static readonly Color RunHeaderEdge = new Color32(142, 103, 62, 255);
+    private static readonly Color RunHeaderGold = new Color32(245, 200, 112, 255);
+    private static readonly Color RunHeaderMuted = new Color32(204, 181, 159, 255);
+    private static readonly Color TableSurround = new Color32(22, 14, 15, 255);
 
     [SerializeField] private GameManager gameManager;
     [SerializeField] private BattleManager battleManager;
@@ -45,6 +64,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private readonly HashSet<CardInstance> selectedAces = new();
     private readonly PlaytestCardArt cardArt = new PlaytestCardArt();
     private readonly PlaytestDeckView deckView = new PlaytestDeckView();
+    private readonly PlaytestOwnedRelicBar ownedRelicBar = new PlaytestOwnedRelicBar();
     private readonly PlaytestLobby lobby = new PlaytestLobby();
     private CardDataSO[] deckCards;
     private PlaytestRelicShop relicShop;
@@ -62,6 +82,8 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private bool blackjackRightAction;
     private int aceSelectionIndex;
     private int toolbarIndex = -1;
+    private bool tableColorsOpen;
+    private int tableColorFocus;
     private Vector2Int gridCursor;
     private bool deploymentSlotFocused;
     private int unitIndex;
@@ -107,6 +129,8 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         {
             tableCameraPosition = tableCamera.transform.position;
             tableCameraSize = tableCamera.orthographicSize;
+            tableCamera.clearFlags = CameraClearFlags.SolidColor;
+            tableCamera.backgroundColor = TableSurround;
             var table = new GameObject("Playtest table");
             table.transform.SetParent(tableCamera.transform, false);
             table.transform.localPosition = Vector3.forward * (tableCamera.farClipPlane * 0.9f);
@@ -258,11 +282,31 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         }
     }
 
-    private int DeckMenuIndex => TableColors.Length;
-    private int ShopMenuIndex => DeckMenuIndex + 1;
+    private bool CanChooseTableColor => tableBackdrop != null && !IsBattlefieldPhase
+        && !gameManager.IsDeckViewOpen && !gameManager.IsRelicShopOpen && !gameManager.State.HasPendingAceConversion;
 
     private bool ReadToolbarInput(Vector2Int direction, bool confirm, bool back)
     {
+        if (tableColorsOpen)
+        {
+            if (back)
+            {
+                tableColorsOpen = false;
+                toolbarIndex = TableMenuIndex;
+            }
+            else if (confirm)
+            {
+                ChooseTableColor(tableColorFocus);
+            }
+            else if (direction.y != 0)
+            {
+                int previous = tableColorFocus;
+                tableColorFocus = Mathf.Clamp(previous + direction.y, 0, TableColors.Length - 1);
+                if (tableColorFocus != previous) PlayMenuMove();
+            }
+            return true;
+        }
+
         if (Mouse.current?.leftButton.wasPressedThisFrame == true)
         {
             toolbarIndex = -1;
@@ -288,7 +332,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             return false;
         }
 
-        int first = tableBackdrop != null && !IsBattlefieldPhase ? 0 : DeckMenuIndex;
+        int first = CanChooseTableColor ? TableMenuIndex : DeckMenuIndex;
         int last = gameManager.CanOpenRelicShop ? ShopMenuIndex : DeckMenuIndex;
         int previousIndex = toolbarIndex;
         toolbarIndex = Mathf.Clamp(toolbarIndex + direction.x, first, last);
@@ -300,7 +344,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             toolbarIndex = -1;
             if (action == DeckMenuIndex) OpenDeckView();
             else if (action == ShopMenuIndex) OpenRelicShop();
-            else SetTableColor(action);
+            else ToggleTableColors();
         }
         else if (direction != Vector2Int.zero && toolbarIndex != previousIndex)
         {
@@ -343,11 +387,16 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         UpdateBattlefield();
         if (tableBackdrop != null && tableBackdrop.sprite != null)
         {
-            // The core camera is orthographic. Fill the viewport without distorting the felt.
-            Vector3 size = tableBackdrop.sprite.bounds.size;
-            float height = 2 * tableCamera.orthographicSize;
-            float scale = Mathf.Max(height / size.y, height * tableCamera.aspect / size.x);
-            tableBackdrop.transform.localScale = new Vector3(scale, scale, 1);
+            Rect image = TableImageBounds;
+            float worldPerPixel = 2f * tableCamera.orthographicSize / Mathf.Max(1, Screen.height);
+            Bounds spriteBounds = tableBackdrop.sprite.bounds;
+            float scale = image.height * worldPerPixel / spriteBounds.size.y;
+            Transform backdrop = tableBackdrop.transform;
+            Vector3 position = backdrop.localPosition;
+            position.x = (image.center.x - Screen.width * 0.5f) * worldPerPixel - spriteBounds.center.x * scale;
+            position.y = (Screen.height * 0.5f - image.center.y) * worldPerPixel - spriteBounds.center.y * scale;
+            backdrop.localPosition = position;
+            backdrop.localScale = new Vector3(scale, scale, 1f);
         }
 
         var screenSize = new Vector2Int(Screen.width, Screen.height);
@@ -484,6 +533,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private void OnPhaseChanged(RoundPhase phase)
     {
         toolbarIndex = -1;
+        tableColorsOpen = false;
         blackjackRightAction = false;
         selectedAces.Clear();
         aceSelectionIndex = 0;
@@ -560,7 +610,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         }
     }
 
-    private static void ShowPreparationModel(PreparationUnitView view, GameObject prefab, Camera camera)
+    private void ShowPreparationModel(PreparationUnitView view, GameObject prefab, Camera camera)
     {
         if (prefab == null) return;
 
@@ -1186,17 +1236,30 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private GUIStyle focusedRunButton;
     private GUIStyle primaryRunButton;
     private GUIStyle runTitle;
-    private GUIStyle feltButton;
-    private GUIStyle selectedFeltButton;
-    private static Rect DeckViewButton => new Rect(Screen.width - 152, 10, 140, 36);
-    private static Rect TableColorToolbar
+    private GUIStyle runStatus;
+    private GUIStyle runGoldCaption;
+    private GUIStyle runGoldAmount;
+    private GUIStyle runHeaderAction;
+    private GUIStyle tableOptionLabel;
+    private GUIStyle compactFormationLabel;
+    private static bool CompactRunHeader => Screen.width < 480;
+    private static Rect DeckViewButton
     {
         get
         {
-            float width = Mathf.Min(278, Screen.width * 0.41f);
-            return new Rect(DeckViewButton.x - width - 8, DeckViewButton.y, width, DeckViewButton.height);
+            float width = CompactRunHeader ? 68f : 102f;
+            return new Rect(Screen.width - RunHeaderMargin - width, RunHeaderControlTop, width, RunHeaderControlHeight);
         }
     }
+    private static Rect TableColorButton
+    {
+        get
+        {
+            float width = CompactRunHeader ? 62f : 90f;
+            return new Rect(DeckViewButton.x - RunHeaderGap - width, RunHeaderControlTop, width, RunHeaderControlHeight);
+        }
+    }
+    private static Rect TableColorMenu => new Rect(TableColorButton.xMax - 148f, TableColorButton.yMax + 5f, 148f, 120f);
 
     private static bool PressedButton(Rect rect)
     {
@@ -1251,36 +1314,76 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             return;
         }
 
+        PrepareRunHudStyles();
+        if (tableColorsOpen) ReadTableColorMenuClick();
+        Rect relicArea = DrawRunHeader();
         DrawRunHud();
-        if (tableBackdrop != null && !IsBattlefieldPhase && !gameManager.State.HasPendingAceConversion
-            && !gameManager.IsDeckViewOpen && !gameManager.IsRelicShopOpen)
-        {
-            DrawFeltButtons();
-        }
+        RunState run = gameManager.State;
+        if (run == null) return;
+
+        bool allowRelicHover = !tableColorsOpen || !TableColorMenu.Contains(Event.current.mousePosition);
+        ownedRelicBar.Draw(run, hudStyle, relicArea, allowRelicHover);
+        if (tableColorsOpen && Event.current.type == EventType.Repaint) DrawTableColorMenu();
     }
 
-    private void DrawFeltButtons()
+    private void ToggleTableColors()
     {
-        feltButton ??= new GUIStyle(runPlate) { alignment = TextAnchor.MiddleCenter, fontSize = 12, normal = { textColor = Color.white } };
-        selectedFeltButton ??= new GUIStyle(feltButton)
+        tableColorsOpen = !tableColorsOpen;
+        tableColorFocus = selectedTableColor;
+        PlayMenuConfirm();
+    }
+
+    private void ChooseTableColor(int index)
+    {
+        tableColorsOpen = false;
+        toolbarIndex = -1;
+        if (index != selectedTableColor) SetTableColor(index);
+    }
+
+    private static Rect TableColorRow(Rect menu, int index) =>
+        new Rect(menu.x + 6f, menu.y + 6f + index * 27f, menu.width - 12f, 26f);
+
+    private void ReadTableColorMenuClick()
+    {
+        Rect menu = TableColorMenu;
+        Event current = Event.current;
+        Vector2 pointer = current.mousePosition;
+        if (current.type == EventType.MouseDown && !menu.Contains(pointer)
+            && !TableColorButton.Contains(pointer) && !DeckViewButton.Contains(pointer))
         {
-            fontStyle = FontStyle.Bold,
-            normal = { textColor = new Color(1f, 0.82f, 0.50f) }
-        };
-        Rect bar = TableColorToolbar;
-        float width = bar.width / TableColors.Length;
+            tableColorsOpen = false;
+            toolbarIndex = -1;
+            current.Use();
+            return;
+        }
+
         for (int i = 0; i < TableColors.Length; i++)
         {
-            var button = new Rect(bar.x + i * width, bar.y + 3, width - 3, bar.height - 6);
-            if (GUI.Button(button, TableColors[i], i == selectedTableColor ? selectedFeltButton : feltButton) &&
-                i != selectedTableColor)
+            if (GUI.Button(TableColorRow(menu, i), GUIContent.none, GUIStyle.none))
             {
-                SetTableColor(i);
+                ChooseTableColor(i);
+                return;
             }
-            if (toolbarIndex == i)
-            {
-                DrawPanel(new Rect(button.x + 8, button.yMax - 5, button.width - 16, 2), new Color(1f, 0.8f, 0.37f));
-            }
+        }
+        if (!menu.Contains(pointer)) return;
+        if (current.type is EventType.MouseDown or EventType.MouseUp or EventType.ScrollWheel) current.Use();
+    }
+
+    private void DrawTableColorMenu()
+    {
+        Rect menu = TableColorMenu;
+        DrawBattlePanel(menu, BattlePanel, BattlePanelEdge);
+        tableOptionLabel ??= new GUIStyle(hudStyle) { alignment = TextAnchor.MiddleLeft, wordWrap = false };
+        Vector2 pointer = Event.current.mousePosition;
+        for (int i = 0; i < TableColors.Length; i++)
+        {
+            Rect row = TableColorRow(menu, i);
+            if (tableColorFocus == i || row.Contains(pointer))
+                DrawBattlePanel(row, new Color32(56, 46, 47, 255), BattlePanelEdge);
+            DrawBattlePanel(new Rect(row.x + 7f, row.y + 5f, 16f, 16f), TableSwatches[i], BattlePanelEdge);
+            GUI.Label(new Rect(row.x + 30f, row.y, row.width - 55f, row.height), TableColors[i], tableOptionLabel);
+            if (i == selectedTableColor)
+                GUI.Label(new Rect(row.xMax - 20f, row.y, 15f, row.height), "✓", tableOptionLabel);
         }
     }
 
@@ -1300,7 +1403,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         PlayMenuConfirm();
     }
 
-    private void DrawRunHud()
+    private void PrepareRunHudStyles()
     {
         hudStyle ??= new GUIStyle(GUI.skin.label)
         {
@@ -1314,34 +1417,126 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         runButton ??= PlaytestMenuSkin.Button(null, "A", 1, 14);
         focusedRunButton ??= PlaytestMenuSkin.Button(null, "A", 3, 14, highlighted: true);
         primaryRunButton ??= PlaytestMenuSkin.Button(null, "B", 4, 14, highlighted: true);
+        runTitle ??= new GUIStyle(headingStyle)
+        {
+            alignment = TextAnchor.MiddleCenter, fontSize = 17, wordWrap = false, clipping = TextClipping.Clip
+        };
+        runStatus ??= new GUIStyle(runTitle)
+        {
+            fontSize = 12, fontStyle = FontStyle.Normal, normal = { textColor = RunHeaderMuted }
+        };
+        runGoldCaption ??= new GUIStyle(runStatus) { alignment = TextAnchor.MiddleLeft, fontSize = 11 };
+        runGoldAmount ??= new GUIStyle(runTitle)
+        {
+            alignment = TextAnchor.MiddleLeft, fontSize = 19, normal = { textColor = RunHeaderGold }
+        };
+        runHeaderAction ??= new GUIStyle(runTitle) { alignment = TextAnchor.MiddleLeft, fontSize = 13 };
+    }
 
+    private Rect DrawRunHeader()
+    {
+        RunState run = gameManager.State;
+        RoundPhase phase = gameManager.CurrentPhase;
+        bool combatHud = IsBattlefieldPhase && phase is RoundPhase.Battle or RoundPhase.Result;
+        bool tableAvailable = CanChooseTableColor;
+        bool deckAvailable = !run.HasPendingAceConversion;
+        bool showingDeck = gameManager.IsDeckViewOpen;
+        float left = combatHud ? Mathf.Min(Screen.width * 0.24f, Screen.height * 0.18f + 8f) : 0f;
+        float actionsLeft = tableAvailable ? TableColorButton.x : deckAvailable ? DeckViewButton.x : Screen.width - RunHeaderMargin;
+
+        var summary = new Rect(left, 0f, Screen.width - left, RunHeaderHeight);
+        var shelf = new Rect(left, summary.yMax, summary.width, PlaytestOwnedRelicBar.Bottom - summary.yMax);
+        if (Event.current.type == EventType.Repaint)
+        {
+            DrawPanel(summary, RunHeaderFill);
+            DrawPanel(shelf, RunRelicShelfFill);
+            DrawPanel(new Rect(left, summary.yMax - 1f, summary.width, 1f), RunHeaderEdge);
+            DrawPanel(new Rect(left, shelf.yMax - 1f, shelf.width, 1f), RunHeaderEdge);
+        }
+
+        float goldX = left + RunHeaderMargin + 4f;
+        string gold = $"{run.Gold:N0} G";
+        float goldWidth = Mathf.Max(CompactRunHeader ? 58f : 82f, runGoldAmount.CalcSize(new GUIContent(gold)).x + 2f);
+        GUI.Label(new Rect(goldX, 5f, goldWidth, 13f), "GOLD", runGoldCaption);
+        GUI.Label(new Rect(goldX, 16f, goldWidth, 23f), gold, runGoldAmount);
+        float stageLeft = goldX + goldWidth + RunHeaderGap;
+        float stageRight = Mathf.Max(stageLeft, actionsLeft - RunHeaderGap);
+        float stageWidth = Mathf.Min(280f, stageRight - stageLeft);
+        float stageX = Mathf.Clamp((Screen.width - stageWidth) / 2f, stageLeft, stageRight - stageWidth);
+        string status = phase switch
+        {
+            RoundPhase.Preparation => "Place bet",
+            RoundPhase.Blackjack => "Blackjack",
+            RoundPhase.BlackjackResolved when blackjack.IsNaturalBlackjackWin => "Natural Blackjack",
+            RoundPhase.BlackjackResolved when blackjack.IsDealerNaturalBlackjackWin => "Dealer Blackjack",
+            RoundPhase.BlackjackResolved => $"Blackjack · {gameManager.LastBlackjackResult}",
+            RoundPhase.Deployment => "Absorb & deploy",
+            RoundPhase.Battle when !combatHud => $"Battle · Round {battleManager.Flow?.Round}",
+            RoundPhase.Battle => "Battle",
+            RoundPhase.Result when FinalStageWon => "Run clear",
+            RoundPhase.Result when gameManager.LastBattleWon == true => "Victory",
+            RoundPhase.Result => "Defeat",
+            _ => "Run"
+        };
+        if (stageWidth > 0f)
+        {
+            runTitle.fontSize = CompactRunHeader ? 14 : 17;
+            GUI.Label(new Rect(stageX, 2f, stageWidth, 22f), $"Stage {run.RoundNumber}", runTitle);
+            GUI.Label(new Rect(stageX, 22f, stageWidth, 17f), saveStatus != null ? "Save failed" : status, runStatus);
+        }
+
+        if (deckAvailable)
+        {
+            bool enabled = GUI.enabled;
+            GUI.enabled = enabled && !IsBattleBusy;
+            bool deckFocused = toolbarIndex == DeckMenuIndex || showingDeck;
+            bool deckClicked = DrawRunHeaderButton(DeckViewButton, $"Deck {run.PlayerDeck.Count}", deckFocused, true);
+            GUI.enabled = enabled;
+            if (deckClicked)
+            {
+                tableColorsOpen = false;
+                if (showingDeck) gameManager.CloseDeckView();
+                else OpenDeckView();
+            }
+        }
+        if (tableAvailable && DrawRunHeaderButton(TableColorButton, tableColorsOpen ? "Table ▴" : "Table ▾",
+            toolbarIndex == TableMenuIndex || tableColorsOpen, false))
+            ToggleTableColors();
+
+        return shelf;
+    }
+
+    private bool DrawRunHeaderButton(Rect button, string text, bool focused, bool deck)
+    {
+        if (Event.current.type == EventType.Repaint)
+        {
+            bool highlighted = GUI.enabled && (focused || button.Contains(Event.current.mousePosition));
+            Color edge = highlighted ? RunHeaderGold : RunHeaderEdge;
+            Color fill = highlighted ? new Color32(74, 48, 42, 255) : RunRelicShelfFill;
+            DrawBattlePanel(button, fill, edge);
+            float textInset = 9f;
+            if (!CompactRunHeader)
+            {
+                if (deck)
+                    cardArt.Draw(new Rect(button.x + 9f, button.y + 4f, 17f, 22f), default, default, false, -1f, runStatus);
+                else
+                    DrawBattlePanel(new Rect(button.x + 10f, button.y + 9f, 12f, 12f), TableSwatches[selectedTableColor], edge);
+                textInset = 31f;
+            }
+            GUI.Label(new Rect(button.x + textInset, button.y, button.width - textInset - 4f, button.height), text,
+                runHeaderAction);
+        }
+        return GUI.Button(button, GUIContent.none, GUIStyle.none);
+    }
+
+    private void DrawRunHud()
+    {
         if (gameManager.State.HasPendingAceConversion)
         {
             DrawAceSelection();
             return;
         }
-
-        bool showingDeck = gameManager.IsDeckViewOpen;
-        bool guiEnabled = GUI.enabled;
-        GUI.enabled = guiEnabled && !IsBattleBusy;
-        string deckLabel = showingDeck ? "Deck [Esc]" : "Deck  ·  Esc menu";
-        bool deckFocused = toolbarIndex == DeckMenuIndex;
-        bool deckClicked = IsBattlefieldPhase ? DrawBattleButton(DeckViewButton, deckLabel, deckFocused)
-            : GUI.Button(DeckViewButton, deckLabel, deckFocused ? focusedRunButton : runButton);
-        GUI.enabled = guiEnabled;
-        if (deckClicked)
-        {
-            if (showingDeck)
-            {
-                gameManager.CloseDeckView();
-            }
-            else
-            {
-                OpenDeckView();
-            }
-            return;
-        }
-        if (showingDeck)
+        if (gameManager.IsDeckViewOpen)
         {
             deckView.Draw(hudStyle, headingStyle, runPlate, cardArt);
             return;
@@ -1354,36 +1549,11 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
         RoundPhase phase = gameManager.CurrentPhase;
         bool combatHud = IsBattlefieldPhase && phase is RoundPhase.Battle or RoundPhase.Result;
-        string status = phase switch
+        if (toolbarIndex >= 0 && !tableColorsOpen)
         {
-            RoundPhase.Preparation => "Blackjack  |  Ready",
-            RoundPhase.Blackjack => "Blackjack",
-            RoundPhase.BlackjackResolved when blackjack.IsNaturalBlackjackWin => "Natural Blackjack",
-            RoundPhase.BlackjackResolved when blackjack.IsDealerNaturalBlackjackWin => "Dealer Blackjack",
-            RoundPhase.BlackjackResolved => $"Blackjack · {gameManager.LastBlackjackResult}",
-            RoundPhase.Deployment => "Absorb & deploy",
-            RoundPhase.Battle => $"Battle  |  Round {battleManager.Flow?.Round}",
-            RoundPhase.Result when FinalStageWon => $"Run clear  |  Gold {gameManager.State.Gold}",
-            RoundPhase.Result => gameManager.LastBattleWon == true ? $"Victory  |  Gold {gameManager.State.Gold}" : "Defeat",
-            _ => "Core playtest"
-        };
-        float width = Mathf.Min(combatHud ? 214 : IsBattlefieldPhase ? 300 : 435,
-            (IsBattlefieldPhase ? DeckViewButton.x : TableColorToolbar.x) - 22);
-        var title = new Rect(combatHud ? DeckViewButton.x - width - 7 : 12, 10, width, 36);
-        if (IsBattlefieldPhase) DrawBattlePanel(title, BattlePanel, BattlePanelEdge);
-        else GUI.Box(title, GUIContent.none, runPlate);
-        runTitle ??= new GUIStyle(headingStyle) { wordWrap = false, clipping = TextClipping.Clip };
-        runTitle.fontSize = width > 265 ? 19 : Mathf.Clamp(Mathf.FloorToInt(width / 13f), 10, 16);
-        string saveWarning = saveStatus == null ? "" : "  |  Save failed";
-        string stageLabel = $"Stage {gameManager.State.RoundNumber}";
-        string titleText = combatHud ? stageLabel : $"{status}  |  {stageLabel}";
-        if (combatHud && phase == RoundPhase.Result && gameManager.LastBattleWon == true)
-            titleText = $"{(FinalStageWon ? "Run clear" : stageLabel)}  ·  {gameManager.State.Gold} G";
-        GUI.Label(new Rect(title.x + 11, title.y + 5, title.width - 22, 26), titleText + saveWarning, runTitle);
-        if (toolbarIndex >= 0)
-        {
-            float hintX = combatHud ? title.x : 23;
-            GUI.Label(new Rect(hintX, 48, Mathf.Min(620, Screen.width - hintX - 12), 25),
+            float hintX = combatHud ? Mathf.Max(85f, Screen.width - 395f) : 23f;
+            float hintY = phase == RoundPhase.Deployment ? DeploymentInstructionY : PlaytestOwnedRelicBar.Bottom + 4f;
+            GUI.Label(new Rect(hintX, hintY, Mathf.Min(620, Screen.width - hintX - 12), 25),
                 gameManager.CanOpenRelicShop ? "← / →: menu  |  ↓: relic shop  |  Enter: open  |  Esc: back"
                     : "← / →: menu  |  Enter: open  |  Esc: back", hudStyle);
         }
@@ -1415,9 +1585,11 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             RoundPhase.Result => "",
             _ => battleMessage
         };
-        if (toolbarIndex < 0)
+        if (toolbarIndex < 0 && !tableColorsOpen && !string.IsNullOrEmpty(instructions))
         {
-            GUI.Label(new Rect(23, 51, Mathf.Min(620, Screen.width - 46), 43), instructions, hudStyle);
+            float x = phase == RoundPhase.Deployment ? TableFeltBounds.xMin : 23f;
+            float y = phase == RoundPhase.Deployment ? DeploymentInstructionY : PlaytestOwnedRelicBar.Bottom + 4f;
+            GUI.Label(new Rect(x, y, Mathf.Min(620f, Screen.width - 2f * x), 43f), instructions, hudStyle);
         }
 
         bool playingFinalAction = phase == RoundPhase.Result
@@ -1529,7 +1701,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
     internal static Rect DrawOverlayPanel(float maxWidth, float maxHeight, GUIStyle style)
     {
-        const float top = 52;
+        const float top = PlaytestOwnedRelicBar.Bottom + 6f;
         float availableHeight = Screen.height - top - 12;
         float width = Mathf.Min(maxWidth, Screen.width - 24);
         float height = Mathf.Min(maxHeight, availableHeight);
@@ -1554,8 +1726,9 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         if (!gameManager.CanOpenRelicShop) return;
 
         bool selected = focused || toolbarIndex == ShopMenuIndex;
-        if (IsBattlefieldPhase ? DrawBattleButton(button, RelicShopLabel, selected)
-            : GUI.Button(button, RelicShopLabel, selected ? focusedRunButton : runButton))
+        string label = button.width < 135f ? $"Shop · {gameManager.State.Gold} G" : RelicShopLabel;
+        if (IsBattlefieldPhase ? DrawBattleButton(button, label, selected)
+            : GUI.Button(button, label, selected ? focusedRunButton : runButton))
         {
             OpenRelicShop();
         }
@@ -1662,7 +1835,8 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             return;
         }
 
-        var table = new BlackjackTableLayout(new Vector2(Screen.width, Screen.height), TableArtAspect, finished);
+        float top = PlaytestOwnedRelicBar.Bottom + (toolbarIndex >= 0 ? 30f : 6f);
+        var table = new BlackjackTableLayout(new Vector2(Screen.width, Screen.height), TableFeltBounds, finished, top);
         string dealerTotal = blackjack.Dealer.Hands.All(card => card.isOpened) ? $"  {blackjack.Dealer.CurrentSum}" : "";
         DrawTableHand(blackjack.Dealer.Hands, $"Dealer{dealerTotal}", table.DealerHand, table.HandLabelHeight);
         string playerLabel = finished && gameManager.LastBlackjackResult == GameManager.BlackjackResult.Win
@@ -1789,21 +1963,29 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         }
     }
 
-    private Rect TableFeltBounds => BlackjackTableLayout.FeltBounds(new Vector2(Screen.width, Screen.height), TableArtAspect);
+    private Rect TableImageBounds => BlackjackTableLayout.ImageBounds(new Vector2(Screen.width, Screen.height),
+        TableArtAspect, gameManager.State == null ? null : PlaytestOwnedRelicBar.Bottom + 4f);
+    private Rect TableFeltBounds => BlackjackTableLayout.FeltBounds(TableImageBounds);
 
     private int RosterPageStart => unitIndex / RosterPageSize * RosterPageSize;
     private float DeploymentRosterWidth => Mathf.Min(TableFeltBounds.width, 1200f);
-    private static float DeploymentStatsHeight =>
+    private static float FullDeploymentStatsHeight =>
         Mathf.Clamp(Screen.height * 0.16f, Screen.width < 820 ? 117f : 99f, 132f);
-    private static float DeploymentPortraitHeight => Mathf.Clamp(Screen.height * 0.071f, 27f, 57f);
+    private static float FullDeploymentPortraitHeight => Mathf.Clamp(Screen.height * 0.071f, 27f, 57f);
+    private float DeploymentStatsHeight => CompactDeploymentRoster ? 51f : FullDeploymentStatsHeight;
+    private float DeploymentPortraitHeight => CompactDeploymentRoster ? 20f : FullDeploymentPortraitHeight;
     private float DeploymentRosterBottom => Mathf.Min(Screen.height - 70f, TableFeltBounds.yMax - 6f);
     private float DeploymentRosterTop => DeploymentRosterBottom - DeploymentStatsHeight - DeploymentPortraitHeight - 24f;
+    private float DeploymentInstructionY => Mathf.Max(PlaytestOwnedRelicBar.Bottom + 6f, TableFeltBounds.yMin);
+    private float DeploymentFieldTop => DeploymentInstructionY + (deploymentBoard == null ? 39f : 24f);
+    private bool CompactDeploymentRoster =>
+        DeploymentRosterBottom - DeploymentFieldTop - FullDeploymentStatsHeight - FullDeploymentPortraitHeight < 90f;
     private Rect DeploymentFieldArea
     {
         get
         {
             Rect felt = TableFeltBounds;
-            float top = Mathf.Max(92, felt.yMin + 14f);
+            float top = DeploymentFieldTop;
             return new Rect(felt.xMin, top, felt.width, Mathf.Max(1, DeploymentRosterTop - top - 8f));
         }
     }
@@ -1814,7 +1996,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         {
             Rect felt = TableFeltBounds;
             float left = Mathf.Max(felt.xMin, Mathf.Min(90, Screen.width * 0.11f));
-            float top = Mathf.Max(68, felt.yMin + 8f);
+            float top = Mathf.Max(PlaytestOwnedRelicBar.Bottom + 26f, felt.yMin + 8f);
             float bottom = Mathf.Min(Screen.height - 67, felt.yMax - 8f);
             return Rect.MinMaxRect(left, top, felt.xMax, bottom);
         }
@@ -1832,7 +2014,8 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     {
         if (deploymentBoard != null)
         {
-            DrawFormationHeading(BattleTeam.Ally, $"Allies  ·  {deployment.DeployedUnits.Count}/{deployment.MaxUnits}");
+            string allies = CompactDeploymentRoster ? "Allies" : $"Allies  ·  {deployment.DeployedUnits.Count}/{deployment.MaxUnits}";
+            DrawFormationHeading(BattleTeam.Ally, allies);
             DrawFormationHeading(BattleTeam.Enemy, "Enemies");
         }
         else
@@ -1851,7 +2034,8 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     {
         Vector3 point = tableCamera.WorldToScreenPoint(deploymentBoard.GetTeamLabelPosition(team));
         var rect = new Rect(point.x - 56, Screen.height - point.y - 10, 112, 20);
-        GUI.Label(rect, label, centeredStyle);
+        compactFormationLabel ??= new GUIStyle(centeredStyle) { fontSize = 11 };
+        GUI.Label(rect, label, CompactDeploymentRoster ? compactFormationLabel : centeredStyle);
     }
 
     private void DrawDeploymentRoster(BattleDeployment deployment)
@@ -1860,7 +2044,9 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         float x = firstCard.x;
         float top = DeploymentRosterTop;
         float right = x + DeploymentRosterWidth;
-        GUI.Label(new Rect(x + 2, top, 142, 24), "Roster", headingStyle);
+        bool compact = CompactDeploymentRoster;
+        string heading = compact ? $"Roster · {deployment.DeployedUnits.Count}/{deployment.MaxUnits}" : "Roster";
+        GUI.Label(new Rect(x + 2, top, 142, 24), heading, headingStyle);
 
         int first = RosterPageStart;
         int end = Mathf.Min(first + RosterPageSize, deployment.Units.Count);
@@ -1885,6 +2071,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         };
 
         BattleUnit hoveredUnit = null;
+        OwnedUnit hoveredOwnedUnit = null;
         Rect hoveredCard = default;
         for (int i = first; i < end; i++)
         {
@@ -1899,18 +2086,27 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             if (GUI.Button(card, GUIContent.none, GUIStyle.none)) SelectRosterUnit(i);
 
             PreparationUnitView view = unitViews.Find(item => item != null && item.Unit?.InstanceId == id);
-            string details = view?.StatsLabel != null ? view.StatsLabel.text : RosterName(unit);
             string marker = material ? "Material" : deployed ? $"{position.Line} {position.Lane + 1}"
                 : newlySummoned.Contains(id) ? "New" : "";
-            var content = new Rect(card.x + 8, card.y + 5, card.width - 16, card.height - 25);
-            unitStatsContent.text = details;
-            unitStatsStyle.fontSize = Mathf.Clamp(Mathf.FloorToInt(card.width / 13f), 10, 14);
-            while (unitStatsStyle.fontSize > 10 && unitStatsStyle.CalcHeight(unitStatsContent, content.width) > content.height)
-                unitStatsStyle.fontSize--;
-            GUI.Label(content, unitStatsContent, unitStatsStyle);
+            if (compact)
+            {
+                unitStatsStyle.fontSize = 10;
+                GUI.Label(new Rect(card.x + 8f, card.y + 3f, card.width - 16f, 16f), RosterName(unit), unitStatsStyle);
+                GUI.Label(new Rect(card.x + 8f, card.y + 16f, card.width - 16f, 16f), $"HP {unit.Data.MaxHealth}", unitStatsStyle);
+            }
+            else
+            {
+                var content = new Rect(card.x + 8, card.y + 5, card.width - 16, card.height - 25);
+                unitStatsContent.text = view?.StatsLabel != null ? view.StatsLabel.text : RosterName(unit);
+                unitStatsStyle.fontSize = Mathf.Clamp(Mathf.FloorToInt(card.width / 13f), 10, 14);
+                while (unitStatsStyle.fontSize > 10 && unitStatsStyle.CalcHeight(unitStatsContent, content.width) > content.height)
+                    unitStatsStyle.fontSize--;
+                GUI.Label(content, unitStatsContent, unitStatsStyle);
+            }
             if (Event.current.type == EventType.Repaint && card.Contains(Event.current.mousePosition))
             {
                 hoveredUnit = unit;
+                hoveredOwnedUnit = view?.Unit;
                 hoveredCard = card;
             }
             if (marker.Length > 0)
@@ -1929,7 +2125,9 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         if (hoveredUnit != null)
         {
             var anchor = new Vector2(hoveredCard.x, hoveredCard.y - DeploymentPortraitHeight - 6);
-            DrawCombatStatsTooltip(RosterName(hoveredUnit), FormatDeploymentCombatStats(hoveredUnit.Data), anchor, true);
+            string stats = FormatDeploymentCombatStats(hoveredUnit.Data);
+            if (compact && hoveredOwnedUnit != null) stats += $"\n\n{PreparationUnitView.FormatPrimaryStats(hoveredOwnedUnit)}";
+            DrawCombatStatsTooltip(RosterName(hoveredUnit), stats, anchor, true);
         }
     }
 
@@ -2009,7 +2207,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             RemoveDeploymentUnit(deployment);
 
         GUI.enabled = enabled && battleManager.CanStartBattle;
-        if (DrawBattleButton(start, "Start battle [Enter]", true))
+        if (DrawBattleButton(start, start.width < 135f ? "Battle [Enter]" : "Start battle [Enter]", true))
             StartBattle();
         GUI.enabled = enabled;
     }

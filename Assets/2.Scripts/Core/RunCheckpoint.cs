@@ -24,6 +24,7 @@ internal sealed class RunCheckpoint
     public int[] activeCardIndices;
     public int relicStockCycle;
     public string[] relicStockIds;
+    public string[] soldRepeatableRelicIds;
     public int relicRerolls;
     public int cardRemovals;
     public int cardChanges;

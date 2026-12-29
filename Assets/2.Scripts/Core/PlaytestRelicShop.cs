@@ -90,7 +90,7 @@ internal sealed class PlaytestRelicShop
         relicIndex = Mathf.Clamp(relicIndex, 0, RerollIndex);
     }
 
-    private bool CanOffer(RelicDataSO relic) => !game.State.OwnsRelic(relic) && !game.State.IsQuestCompleted(relic);
+    private bool CanOffer(RelicDataSO relic) => game.State.CanOfferRelic(relic);
 
     private bool IsNewOffer(RelicDataSO relic) => !game.State.RelicStockIds.Contains(relic.RelicId);
 
@@ -257,7 +257,7 @@ internal sealed class PlaytestRelicShop
     private static Rect TableArea(Rect felt)
     {
         float width = Mathf.Min(MaxWidth, felt.width - 12f);
-        float top = Mathf.Max(felt.y + 7f, 57f);
+        float top = Mathf.Max(felt.y + 7f, PlaytestOwnedRelicBar.Bottom + 6f);
         return new Rect(felt.center.x - width / 2f, top, width, felt.yMax - top - 8f);
     }
 
@@ -424,7 +424,7 @@ internal sealed class PlaytestRelicShop
         }
 
         bool selected = index == relicIndex;
-        bool owned = game.State.OwnsRelic(relic) || game.State.IsQuestCompleted(relic);
+        bool unavailable = !CanOffer(relic) || game.State.IsRelicOfferSold(relic);
         var label = new Rect(tile.x, tile.yMax - 47, tile.width, 47);
         if (relic.Icon != null && Event.current.type == EventType.Repaint)
         {
@@ -435,7 +435,7 @@ internal sealed class PlaytestRelicShop
                 Color previous = GUI.color;
                 GUI.color = new Color(0, 0, 0, 0.39f);
                 PlaytestCodex.DrawRelicIcon(new Rect(icon.x + 3, icon.y + 5, icon.width, icon.height), relic.Icon);
-                GUI.color = owned ? new Color(0.78f, 0.78f, 0.78f, 0.68f) : previous;
+                GUI.color = unavailable ? new Color(0.78f, 0.78f, 0.78f, 0.68f) : previous;
                 PlaytestCodex.DrawRelicIcon(icon, relic.Icon);
                 GUI.color = previous;
             }
@@ -444,7 +444,7 @@ internal sealed class PlaytestRelicShop
         CoreRoundFlowDemo.DrawBattlePanel(label, selected ? selectedPlaque : plaque, selected ? gold : border);
         offerName.fontSize = tile.width < 103 ? 12 : 14;
         GUI.Label(new Rect(label.x + 4, label.y + 2, label.width - 8, 28), relic.DisplayName, offerName);
-        Color priceColor = owned ? muted : game.State.Gold >= relic.ShopPrice ? gold : warning;
+        Color priceColor = unavailable ? muted : game.State.Gold >= relic.ShopPrice ? gold : warning;
         DrawColoredLabel(new Rect(label.x + 4, label.yMax - 18, label.width - 8, 17),
             $"{relic.ShopPrice} G", offerPrice, priceColor);
     }
@@ -452,7 +452,8 @@ internal sealed class PlaytestRelicShop
     private string RelicBuyBlock(RelicDataSO relic)
     {
         if (game.State.IsQuestCompleted(relic)) return "Completed";
-        if (game.State.OwnsRelic(relic)) return "Owned";
+        if (!CanOffer(relic)) return "Owned";
+        if (game.State.IsRelicOfferSold(relic)) return "Sold";
         int shortage = relic.ShopPrice - game.State.Gold;
         return shortage > 0 ? $"Need {shortage} more G" : null;
     }
@@ -467,13 +468,20 @@ internal sealed class PlaytestRelicShop
         }
         if (status != null) return status;
 
-        return relic.Effect switch
+        string ownership = relic.OwnershipType switch
+        {
+            RelicOwnershipType.OneTime => "Single use",
+            RelicOwnershipType.PermanentStackable => "Stackable",
+            _ => ""
+        };
+        string timing = relic.Effect switch
         {
             SummonStatEffectSO when game.CurrentPhase == RoundPhase.BlackjackResolved => "Applies to this summon.",
             SummonStatEffectSO => "Applies from the next summon.",
             SuitSealEffectSO or CardRankEffectSO => "Card changes apply from the next deal.",
             _ => ""
         };
+        return ownership.Length > 0 && timing.Length > 0 ? $"{ownership} · {timing}" : ownership + timing;
     }
 
     private string DeckEditNote(DeckEdit edit) =>
