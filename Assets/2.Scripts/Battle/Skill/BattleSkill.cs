@@ -51,6 +51,12 @@ public abstract class BattleSkill : ScriptableObject
     // 시전자 쪽 조건(쿨타임·자리)은 BattleSkillCaster가 본다. 여기서는 겨눈 칸만 본다.
     public abstract bool CanTarget(BattleGrid targetGrid, GridPosition center);
 
+    // 시전자가 from 칸에 있을 때 그 칸을 겨눌 수 있는지. 자리에 따라 겨눌 칸이 달라지는 스킬만 덮어쓴다.
+    public virtual bool CanAimFrom(GridPosition from, GridPosition center)
+    {
+        return true;
+    }
+
     // targetGrid: TargetSide에 맞는 판 (상대 편이면 상대 판, 우리 편이면 우리 판)
     // 유닛마다 일어난 일(피해·쉴드·자세)을 results에 더하기만 한다. 목록은 BattleSkillCaster가 미리 비워 둔다.
     public abstract void Cast(BattleUnit caster, BattleGrid targetGrid, GridPosition center, DamageSettings damageSettings, List<AttackResult> results);

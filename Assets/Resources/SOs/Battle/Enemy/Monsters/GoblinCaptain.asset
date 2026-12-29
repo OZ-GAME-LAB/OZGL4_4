@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: "\uACE0\uBE14\uB9B0 \uB300\uC7A5"
   englishName: GOBLIN CAPTAIN
   stats:
-    maxHealth: 400
-    attack: 35
+    maxHealth: 280
+    attack: 28
     defense: 8
     speed: 9
     critChance: 5

@@ -24,7 +24,7 @@ MonoBehaviour:
   targetFxOffset: {x: 0, y: 0}
   hidesHitSpark: 0
   projectile: {fileID: 11400000, guid: 1cfdde39b2c6f8c48b8dcea84c03d406, type: 2}
-  projectileSpeed: 9
+  projectileSpeed: 13
   launchOffset: {x: 0.62, y: 0.22}
   hitHeight: 0.325
   flyPastDistance: 0

@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: "\uACE0\uBE14\uB9B0 \uAD81\uC218"
   englishName: GOBLIN ARCHER
   stats:
-    maxHealth: 105
-    attack: 45
+    maxHealth: 80
+    attack: 30
     defense: 0
     speed: 11
     critChance: 5

@@ -45,7 +45,7 @@ public class BattleSkillCaster
             return false; // 우리 편 스킬의 가운데는 자기 칸뿐
         }
 
-        return skill.CanTarget(GetTargetGrid(skill, caster, field), center);
+        return skill.CanAimFrom(from, center) && skill.CanTarget(GetTargetGrid(skill, caster, field), center);
     }
 
     private bool CanCastFrom(BattleUnit caster, int skillIndex, GridPosition from)

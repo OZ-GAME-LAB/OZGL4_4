@@ -16,9 +16,9 @@ MonoBehaviour:
   displayName: "\uACE0\uBE14\uB9B0 \uBC29\uD328\uBCD1"
   englishName: GOBLIN SHIELD
   stats:
-    maxHealth: 175
+    maxHealth: 125
     attack: 8
-    defense: 10
+    defense: 8
     speed: 6
     critChance: 0
     critDamage: 150

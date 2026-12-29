@@ -23,7 +23,7 @@ MonoBehaviour:
     critChance: 0
     critDamage: 150
     shield: 0
-    magicAttack: 15
+    magicAttack: 11
     skillPower: 0
   behaviour: {fileID: 11400000, guid: 1b0f5db0aa614e618c64aad85370c482, type: 2}
   skill: {fileID: 11400000, guid: 61a862d8d87c417da24ee76eec9f55ba, type: 2}
