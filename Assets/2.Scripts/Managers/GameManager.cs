@@ -132,16 +132,20 @@ public sealed class GameManager : MonoBehaviour
         return TryCompleteBlackjack(result, Array.Empty<UnitSummonCard>());
     }
 
-    public bool TryResolveBlackjack(Guid roundId, BlackjackResult result)
+    public bool TryResolveBlackjack(Guid roundId, BlackjackResult result) =>
+        TryResolveBlackjack(roundId, new BlackjackResolution(result,
+            result == BlackjackResult.Draw ? BlackjackWinType.None : null, null, null));
+
+    internal bool TryResolveBlackjack(Guid roundId, BlackjackResolution resolution)
     {
         if (roundId != CurrentRoundId || CurrentPhase != RoundPhase.Blackjack
-            || !Enum.IsDefined(typeof(BlackjackResult), result))
+            || !Enum.IsDefined(typeof(BlackjackResult), resolution.Outcome))
         {
             return false;
         }
 
-        LastBlackjackResult = result;
-        State.RecordBlackjackResult(roundId, result == BlackjackResult.Draw ? (bool?)null : result == BlackjackResult.Win);
+        LastBlackjackResult = resolution.Outcome;
+        State.RecordBlackjackResult(roundId, resolution);
         SetPhase(RoundPhase.BlackjackResolved);
         return true;
     }
