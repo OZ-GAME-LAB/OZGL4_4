@@ -5,15 +5,25 @@ using UnityEngine;
 // 여러 유닛이 같은 에셋을 쓰므로 여기에는 값을 저장하지 않는다(세기·라운드는 StatusInstance).
 public abstract class StatusEffect : ScriptableObject
 {
+    [Tooltip("스탯 창에 보일 짧은 이름 (예: ATTACK UP)")]
+    [SerializeField] private string displayName;
+    [Tooltip("스탯 창에서 Shift를 누르면 보일 설명. {0} 자리에 세기가 들어간다. 스탯 변화는 비워 둔다")]
+    [SerializeField] private string description;
     [Tooltip("머리 위 버프 칸에 보일 아이콘")]
     [SerializeField] private Sprite icon;
     [Tooltip("걸려 있는 동안 틀어 둘 반복 동작. 없으면 Idle")]
     [SerializeField] private UnitMotion loopMotion = UnitMotion.Idle;
 
+    public string DisplayName { get { return displayName; } }
     public Sprite Icon { get { return icon; } }
     public UnitMotion LoopMotion { get { return loopMotion; } }
 
     public virtual bool IsDebuff { get { return false; } }
+
+    public virtual string GetDescription(float power)
+    {
+        return string.Format(description, Mathf.RoundToInt(power));
+    }
 
     public virtual float GetStatPercent(StatKind kind, in StatusInstance status)
     {

@@ -12,7 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e9f0d0a93f7fc94d812e2a0f677c8a5, type: 3}
   m_Name: ArcaneBurstFx
   m_EditorClassIdentifier: Assembly-CSharp::ActionFx
-  hitDelay: 0.3
-  targetFx: {fileID: 0}
-  targetFxLead: 0
+  motion: 5
+  hitDelay: 0.5
+  targetInterval: 0.07
+  minSeconds: 0
+  casterFx: {fileID: 11400000, guid: b453cb4d509880f4e8f1c706d93bf4ce, type: 2}
+  casterFxDelay: 0
+  casterFxOffset: {x: 0, y: 0}
+  targetFx: {fileID: 11400000, guid: 2efb91999e93559469be172ed1f24eb4, type: 2}
+  targetFxLead: 0.3
   targetFxOffset: {x: 0, y: 0}
+  hidesHitSpark: 1
+  projectile: {fileID: 0}
+  projectileSpeed: 16
+  launchOffset: {x: 0, y: 0}
+  hitHeight: 0
+  flyPastDistance: 0

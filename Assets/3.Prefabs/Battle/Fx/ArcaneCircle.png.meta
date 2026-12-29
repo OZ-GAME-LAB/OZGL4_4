@@ -1,0 +1,672 @@
+fileFormatVersion: 2
+guid: fcb0623435eae2d4bbf8a29695f4cbc8
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 40
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ArcaneCircle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 212
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f1a08434b65338e0800000000000000
+      internalID: -1714931701123079687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_1
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 212
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2090261d662030810800000000000000
+      internalID: 1730229322463185154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_2
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 212
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 567782d3bc17f7e30800000000000000
+      internalID: 4503443270112147301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_3
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 212
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc882d89ddb020ea0800000000000000
+      internalID: -5908146714777057076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_4
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 212
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a037a2a884539fed0800000000000000
+      internalID: -2379812342416641270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 159
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3e7db5c11d292840800000000000000
+      internalID: 5199736799131172413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_6
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 159
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93e44cb2e14c9c1b0800000000000000
+      internalID: -5635757824815116743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_7
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 159
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5dc1794b81dbbc4e0800000000000000
+      internalID: -1960265298983052075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_8
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 159
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1a0c4cd03507dfc0800000000000000
+      internalID: -3470299280453137892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_9
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 159
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3283f9d65d42f4b50800000000000000
+      internalID: 6579518079697369123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 106
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e39d3acef56bf780800000000000000
+      internalID: -8648206514445773847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_11
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 106
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a04bcc4985759cd0800000000000000
+      internalID: -2552004381276159840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_12
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 106
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53521703c4bee4b70800000000000000
+      internalID: 8885297827311330613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_13
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 106
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87417406b88342540800000000000000
+      internalID: 4982169259045491832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_14
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 106
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e41ee310cadc1470800000000000000
+      internalID: 8366802726250484969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 53
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9db06817f2a91e0f0800000000000000
+      internalID: -1089420106288198695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_16
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 53
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fde665833b4e0bf0800000000000000
+      internalID: -356264635862159886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_17
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 53
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc0fd3d6a4e96f020800000000000000
+      internalID: 2375259895982059725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_18
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 53
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b969b9feb08163c0800000000000000
+      internalID: -4368068605850850896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_19
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 53
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6a96d43cd3f72bf0800000000000000
+      internalID: -349042318993089937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22844d568d61bdc00800000000000000
+      internalID: 926359267031926818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_21
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 0
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 214fb44103a16df30800000000000000
+      internalID: 4599892863206814738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArcaneCircle_22
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 0
+        width: 65
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.31132075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 247fa41caf7151ef0800000000000000
+      internalID: -138177847812753598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ArcaneCircle_0: -1714931701123079687
+      ArcaneCircle_1: 1730229322463185154
+      ArcaneCircle_10: -8648206514445773847
+      ArcaneCircle_11: -2552004381276159840
+      ArcaneCircle_12: 8885297827311330613
+      ArcaneCircle_13: 4982169259045491832
+      ArcaneCircle_14: 8366802726250484969
+      ArcaneCircle_15: -1089420106288198695
+      ArcaneCircle_16: -356264635862159886
+      ArcaneCircle_17: 2375259895982059725
+      ArcaneCircle_18: -4368068605850850896
+      ArcaneCircle_19: -349042318993089937
+      ArcaneCircle_2: 4503443270112147301
+      ArcaneCircle_20: 926359267031926818
+      ArcaneCircle_21: 4599892863206814738
+      ArcaneCircle_22: -138177847812753598
+      ArcaneCircle_3: -5908146714777057076
+      ArcaneCircle_4: -2379812342416641270
+      ArcaneCircle_5: 5199736799131172413
+      ArcaneCircle_6: -5635757824815116743
+      ArcaneCircle_7: -1960265298983052075
+      ArcaneCircle_8: -3470299280453137892
+      ArcaneCircle_9: 6579518079697369123
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

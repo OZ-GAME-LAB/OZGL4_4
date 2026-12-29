@@ -18,5 +18,5 @@ MonoBehaviour:
   lowHealthWeight: 0
   backLineWeight: 0
   teammateReachWeight: 100000
-  guardWeight: 0
+  guardWeight: 5
   stayWeight: 1

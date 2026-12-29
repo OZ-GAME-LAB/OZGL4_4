@@ -12,7 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa7cba2f0183c8b419c51843c24b2152, type: 3}
   m_Name: AttackUp
   m_EditorClassIdentifier: Assembly-CSharp::StatChangeStatus
+  displayName: ATTACK UP
   icon: {fileID: 21300000, guid: f37c98b480ad821d8c943281125c447a, type: 3}
   loopMotion: 0
   stat: 0
   isDecrease: 0
+  isFlat: 0

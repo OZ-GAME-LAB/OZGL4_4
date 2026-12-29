@@ -74,6 +74,11 @@ public class EnemyParty
         return true;
     }
 
+    public string GetEnglishName(BattleUnit unit)
+    {
+        return TryGetDefinition(unit, out EnemyDefinition definition) ? definition.EnglishName : "";
+    }
+
     private bool TryGetDefinition(BattleUnit unit, out EnemyDefinition definition)
     {
         if (unit == null || !definitions.TryGetValue(unit, out definition))

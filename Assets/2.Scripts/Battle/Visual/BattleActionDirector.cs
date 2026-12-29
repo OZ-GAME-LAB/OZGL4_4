@@ -14,6 +14,36 @@ public class BattleActionDirector : MonoBehaviour
         public FxSheet Sheet;
     }
 
+    private struct PendingShot
+    {
+        public float Left;
+        public FxSheet Sheet;
+        public Vector3 From;
+        public Vector3 To;
+        public float Seconds;
+    }
+
+    // 투사체 하나가 맞힐 대상들. 가운데를 겨눠 가장 먼 대상까지 난다.
+    private struct ShotAim
+    {
+        private Vector3 hitPointSum;
+
+        public Vector3 From;
+        public int TargetCount { get; private set; }
+        public float FarthestDistance { get; private set; }
+        public Vector3 Center { get { return hitPointSum / TargetCount; } }
+
+        // 출발점에서 대상까지 거리를 돌려준다.
+        public float AddTarget(Vector3 hitPoint)
+        {
+            float distance = Vector3.Distance(From, hitPoint);
+            FarthestDistance = Mathf.Max(FarthestDistance, distance);
+            hitPointSum += hitPoint;
+            TargetCount++;
+            return distance;
+        }
+    }
+
     // 맞는 순간에 숫자를 띄우고 체력 표시를 바꾼다.
     private struct PendingHit
     {
@@ -32,12 +62,17 @@ public class BattleActionDirector : MonoBehaviour
 
     private readonly Dictionary<BattleUnit, BattleUnitView> views = new Dictionary<BattleUnit, BattleUnitView>();
     private readonly List<PendingFx> pendingFx = new List<PendingFx>(StartingFxCapacity);
+    private readonly List<PendingShot> pendingShots = new List<PendingShot>(StartingFxCapacity);
     private readonly List<PendingHit> pendingHits = new List<PendingHit>(StartingFxCapacity);
+    private float minSecondsLeft;
     private FxPool fxPool;
     private FloatingNumberPool numberPool;
 
     // 이미 뜬 숫자가 사라지는 것은 기다리지 않는다.
-    public bool HasPendingFx { get { return pendingFx.Count > 0 || pendingHits.Count > 0; } }
+    public bool HasPendingFx
+    {
+        get { return minSecondsLeft > 0f || pendingFx.Count > 0 || pendingShots.Count > 0 || pendingHits.Count > 0; }
+    }
 
     private void Awake()
     {
@@ -110,10 +145,17 @@ public class BattleActionDirector : MonoBehaviour
         PlayAction(caster, UnitMotion.Skill, skill.Fx, results);
     }
 
-    // 전투 화면을 치울 때 아직 안 나온 효과와 떠 있는 숫자를 없앤다.
+    // 전투 화면을 치울 때 기다리는 것과 떠 있는 것을 모두 없앤다.
     public void Clear()
     {
+        minSecondsLeft = 0f;
         pendingFx.Clear();
+        pendingShots.Clear();
+        if (fxPool != null)
+        {
+            fxPool.StopAll();
+        }
+
         for (int i = 0; i < pendingHits.Count; i++)
         {
             ReleaseStatus(pendingHits[i].Target);
@@ -126,48 +168,98 @@ public class BattleActionDirector : MonoBehaviour
         }
     }
 
-    private void PlayAction(BattleUnit actor, UnitMotion motion, ActionFx fx, IReadOnlyList<AttackResult> results)
+    // 연출이 비어 있으면 기본 동작만 튼다.
+    private void PlayAction(BattleUnit actor, UnitMotion defaultMotion, ActionFx fx, IReadOnlyList<AttackResult> results)
     {
         if (!TryGetView(actor, out BattleUnitView actorView))
         {
             return;
         }
 
+        bool isFacingLeft = actor.Team == BattleTeam.Enemy;
         float startDelay = actorView.Character.WalkSecondsLeft;
-        actorView.Character.PlayLater(motion, startDelay);
-        bool hasFx = fx != null && !actorView.Character.IsEmpty;
-        float hitDelay = hasFx ? fx.HitDelay : 0f;
+        actorView.Character.PlayLater(fx != null ? fx.Motion : defaultMotion, startDelay);
+        if (fx == null || actorView.Character.IsEmpty)
+        {
+            QueueResults(results, null, default, isFacingLeft, startDelay);
+            return;
+        }
+
+        minSecondsLeft = Mathf.Max(minSecondsLeft, startDelay + fx.MinSeconds);
+        QueueFx(fx.CasterFx, GetFxPosition(actorView, fx.CasterFxOffset, isFacingLeft), isFacingLeft, startDelay + fx.CasterFxDelay);
+        ShotAim aim = new ShotAim { From = GetFxPosition(actorView, fx.LaunchOffset, isFacingLeft) };
+        QueueResults(results, fx, aim, isFacingLeft, startDelay + fx.HitDelay);
+    }
+
+    // actionDelay: 맞는 순간까지. 투사체가 있으면 쏘는 순간까지
+    private void QueueResults(IReadOnlyList<AttackResult> results, ActionFx fx, ShotAim aim, bool isFacingLeft, float actionDelay)
+    {
+        float hitDelay = actionDelay;
+        int targetCount = 0;
         for (int i = 0; i < results.Count; i++)
         {
             AttackResult result = results[i];
-            bool isCounter = result.Kind == AttackResultKind.Counter;
-            bool isHurt = result.Kind == AttackResultKind.Damage || isCounter;
-            bool isShield = result.Kind == AttackResultKind.Shield;
-            if ((!isHurt && !isShield) || !TryGetView(result.Target, out BattleUnitView targetView))
+            if (!IsShownResult(result.Kind) || !TryGetView(result.Target, out BattleUnitView targetView))
             {
                 continue;
             }
 
-            float delay = startDelay + (isCounter ? hitDelay + CounterGap : hitDelay);
-            QueueHit(result, targetView, delay);
-            if (isShield)
+            if (result.Kind == AttackResultKind.Counter)
             {
+                QueueResult(result, targetView, null, isFacingLeft, hitDelay + CounterGap); // 반격은 공통 불꽃만
                 continue;
             }
 
-            targetView.Character.PlayLater(result.Target.IsDead ? UnitMotion.Death : UnitMotion.Hit, delay);
-            QueueFx(hitSheet, targetView.transform.position, result.Target.Team == BattleTeam.Ally, delay);
-            if (hasFx && !isCounter)
+            if (fx != null)
             {
-                QueueTargetFx(fx, targetView, actor.Team == BattleTeam.Enemy, delay);
+                hitDelay = actionDelay + fx.TargetInterval * targetCount;
+                targetCount++;
+                if (fx.Projectile != null)
+                {
+                    hitDelay += aim.AddTarget(targetView.transform.position + Vector3.up * fx.HitHeight) / fx.ProjectileSpeed;
+                }
             }
+
+            QueueResult(result, targetView, fx, isFacingLeft, hitDelay);
         }
+
+        if (aim.TargetCount > 0)
+        {
+            QueueShot(fx, aim, actionDelay);
+        }
+    }
+
+    private void QueueResult(AttackResult result, BattleUnitView target, ActionFx fx, bool isFacingLeft, float delay)
+    {
+        QueueHit(result, target, delay);
+        if (fx != null)
+        {
+            QueueTargetFx(fx, target, isFacingLeft, delay);
+        }
+
+        if (result.Kind == AttackResultKind.Shield)
+        {
+            return;
+        }
+
+        target.Character.PlayLater(result.Target.IsDead ? UnitMotion.Death : UnitMotion.Hit, delay);
+        if (fx == null || !fx.HidesHitSpark)
+        {
+            QueueFx(hitSheet, target.transform.position, result.Target.Team == BattleTeam.Ally, delay);
+        }
+    }
+
+    private static bool IsShownResult(AttackResultKind kind)
+    {
+        return kind == AttackResultKind.Damage || kind == AttackResultKind.Counter || kind == AttackResultKind.Shield;
     }
 
     private void Update()
     {
         float deltaTime = Time.deltaTime;
+        minSecondsLeft = Mathf.Max(0f, minSecondsLeft - deltaTime);
         PlayDueFx(deltaTime);
+        LaunchDueShots(deltaTime);
         PlayDueHits(deltaTime);
     }
 
@@ -185,6 +277,23 @@ public class BattleActionDirector : MonoBehaviour
 
             fxPool.Play(fx.Sheet, fx.Position, fx.FaceLeft);
             pendingFx.RemoveAt(i);
+        }
+    }
+
+    private void LaunchDueShots(float deltaTime)
+    {
+        for (int i = pendingShots.Count - 1; i >= 0; i--)
+        {
+            PendingShot shot = pendingShots[i];
+            shot.Left -= deltaTime;
+            if (shot.Left > 0f)
+            {
+                pendingShots[i] = shot;
+                continue;
+            }
+
+            fxPool.Launch(shot.Sheet, shot.From, shot.To, shot.Seconds);
+            pendingShots.RemoveAt(i);
         }
     }
 
@@ -252,13 +361,30 @@ public class BattleActionDirector : MonoBehaviour
             return;
         }
 
-        Vector2 offset = fx.TargetFxOffset;
+        QueueFx(fx.TargetFx, GetFxPosition(target, fx.TargetFxOffset, faceLeft), faceLeft, Mathf.Max(0f, hitDelay - fx.TargetFxLead));
+    }
+
+    private void QueueShot(ActionFx fx, ShotAim aim, float delay)
+    {
+        float distance = aim.FarthestDistance + fx.FlyPastDistance;
+        pendingShots.Add(new PendingShot
+        {
+            Left = delay,
+            Sheet = fx.Projectile,
+            From = aim.From,
+            To = aim.From + (aim.Center - aim.From).normalized * distance,
+            Seconds = distance / fx.ProjectileSpeed
+        });
+    }
+
+    private static Vector3 GetFxPosition(BattleUnitView view, Vector2 offset, bool faceLeft)
+    {
         if (faceLeft)
         {
             offset.x = -offset.x;
         }
 
-        QueueFx(fx.TargetFx, target.transform.position + (Vector3)offset, faceLeft, Mathf.Max(0f, hitDelay - fx.TargetFxLead));
+        return view.transform.position + (Vector3)offset;
     }
 
     private void QueueHit(AttackResult result, BattleUnitView target, float delay)

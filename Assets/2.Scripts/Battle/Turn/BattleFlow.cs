@@ -11,7 +11,6 @@ public class BattleFlow : IBattleQuery
     private readonly BattleSkillCaster skillCaster;
     private readonly RoundStartEffects roundStartEffects = new RoundStartEffects();
     private readonly TurnOrder turnOrder = new TurnOrder();
-    private readonly List<AttackResult> legacyResults = new List<AttackResult>(2); // 옛 AttackWithCurrentUnit 전용
 
     private int round;
     private BattleUnit currentUnit;
@@ -20,6 +19,8 @@ public class BattleFlow : IBattleQuery
 
     public event Action<BattleResult> Finished;
     public event Action Moved;
+    // 쉴드·상태가 바뀌기 직전. 1라운드는 전투를 만들 때 시작해서 알림이 없다.
+    public event Action RoundStarting;
     // 결과 목록은 다음 행동 때 다시 쓰이므로 들고 있지 않는다.
     public event Action<BattleUnit, IReadOnlyList<AttackResult>> Attacked;
     public event Action<BattleUnit, BattleSkill, IReadOnlyList<AttackResult>> SkillUsed;
@@ -157,15 +158,6 @@ public class BattleFlow : IBattleQuery
         return true;
     }
 
-    // 옛 모양 (코어 데모용). 피해 줄만 돌려준다. 반격은 일어나지만 결과에는 안 담긴다.
-    [Obsolete("AttackWithCurrentUnit(targetPosition, List<AttackResult> results)를 쓸 것")]
-    public bool AttackWithCurrentUnit(GridPosition targetPosition, out AttackResult result)
-    {
-        bool attacked = AttackWithCurrentUnit(targetPosition, legacyResults);
-        result = attacked ? legacyResults[0] : default;
-        return attacked;
-    }
-
     // results: 비우고 채움(스킬을 맞거나 받은 유닛마다 한 줄)
     public bool UseSkillWithCurrentUnit(GridPosition center, List<AttackResult> results)
     {
@@ -235,6 +227,7 @@ public class BattleFlow : IBattleQuery
         }
 
         round++;
+        RoundStarting?.Invoke();
         roundStartEffects.Apply(field); // 끝난 속도 버프가 순서에 남지 않게, 상태를 먼저 줄이고 차례를 정한다.
         turnOrder.StartRound(field.Allies, field.Enemies);
 

@@ -12,7 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa7cba2f0183c8b419c51843c24b2152, type: 3}
   m_Name: AttackDown
   m_EditorClassIdentifier: Assembly-CSharp::StatChangeStatus
+  displayName: ATTACK DN
   icon: {fileID: 21300000, guid: 16640defb2418568a86db4a7ac89fac4, type: 3}
   loopMotion: 0
   stat: 0
   isDecrease: 1
+  isFlat: 0
