@@ -95,7 +95,8 @@ public class DealerAI : MonoBehaviour
     {
         while (true)
         {
-            if (dealerHand.CurrentSum >= 21)
+            //자신의 패가 21이상이거나 파이브카드찰리를 달성한 상황이라면 뽑지 않고 break한다.
+            if (dealerHand.CurrentSum >= 21 || dealerHand.IsFiveCardCharlie)
                 break;
 
             //21미만이면서 플레이어의 패보다 자신의 패가 낮거나 같을 때에는 무조건 히트한다.

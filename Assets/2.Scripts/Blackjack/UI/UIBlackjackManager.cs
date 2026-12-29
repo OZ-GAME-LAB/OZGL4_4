@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
-//TODO : SetAllButtons메서드가 직접 setActive(false)하는 것이 아니라 ButtonEffector의 끄는 메서드를 호출할 것 => 버튼이 사라질 때도 연출이 필요할 수 있음.
+//TODO : 패널이 사라질 때도 연출이 필요할 수 있음.
 //TODO : 버튼들을 RectTransform으로 등록하지 말고 ButtonEffector로 등록할 것
 
 public class UIBlackjackManager : MonoBehaviour
@@ -22,10 +22,11 @@ public class UIBlackjackManager : MonoBehaviour
     [Header("딜러의 패 리스트")]
     [SerializeField] private List<GameObject> dealerHandList;
 
-    [Header("블랙잭 관련 패널")]
+    [Header("블랙잭 관련 패널")] //각 패널의 Hide 메서드를 이용해서 꺼질 때 연출을 넣을 수 있도록
     [SerializeField] private BlackjackNonePanel nonePanel;
     [SerializeField] private BlackjackPlayerTurnPanel playerTurnPanel;    
     [SerializeField] private BlackjackResultPanel resultPanel;
+    [SerializeField] private RectTransform playPanel;
 
     [Header("카드 원본 이미지")]
     [SerializeField] private List<Sprite> cardImages;
@@ -68,6 +69,7 @@ public class UIBlackjackManager : MonoBehaviour
 
 
     //이벤트를 통해, BlackjackManager의 상태에 따라 필요한 버튼만 켜두게 하는 메서드
+    //현재 플레이 패널은 SetAllPanel이 아닌 여기에서만 제어되고 있음에 유의
     private void TogglePanelsOnState(BlackjackState state)
     {
         SetAllPanels(false);
@@ -77,8 +79,10 @@ public class UIBlackjackManager : MonoBehaviour
         {
             case BlackjackState.None:
                 nonePanel.gameObject.SetActive(true);
+                playPanel.gameObject.SetActive(false);
                 break;  
             case BlackjackState.Preparation:
+                playPanel.gameObject.SetActive(true);
                 break;
             case BlackjackState.PlayerTurn:
                 playerTurnPanel.gameObject.SetActive(true);
