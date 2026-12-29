@@ -1,0 +1,672 @@
+fileFormatVersion: 2
+guid: edcf9d4598e7cb042a8329b9fbb61d7f
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 40
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: MageCharge_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 180
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d8527a86708569c0800000000000000
+      internalID: -3934597452821014313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_1
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 180
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe8623c56e6155da0800000000000000
+      internalID: -5956829753482516241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_2
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 180
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee81ba51ae6966590800000000000000
+      internalID: -7681286182303754002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_3
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 180
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e657a36a03239360800000000000000
+      internalID: 7175117158859888353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_4
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 180
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69cd4cab165b0fba0800000000000000
+      internalID: -6057142067463398250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 135
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 219764531ebe96db0800000000000000
+      internalID: -4798044575492572910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_6
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 135
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f510636e844f7c440800000000000000
+      internalID: 4956198508881641823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_7
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 135
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ffec04c934866b50800000000000000
+      internalID: 6586096888713113591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_8
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 135
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b873aea7a08463260800000000000000
+      internalID: 7076923074308355979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_9
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 135
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01e09cc8ca7961b00800000000000000
+      internalID: 798992751256997392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 90
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b2b50b66ac1de840800000000000000
+      internalID: 5254887841296921265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_11
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 90
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e169896698d0eab40800000000000000
+      internalID: 5453311082575205918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_12
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 90
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca5ef92a39b2a3da0800000000000000
+      internalID: -5964406843410225748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_13
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 90
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 112cd14ba7c2b2f10800000000000000
+      internalID: 2245937744693805585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_14
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 90
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0897cf193fed7d890800000000000000
+      internalID: -7433227522244052608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 45
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ea2e726d6a7e2110800000000000000
+      internalID: 1238061557795924713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_16
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 45
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cb11fe52d28a5ea0800000000000000
+      internalID: -5883246123158529082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_17
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 45
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4eacaca95020e5500800000000000000
+      internalID: 386748841095514852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_18
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 45
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8e2ca476742113b0800000000000000
+      internalID: -5543609575134187891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_19
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 45
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b284f9c10b5ae48d0800000000000000
+      internalID: -2860166537520658389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d89f8d767193d4e60800000000000000
+      internalID: 7948071690068097421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_21
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 0
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00f51060e9acd2cd0800000000000000
+      internalID: -2581184231359029504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MageCharge_22
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 0
+        width: 51
+        height: 45
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1c99add738638f10800000000000000
+      internalID: 2270773226276232221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      MageCharge_0: -3934597452821014313
+      MageCharge_1: -5956829753482516241
+      MageCharge_10: 5254887841296921265
+      MageCharge_11: 5453311082575205918
+      MageCharge_12: -5964406843410225748
+      MageCharge_13: 2245937744693805585
+      MageCharge_14: -7433227522244052608
+      MageCharge_15: 1238061557795924713
+      MageCharge_16: -5883246123158529082
+      MageCharge_17: 386748841095514852
+      MageCharge_18: -5543609575134187891
+      MageCharge_19: -2860166537520658389
+      MageCharge_2: -7681286182303754002
+      MageCharge_20: 7948071690068097421
+      MageCharge_21: -2581184231359029504
+      MageCharge_22: 2270773226276232221
+      MageCharge_3: 7175117158859888353
+      MageCharge_4: -6057142067463398250
+      MageCharge_5: -4798044575492572910
+      MageCharge_6: 4956198508881641823
+      MageCharge_7: 6586096888713113591
+      MageCharge_8: 7076923074308355979
+      MageCharge_9: 798992751256997392
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

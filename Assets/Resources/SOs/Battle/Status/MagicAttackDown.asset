@@ -12,7 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa7cba2f0183c8b419c51843c24b2152, type: 3}
   m_Name: MagicAttackDown
   m_EditorClassIdentifier: Assembly-CSharp::StatChangeStatus
+  displayName: MAGIC DN
   icon: {fileID: 21300000, guid: 8689ffd0874aae9fc317484aad3d3f03, type: 3}
   loopMotion: 0
   stat: 1
   isDecrease: 1
+  isFlat: 0

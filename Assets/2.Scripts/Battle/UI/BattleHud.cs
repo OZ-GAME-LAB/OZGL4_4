@@ -9,8 +9,10 @@ public class BattleHud : MonoBehaviour
     [SerializeField] private GameObject panel;
     [SerializeField] private BattleHudButton[] actionButtons;
     [SerializeField] private BattleHudButton endTurnButton;
+    [SerializeField] private ActionTooltip tooltip;
 
     private bool isSubscribed;
+    private BattleHudButton hoveredButton;
 
     private void OnEnable()
     {
@@ -29,6 +31,8 @@ public class BattleHud : MonoBehaviour
         for (int i = 0; i < actionButtons.Length; i++)
         {
             actionButtons[i].Clicked += OnActionClicked;
+            actionButtons[i].PointerEntered += OnPointerEntered;
+            actionButtons[i].PointerExited += OnPointerExited;
         }
 
         endTurnButton.Clicked += OnEndTurnClicked;
@@ -53,6 +57,8 @@ public class BattleHud : MonoBehaviour
         for (int i = 0; i < actionButtons.Length; i++)
         {
             actionButtons[i].Clicked -= OnActionClicked;
+            actionButtons[i].PointerEntered -= OnPointerEntered;
+            actionButtons[i].PointerExited -= OnPointerExited;
         }
 
         endTurnButton.Clicked -= OnEndTurnClicked;
@@ -66,6 +72,7 @@ public class BattleHud : MonoBehaviour
 
     private void HidePanel()
     {
+        hoveredButton = null; // 버튼이 꺼지면 마우스가 나갔다는 알림이 안 올 수 있다.
         panel.SetActive(false);
     }
 
@@ -84,43 +91,103 @@ public class BattleHud : MonoBehaviour
         controller.EndTurn();
     }
 
+    private void OnPointerEntered(BattleHudButton button)
+    {
+        hoveredButton = button;
+        RefreshTooltip();
+    }
+
+    private void OnPointerExited(BattleHudButton button)
+    {
+        if (hoveredButton == button)
+        {
+            hoveredButton = null;
+            RefreshTooltip();
+        }
+    }
+
     private void Refresh()
     {
         for (int i = 0; i < actionButtons.Length; i++)
         {
             BattleHudButton button = actionButtons[i];
             button.Show(controller.CanSelect(button.Action, button.SkillIndex), controller.IsSelected(button.Action, button.SkillIndex));
-            if (button.Action == PlayerAction.Skill)
-            {
-                RefreshSkillLabel(button);
-            }
         }
 
         endTurnButton.Show(controller.Actor != null, false);
+        if (controller.Actor != null)
+        {
+            RefreshIcons(controller.Actor); // 연출 중에는 깜빡이지 않게 그대로 둔다.
+        }
+
+        RefreshTooltip();
     }
 
-    private void RefreshSkillLabel(BattleHudButton button)
+    private void RefreshIcons(BattleUnit actor)
     {
-        BattleUnit actor = controller.Actor;
-        if (actor == null)
+        for (int i = 0; i < actionButtons.Length; i++)
         {
-            return; // 연출 중에 글자가 깜빡이지 않게 그대로 둔다.
+            BattleHudButton button = actionButtons[i];
+            if (button.Action == PlayerAction.Attack && battle.TryGetTraits(actor, out UnitTraits traits))
+            {
+                button.SetIcon(traits.AttackIcon);
+            }
+            else if (button.Action == PlayerAction.Skill)
+            {
+                RefreshSkill(button, actor);
+            }
         }
+    }
 
-        if (button.SkillIndex >= actor.Data.SkillCount)
-        {
-            button.SetLabel("NO SKILL");
-            return;
-        }
+    private void RefreshSkill(BattleHudButton button, BattleUnit actor)
+    {
+        bool hasSkill = button.SkillIndex < actor.Data.SkillCount;
+        button.SetIcon(hasSkill ? actor.Data.GetSkill(button.SkillIndex).Icon : null);
 
-        int cooldown = actor.GetSkillCooldown(button.SkillIndex);
+        int cooldown = hasSkill ? actor.GetSkillCooldown(button.SkillIndex) : 0;
         if (cooldown > 0)
         {
-            button.SetLabel("SKILL ({0})", cooldown);
+            button.SetLabel("{0}", cooldown);
         }
         else
         {
-            button.SetLabel("SKILL");
+            button.SetLabel("");
         }
+    }
+
+    private void RefreshTooltip()
+    {
+        BattleUnit actor = controller.Actor;
+        if (hoveredButton == null || actor == null)
+        {
+            tooltip.Hide();
+            return;
+        }
+
+        switch (hoveredButton.Action)
+        {
+            case PlayerAction.Move:
+                tooltip.Show("MOVE", ActionDescription.Move);
+                break;
+            case PlayerAction.Attack:
+                battle.TryGetTraits(actor, out UnitTraits traits);
+                tooltip.Show("ATTACK", ActionDescription.GetAttack(actor, traits));
+                break;
+            case PlayerAction.Skill:
+                ShowSkillTooltip(actor, hoveredButton.SkillIndex);
+                break;
+        }
+    }
+
+    private void ShowSkillTooltip(BattleUnit actor, int skillIndex)
+    {
+        if (skillIndex >= actor.Data.SkillCount)
+        {
+            tooltip.Show("SKILL", ActionDescription.NoSkill);
+            return;
+        }
+
+        BattleSkill skill = actor.Data.GetSkill(skillIndex);
+        tooltip.Show(skill.DisplayName, ActionDescription.GetSkill(actor, skillIndex, actor.GetSkillCooldown(skillIndex)));
     }
 }

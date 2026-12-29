@@ -101,10 +101,20 @@ public class BattleUnit
             StatusInstance status = statuses[i];
             int before = remainingDamage;
             remainingDamage = status.Effect.AbsorbDamage(remainingDamage, ref status);
-            if (remainingDamage != before)
+            if (remainingDamage == before)
+            {
+                continue;
+            }
+
+            statusChanged = true;
+            if (status.Power > 0f)
             {
                 statuses[i] = status;
-                statusChanged = true;
+            }
+            else
+            {
+                statuses.RemoveAt(i); // 다 쓴 상태는 라운드가 남아도 바로 없앤다.
+                i--;
             }
         }
 

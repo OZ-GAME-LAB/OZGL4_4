@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 반격 자세: 정한 라운드 동안 일반 공격에 맞을 때마다 때린 유닛에게 되받아친다.
-[CreateAssetMenu(fileName = "CounterStance", menuName = "Battle/Skills/Counter Stance")]
+[CreateAssetMenu(fileName = "CounterStanceSkill", menuName = "Battle/Skills/Counter Stance")]
 public class CounterStance : BattleSkill
 {
     [Tooltip("단위: %. 반격 피해 = 이번에 받은 피해 × 이 값 ÷ 100. 방어는 보지 않는다")]
@@ -15,6 +15,11 @@ public class CounterStance : BattleSkill
     [SerializeField] private CounterStanceStatus stanceStatus;
 
     public override SkillTargetSide TargetSide { get { return SkillTargetSide.Own; } }
+
+    public override string GetDescription(BattleUnit caster)
+    {
+        return string.Format(Description, counterPercent, durationRounds);
+    }
 
     // 자기 칸 하나
     public override int GetArea(GridPosition center, GridPosition[] cells)

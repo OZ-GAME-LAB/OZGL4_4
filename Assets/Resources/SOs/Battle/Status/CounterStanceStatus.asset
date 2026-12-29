@@ -12,5 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5012d08973949f04c97a8003ff445ae3, type: 3}
   m_Name: CounterStanceStatus
   m_EditorClassIdentifier: Assembly-CSharp::CounterStanceStatus
+  displayName: COUNTER
+  description: Returns {0}% of damage taken.
   icon: {fileID: 21300000, guid: 91ed5dd479434962b82212b99936a302, type: 3}
   loopMotion: 2

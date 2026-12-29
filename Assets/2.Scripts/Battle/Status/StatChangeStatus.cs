@@ -12,6 +12,13 @@ public class StatChangeStatus : StatusEffect
 
     public override bool IsDebuff { get { return isDecrease; } }
 
+    public override string GetDescription(float power)
+    {
+        string sign = isDecrease ? "-" : "+";
+        string unit = isFlat ? "" : "%";
+        return $"{sign}{Mathf.RoundToInt(power)}{unit}";
+    }
+
     public override float GetStatPercent(StatKind kind, in StatusInstance status)
     {
         return kind == stat && !isFlat ? GetSignedPower(status) : 0f;

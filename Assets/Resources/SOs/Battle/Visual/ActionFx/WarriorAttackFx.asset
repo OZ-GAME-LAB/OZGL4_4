@@ -12,7 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e9f0d0a93f7fc94d812e2a0f677c8a5, type: 3}
   m_Name: WarriorAttackFx
   m_EditorClassIdentifier: Assembly-CSharp::ActionFx
+  motion: 4
   hitDelay: 0.3
+  targetInterval: 0
+  minSeconds: 0
+  casterFx: {fileID: 0}
+  casterFxDelay: 0
+  casterFxOffset: {x: 0, y: 0}
   targetFx: {fileID: 11400000, guid: 7c483098746840b4ea85c9689f5efea5, type: 2}
   targetFxLead: 0.06
   targetFxOffset: {x: -0.6, y: -0.36}
+  hidesHitSpark: 0
+  projectile: {fileID: 0}
+  projectileSpeed: 16
+  launchOffset: {x: 0, y: 0}
+  hitHeight: 0
+  flyPastDistance: 0

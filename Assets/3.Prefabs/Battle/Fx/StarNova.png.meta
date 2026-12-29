@@ -1,0 +1,902 @@
+fileFormatVersion: 2
+guid: 6cde6316ff2079e44992b177020020d3
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 40
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: StarNova_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 452
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe0131d667fdd3050800000000000000
+      internalID: 5782023196342685935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_1
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 452
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93d1ec28b62ae52e0800000000000000
+      internalID: -2135090590687290055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_2
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 452
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 435a2865a218c6460800000000000000
+      internalID: 7236300720117556532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_3
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 452
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 773d32c5ba6e7bc70800000000000000
+      internalID: 8986905205100761975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_4
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 452
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9cdce2e5d9e92190800000000000000
+      internalID: -7986595359320384356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_5
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 452
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8b33d0692bf022a0800000000000000
+      internalID: -6764130485173798006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_6
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 452
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e639f4f18b18507d0800000000000000
+      internalID: -2952811352872217746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_7
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 339
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 376f28ed3dd09c270800000000000000
+      internalID: 8271157394265011827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_8
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 339
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f587519b06badfb0800000000000000
+      internalID: -4622181906743065099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_9
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 339
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d721909c24f762080800000000000000
+      internalID: -9212536062922386819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_10
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 339
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c7d9cd09afd2f820800000000000000
+      internalID: 2950666623054895047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_11
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 339
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c04e59a08605c3d10800000000000000
+      internalID: 2106647133486965772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_12
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 339
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9df960cd3804d8360800000000000000
+      internalID: 7173460716547383257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_13
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 339
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5139fc0a5f9c3d250800000000000000
+      internalID: 5968335987998167829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 226
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: adbe85bde19ba2f40800000000000000
+      internalID: 5704575420198349786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_15
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 226
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e14905854db20a4e0800000000000000
+      internalID: -1972528445773540322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_16
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 226
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33ea920e253ec0260800000000000000
+      internalID: 7065271860525116979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_17
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 226
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5ce8e7db07358e00800000000000000
+      internalID: 1046303012440042587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_18
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 226
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03cfe1eaa1079cf00800000000000000
+      internalID: 1137563640780487728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_19
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 226
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: feb57089f1c106db0800000000000000
+      internalID: -4800806280756765713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_20
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 226
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5dc8d5194d2cddf20800000000000000
+      internalID: 3449127107863350485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_21
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 113
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7565e5587d517b2b0800000000000000
+      internalID: -5568958398820624809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_22
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 113
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 897e7504f9687ba30800000000000000
+      internalID: 4230998393475295128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_23
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 113
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26abd8572470fad60800000000000000
+      internalID: 7903543853079968354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_24
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 113
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 805173982fb42cd30800000000000000
+      internalID: 4450202886851728648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_25
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 113
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95f37ca04eddd9db0800000000000000
+      internalID: -4783423257694486695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_26
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 113
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c24af39b8b3bd860800000000000000
+      internalID: 7555698270513283782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_27
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 113
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9942889209c9d9d50800000000000000
+      internalID: 6745719959856882841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5edeb1e7e230f1b0800000000000000
+      internalID: -5624939963079532964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_29
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 0
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2330df82f4c5d0390800000000000000
+      internalID: -7850517080377064654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_30
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 0
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 720a27b665117c460800000000000000
+      internalID: 7261791987025748007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_31
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 0
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a759bb0e2d9be4350800000000000000
+      internalID: 6002939668696110458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarNova_32
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 0
+        width: 93
+        height: 113
+      alignment: 9
+      pivot: {x: 0.52150536, y: 0.48230088}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb375109988d619e0800000000000000
+      internalID: -1650894128045263937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      StarNova_0: 5782023196342685935
+      StarNova_1: -2135090590687290055
+      StarNova_10: 2950666623054895047
+      StarNova_11: 2106647133486965772
+      StarNova_12: 7173460716547383257
+      StarNova_13: 5968335987998167829
+      StarNova_14: 5704575420198349786
+      StarNova_15: -1972528445773540322
+      StarNova_16: 7065271860525116979
+      StarNova_17: 1046303012440042587
+      StarNova_18: 1137563640780487728
+      StarNova_19: -4800806280756765713
+      StarNova_2: 7236300720117556532
+      StarNova_20: 3449127107863350485
+      StarNova_21: -5568958398820624809
+      StarNova_22: 4230998393475295128
+      StarNova_23: 7903543853079968354
+      StarNova_24: 4450202886851728648
+      StarNova_25: -4783423257694486695
+      StarNova_26: 7555698270513283782
+      StarNova_27: 6745719959856882841
+      StarNova_28: -5624939963079532964
+      StarNova_29: -7850517080377064654
+      StarNova_3: 8986905205100761975
+      StarNova_30: 7261791987025748007
+      StarNova_31: 6002939668696110458
+      StarNova_32: -1650894128045263937
+      StarNova_4: -7986595359320384356
+      StarNova_5: -6764130485173798006
+      StarNova_6: -2952811352872217746
+      StarNova_7: 8271157394265011827
+      StarNova_8: -4622181906743065099
+      StarNova_9: -9212536062922386819
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

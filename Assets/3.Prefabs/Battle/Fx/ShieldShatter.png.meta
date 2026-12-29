@@ -1,0 +1,741 @@
+fileFormatVersion: 2
+guid: 5e848bc6f94b5af439e26687d3cd8dfb
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 40
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ShieldShatter_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 296
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 374c0a8e10ea39f50800000000000000
+      internalID: 6887039578400670835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_1
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 296
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4b9ff266be696fe0800000000000000
+      internalID: -1195302496466134194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_2
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 296
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0406132e1adab83b0800000000000000
+      internalID: -5509118808361443264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_3
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 296
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a16f7ff6af293d80800000000000000
+      internalID: -8270526846391590490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_4
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 296
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25efea21e14e61f20800000000000000
+      internalID: 3393150187083857490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_5
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 296
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9d9923cb1bf9e550800000000000000
+      internalID: 6190755259454430619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 222
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e61e34e80ac045420800000000000000
+      internalID: 2617731167130214766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_7
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 222
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c99e832b942bc1a0800000000000000
+      internalID: -6788291764595811899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_8
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 222
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f03c856185b80e290800000000000000
+      internalID: -7863131738940587249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_9
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 222
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6621d662f72b4980800000000000000
+      internalID: -8553699145199573398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_10
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 222
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8e5fb58d90b37da0800000000000000
+      internalID: -5948216492226027892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_11
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 222
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 417e0050b02ebd760800000000000000
+      internalID: 7483823742762673940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 148
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 861a5acc56d09c550800000000000000
+      internalID: 6181486694418981224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_13
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 148
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 711bee6fdef9433b0800000000000000
+      internalID: -5533622197732593385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_14
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 148
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e122e89559d4dbf0800000000000000
+      internalID: -300376313466576410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_15
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 148
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77e01c0ad3af39170800000000000000
+      internalID: 8184160090459278967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_16
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 148
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66990abc4b9eb3400800000000000000
+      internalID: 305094362497325414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_17
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 148
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1aa80db22ae7d220800000000000000
+      internalID: 2510732752203590173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 74
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae1d2cbc0ead10b00800000000000000
+      internalID: 793155668419989994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_19
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 74
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30b8d49a1668c8400800000000000000
+      internalID: 327784626901584643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_20
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 74
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9779020be0682e060800000000000000
+      internalID: 6981289770020280185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_21
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 74
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 903119774a136b890800000000000000
+      internalID: -7442706751732772087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_22
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 74
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30f92a85d506a0560800000000000000
+      internalID: 7280737701633105667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_23
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 74
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 283bb5429040e3af0800000000000000
+      internalID: -414889678360300670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acc2757c9cdc758c0800000000000000
+      internalID: -4010510676633637686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShieldShatter_25
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 0
+        width: 72
+        height: 74
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.6013514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84f64618f52d7e620800000000000000
+      internalID: 2803440600695992136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ShieldShatter_0: 6887039578400670835
+      ShieldShatter_1: -1195302496466134194
+      ShieldShatter_10: -5948216492226027892
+      ShieldShatter_11: 7483823742762673940
+      ShieldShatter_12: 6181486694418981224
+      ShieldShatter_13: -5533622197732593385
+      ShieldShatter_14: -300376313466576410
+      ShieldShatter_15: 8184160090459278967
+      ShieldShatter_16: 305094362497325414
+      ShieldShatter_17: 2510732752203590173
+      ShieldShatter_18: 793155668419989994
+      ShieldShatter_19: 327784626901584643
+      ShieldShatter_2: -5509118808361443264
+      ShieldShatter_20: 6981289770020280185
+      ShieldShatter_21: -7442706751732772087
+      ShieldShatter_22: 7280737701633105667
+      ShieldShatter_23: -414889678360300670
+      ShieldShatter_24: -4010510676633637686
+      ShieldShatter_25: 2803440600695992136
+      ShieldShatter_3: -8270526846391590490
+      ShieldShatter_4: 3393150187083857490
+      ShieldShatter_5: 6190755259454430619
+      ShieldShatter_6: 2617731167130214766
+      ShieldShatter_7: -6788291764595811899
+      ShieldShatter_8: -7863131738940587249
+      ShieldShatter_9: -8553699145199573398
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

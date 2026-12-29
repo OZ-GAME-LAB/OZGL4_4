@@ -15,3 +15,4 @@ MonoBehaviour:
   cardID: Diamond_8
   suit: 2
   rank: 8
+  cardFront: {fileID: 379743453, guid: 0477250b621963b499c0c603bed608b1, type: 3}

@@ -12,7 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa7cba2f0183c8b419c51843c24b2152, type: 3}
   m_Name: CritChanceDown
   m_EditorClassIdentifier: Assembly-CSharp::StatChangeStatus
+  displayName: CRITICAL DN
   icon: {fileID: 21300000, guid: 23c06a761fd5a8da9ebcdfcd9ae9ad2d, type: 3}
   loopMotion: 0
   stat: 4
   isDecrease: 1
+  isFlat: 0

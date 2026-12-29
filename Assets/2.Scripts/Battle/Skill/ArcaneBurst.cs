@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "ArcaneBurst", menuName = "Battle/Skills/Arcane Burst")]
+[CreateAssetMenu(fileName = "ArcaneBurstSkill", menuName = "Battle/Skills/Arcane Burst")]
 public class ArcaneBurst : BattleSkill
 {
     [Tooltip("단위: %. 맞는 칸마다 피해 = 마법 공격력 × (이 값 + 스킬 위력) ÷ 100, 그 뒤 방어 적용")]
@@ -9,6 +9,11 @@ public class ArcaneBurst : BattleSkill
     [SerializeField] private float basePower = 100f;
 
     public override bool UsesMagicAttack { get { return true; } }
+
+    public override string GetDescription(BattleUnit caster)
+    {
+        return string.Format(Description, DamageCalculator.PreviewSkill(caster, basePower));
+    }
 
     // 가운데 칸, 그 위아래 칸, 같은 높이의 맞은편 열(전열↔후열) 칸
     public override int GetArea(GridPosition center, GridPosition[] cells)

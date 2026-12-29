@@ -11,4 +11,5 @@ public enum UnitMotion
     Skill = 5,
     Hit = 6,
     Death = 7,
+    Shout = 8,
 }
