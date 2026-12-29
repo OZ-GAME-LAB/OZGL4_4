@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Scarecrow
+  m_Controller: {fileID: 9100000, guid: 1c36732c5c31dfb4abeb9405e3c7f05d, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 4700746969182959152, guid: 1c36732c5c31dfb4abeb9405e3c7f05d, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 32ed9342e28716347bf4b3691b78850b, type: 2}
+  - m_OriginalClip: {fileID: 9063942545674504610, guid: 1c36732c5c31dfb4abeb9405e3c7f05d, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 2da439bcb15515346afe3b2285abb937, type: 2}
+  - m_OriginalClip: {fileID: 2881213839733381188, guid: 1c36732c5c31dfb4abeb9405e3c7f05d, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: ec22bcd113413cf4e88ad9747dda10f6, type: 2}
+  - m_OriginalClip: {fileID: 7322117119458281372, guid: 1c36732c5c31dfb4abeb9405e3c7f05d, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 5aa970ae6e894d54e832d753d4a4689a, type: 2}
+  - m_OriginalClip: {fileID: -8184996694598053765, guid: 1c36732c5c31dfb4abeb9405e3c7f05d, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 2f7e20bdf14c1b641a719337f4ac0ff8, type: 2}
+  - m_OriginalClip: {fileID: -6099038520590974634, guid: 1c36732c5c31dfb4abeb9405e3c7f05d, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: d98a880d42761a648a6ce03aa7f0aecc, type: 2}

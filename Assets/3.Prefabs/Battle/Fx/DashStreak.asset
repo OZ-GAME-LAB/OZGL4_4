@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54da95c1a2dfa37449595615347e07c2, type: 3}
+  m_Name: DashStreak
+  m_EditorClassIdentifier: Assembly-CSharp::FxSheet
+  frames:
+  - {fileID: -6716594298146129648, guid: bbf866dc6ffbd34408c726602e110f1c, type: 3}
+  - {fileID: 7007222401936503347, guid: bbf866dc6ffbd34408c726602e110f1c, type: 3}
+  - {fileID: -6495578449159002700, guid: bbf866dc6ffbd34408c726602e110f1c, type: 3}
+  - {fileID: 1122986244194279771, guid: bbf866dc6ffbd34408c726602e110f1c, type: 3}
+  - {fileID: -5189312478356649128, guid: bbf866dc6ffbd34408c726602e110f1c, type: 3}
+  - {fileID: -3320756518874948052, guid: bbf866dc6ffbd34408c726602e110f1c, type: 3}
+  - {fileID: 268784075761450725, guid: bbf866dc6ffbd34408c726602e110f1c, type: 3}
+  - {fileID: -3251302794501299164, guid: bbf866dc6ffbd34408c726602e110f1c, type: 3}
+  framesPerSecond: 30
