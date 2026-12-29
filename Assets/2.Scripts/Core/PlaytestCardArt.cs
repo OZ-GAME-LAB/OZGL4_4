@@ -6,11 +6,14 @@ internal sealed class PlaytestCardArt
     internal const string PixelQuest = "TeamPaidAssets/2D Pixel Quest Vol.3 - The UI-GUI/Sprites PNG/";
     private const string CardFrames = PixelQuest + "Skill Cards- Flip Animations/";
     private const string WeaponPath = "Addons/Ver300/0_Unit/0_Sprite/8_Weapons/";
+    private const string BlackjackArt = "Temp_Card/";
 
+    private readonly Dictionary<(Suit, Rank), Sprite> blackjackFaces = new();
     private readonly Dictionary<(Suit, Rank), Texture2D> fallbackFaces = new();
     private readonly Dictionary<Suit, Texture2D> frames = new();
     private readonly Dictionary<string, Texture2D> unitIcons = new();
     private Texture2D sharedBack;
+    private Sprite blackjackBack;
     private Texture2D fallbackBack;
     private Texture2D sealGlow;
     private Texture2D panel;
@@ -21,8 +24,22 @@ internal sealed class PlaytestCardArt
     private GUIStyle panelStyle;
     private GUIStyle buttonStyle;
 
+    internal Texture2D HitIcon { get; private set; }
+    internal Texture2D StandIcon { get; private set; }
+
     internal void Load(IEnumerable<CardDataSO> cards)
     {
+        foreach (Sprite sprite in Resources.LoadAll<Sprite>(BlackjackArt + "Temp_Card"))
+        {
+            // The blackjack CardVisualizer prefab uses this slice as its back.
+            if (sprite.name == "Temp_Card_41")
+            {
+                blackjackBack = sprite;
+                break;
+            }
+        }
+        HitIcon = Resources.Load<Texture2D>(BlackjackArt + "Button_Hit");
+        StandIcon = Resources.Load<Texture2D>(BlackjackArt + "Button_Stand");
         sharedBack = Resources.Load<Texture2D>(CardFrames + "Back Face Flip/Back Face Flip A/F_U_CardA_Back_Flip01");
         fallbackBack = sharedBack == null ? Resources.Load<Texture2D>("image/CardBack") : null;
         frames[Suit.Spade] = LoadFrame("Blue");
@@ -44,6 +61,7 @@ internal sealed class PlaytestCardArt
 
         foreach (CardDataSO card in cards)
         {
+            if (card.CardFront != null) blackjackFaces[(card.Suit, card.Rank)] = card.CardFront;
             if (frames[card.Suit] == null)
             {
                 fallbackFaces[(card.Suit, card.Rank)] = Resources.Load<Texture2D>($"image/{card.Suit}_{(int)card.Rank}");
@@ -116,6 +134,28 @@ internal sealed class PlaytestCardArt
 
         GUI.Box(area, GUIContent.none);
         GUI.Label(area, faceUp ? $"{CoreRoundFlowDemo.FormatRank(rank)}\n{suit}" : "?", fallbackStyle);
+    }
+
+    internal void DrawBlackjackCard(Rect area, Suit suit, Rank rank, bool faceUp, float sealElapsed,
+        float horizontalScale, GUIStyle fallbackStyle)
+    {
+        Sprite sprite = blackjackBack;
+        if (faceUp) blackjackFaces.TryGetValue((suit, rank), out sprite);
+        Rect source = sprite != null ? sprite.rect : new Rect(0, 0, 320, 448);
+        float width = Mathf.Min(area.width, area.height * source.width / source.height) * horizontalScale;
+        float height = Mathf.Min(area.height, area.width * source.height / source.width);
+        var card = new Rect(area.center.x - width / 2f, area.center.y - height / 2f, width, height);
+        if (sprite == null)
+        {
+            Draw(card, suit, rank, faceUp, sealElapsed, fallbackStyle);
+            return;
+        }
+
+        DrawSealGlow(card, sealElapsed);
+        Texture2D texture = sprite.texture;
+        var uv = new Rect(source.x / texture.width, source.y / texture.height,
+            source.width / texture.width, source.height / texture.height);
+        GUI.DrawTextureWithTexCoords(card, texture, uv);
     }
 
     private void DrawSharedFace(Rect area, Texture2D frame, Suit suit, Rank rank, float sealElapsed, GUIStyle style)

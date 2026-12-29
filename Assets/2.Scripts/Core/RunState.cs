@@ -20,6 +20,7 @@ public sealed class RunState
     // Keep stable checkpoint indices for cards previously targeted by a relic.
     private readonly List<CardInstance> savedCards = new();
     private readonly List<RunCheckpoint.RelicPurchase> relicPurchases = new();
+    private readonly HashSet<string> soldRepeatableRelicIds = new(StringComparer.Ordinal);
     private readonly SuitSealRelic suitSeals = new SuitSealRelic();
     private readonly QuestRelicRun questRelics = new QuestRelicRun();
     private int[] aceCardIndices = Array.Empty<int>();
@@ -82,6 +83,7 @@ public sealed class RunState
         activeCardIndices = playerDeck.Select(card => savedCards.IndexOf(card)).ToArray(),
         relicStockCycle = RelicStockCycle,
         relicStockIds = RelicStockIds.ToArray(),
+        soldRepeatableRelicIds = soldRepeatableRelicIds.ToArray(),
         relicRerolls = RelicRerolls,
         cardRemovals = CardRemovals,
         cardChanges = CardChanges,
@@ -142,6 +144,13 @@ public sealed class RunState
             if (matches.Count() != 1) return false;
             RelicDataSO relic = matches.First();
             var cards = purchase.cardIndices.Select(index => restored.PlayerDeck[index]).ToArray();
+            if (relic.OwnershipType != RelicOwnershipType.PermanentUnique)
+            {
+                if (purchase.questWins != 0 || !restored.TryApplyRelic(relic, cards)) return false;
+                if (relic.OwnershipType == RelicOwnershipType.PermanentStackable) restored.ownedRelics.Add(relic);
+                restored.relicPurchases.Add(purchase);
+                continue;
+            }
             if (restored.OwnsRelic(relic) || !restored.TryApplyRelic(relic, cards)) return false;
 
             RelicDataSO activeRelic = relic;
@@ -175,6 +184,22 @@ public sealed class RunState
         {
             restored.SetRelicShopStock(checkpoint.relicStockCycle, checkpoint.relicStockIds);
             restored.RelicRerolls = checkpoint.relicRerolls;
+        }
+        if (checkpoint.soldRepeatableRelicIds != null)
+        {
+            restored.soldRepeatableRelicIds.UnionWith(checkpoint.soldRepeatableRelicIds);
+        }
+        else
+        {
+            // Before repeatable offers, a purchased relic could only be in stock if its offer was sold.
+            foreach (RunCheckpoint.RelicPurchase purchase in checkpoint.relics)
+            {
+                if (restored.RelicStockIds.Contains(purchase.relicId)
+                    && relicsById[purchase.relicId].First().OwnershipType != RelicOwnershipType.PermanentUnique)
+                {
+                    restored.soldRepeatableRelicIds.Add(purchase.relicId);
+                }
+            }
         }
 
         var unitIds = new HashSet<string>();
@@ -217,6 +242,7 @@ public sealed class RunState
         if (RelicStockCycle != cycle) RelicRerolls = 0;
         RelicStockCycle = cycle;
         RelicStockIds = relicIds.ToArray();
+        soldRepeatableRelicIds.Clear();
     }
 
     internal bool TryRerollRelicShop(IEnumerable<string> relicIds)
@@ -228,6 +254,7 @@ public sealed class RunState
         if (!stock.Any(id => !RelicStockIds.Contains(id)) || !TrySpendGold((int)price)) return false;
 
         RelicStockIds = stock;
+        soldRepeatableRelicIds.Clear();
         RelicRerolls++;
         return true;
     }
@@ -323,6 +350,11 @@ public sealed class RunState
     public bool OwnsRelic(RelicDataSO relic) =>
         relic != null && ownedRelics.Exists(owned => owned.RelicId == relic.RelicId);
 
+    internal bool CanOfferRelic(RelicDataSO relic) => relic != null && !IsQuestCompleted(relic)
+        && (relic.OwnershipType != RelicOwnershipType.PermanentUnique || !OwnsRelic(relic));
+
+    internal bool IsRelicOfferSold(RelicDataSO relic) => soldRepeatableRelicIds.Contains(relic.RelicId);
+
     internal int GetQuestProgress(RelicDataSO relic) => questRelics.GetProgress(relic);
 
     internal bool IsQuestCompleted(RelicDataSO relic) =>
@@ -372,7 +404,7 @@ public sealed class RunState
 
     internal bool TryBuyRelic(RelicDataSO relic, IReadOnlyList<CardInstance> selectedCards)
     {
-        if (relic == null || string.IsNullOrWhiteSpace(relic.RelicId) || OwnsRelic(relic)
+        if (!CanOfferRelic(relic) || string.IsNullOrWhiteSpace(relic.RelicId) || IsRelicOfferSold(relic)
             || relic.ShopPrice < 0 || relic.ShopPrice > Gold)
         {
             return false;
@@ -390,7 +422,8 @@ public sealed class RunState
         }
 
         Gold -= relic.ShopPrice;
-        ownedRelics.Add(relic);
+        if (relic.OwnershipType != RelicOwnershipType.OneTime) ownedRelics.Add(relic);
+        if (relic.OwnershipType != RelicOwnershipType.PermanentUnique) soldRepeatableRelicIds.Add(relic.RelicId);
         relicPurchases.Add(new RunCheckpoint.RelicPurchase { relicId = relic.RelicId, cardIndices = affectedCards });
         return true;
     }

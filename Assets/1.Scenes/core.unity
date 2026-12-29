@@ -169,6 +169,11 @@ MonoBehaviour:
   battleHudPrefab: {fileID: 2226442403843283743, guid: 7e0ae4848f4a4c647982058740f82eba, type: 3}
   battleFieldView: {fileID: 1955383758}
   battleControlsHud: {fileID: 1802350775}
+  deploymentFieldView: {fileID: 1955383760}
+  battleUnitStatHud: {fileID: 1802350776}
+  battleStageBanner: {fileID: 1802350777}
+  battleTurnOrder: {fileID: 1802350778}
+  battleTurnSlots: {fileID: 1802350779}
 --- !u!114 &104588
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -233,7 +238,7 @@ MonoBehaviour:
   enemyStageTable: {fileID: 11400000, guid: 26b395c4cece4952b5f0ec5955cac884, type: 2}
   gameManager: {fileID: 104589}
   bonusMaxUnits: 0
-  victoryGold: 5
+  victoryGold: 15
 --- !u!114 &104592
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1663,6 +1668,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2655405314562956583, guid: d39d029562732c842978d3de25976181, type: 3}
+      propertyPath: battle
+      value:
+      objectReference: {fileID: 104591}
+    - target: {fileID: 2655405314562956583, guid: d39d029562732c842978d3de25976181, type: 3}
+      propertyPath: controller
+      value:
+      objectReference: {fileID: 1955383761}
+    - target: {fileID: 3124553917345661489, guid: d39d029562732c842978d3de25976181, type: 3}
+      propertyPath: battle
+      value:
+      objectReference: {fileID: 104591}
+    - target: {fileID: 3124553917345661489, guid: d39d029562732c842978d3de25976181, type: 3}
+      propertyPath: fieldView
+      value:
+      objectReference: {fileID: 1955383758}
+    - target: {fileID: 3124553917345661489, guid: d39d029562732c842978d3de25976181, type: 3}
+      propertyPath: worldCamera
+      value:
+      objectReference: {fileID: 1747444409}
     - target: {fileID: 5162614821495692484, guid: d39d029562732c842978d3de25976181, type: 3}
       propertyPath: battle
       value:
@@ -1707,6 +1732,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 28ba8da9e51b0b1aec5977b35c9bdda8, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::BattleHud
+--- !u!114 &1802350776 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3124553917345661489, guid: d39d029562732c842978d3de25976181, type: 3}
+  m_PrefabInstance: {fileID: 1802350774}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 784b373ecc9ab9142aa4ada7bd1abebf, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UnitStatHud
+--- !u!224 &1802350777 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 3363270417376723191, guid: d39d029562732c842978d3de25976181, type: 3}
+  m_PrefabInstance: {fileID: 1802350774}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1802350778 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 4135436268721758836, guid: d39d029562732c842978d3de25976181, type: 3}
+  m_PrefabInstance: {fileID: 1802350774}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1802350779 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 3097869725084477057, guid: d39d029562732c842978d3de25976181, type: 3}
+  m_PrefabInstance: {fileID: 1802350774}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1909326280
 GameObject:
   m_ObjectHideFlags: 0
@@ -1931,6 +1982,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1574354308721808106, guid: e5e7ade7508ef4544ba0c8ae7d3b2cbb, type: 3}
+      propertyPath: battle
+      value:
+      objectReference: {fileID: 104591}
+    - target: {fileID: 1574354308721808106, guid: e5e7ade7508ef4544ba0c8ae7d3b2cbb, type: 3}
+      propertyPath: worldCamera
+      value:
+      objectReference: {fileID: 1747444409}
     - target: {fileID: 2082827681067331941, guid: e5e7ade7508ef4544ba0c8ae7d3b2cbb, type: 3}
       propertyPath: battle
       value:
@@ -1975,6 +2034,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3809822143483150231, guid: e5e7ade7508ef4544ba0c8ae7d3b2cbb, type: 3}
+      propertyPath: battle
+      value:
+      objectReference: {fileID: 104591}
     - target: {fileID: 4376457836868784327, guid: e5e7ade7508ef4544ba0c8ae7d3b2cbb, type: 3}
       propertyPath: battle
       value:
@@ -2022,6 +2085,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 35dc0e2f6272f35063206cf9ed4d5ffc, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerTurnController
+--- !u!114 &1955383760 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3809822143483150231, guid: e5e7ade7508ef4544ba0c8ae7d3b2cbb, type: 3}
+  m_PrefabInstance: {fileID: 1955383757}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3601cc02813dd09c20128e72d5a9452, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DeploymentFieldView
+--- !u!114 &1955383761 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1574354308721808106, guid: e5e7ade7508ef4544ba0c8ae7d3b2cbb, type: 3}
+  m_PrefabInstance: {fileID: 1955383757}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10b2f0fc05bfc8f4f52891d9903f0318, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DeploymentController
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

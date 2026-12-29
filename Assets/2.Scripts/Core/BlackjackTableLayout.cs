@@ -2,16 +2,18 @@ using UnityEngine;
 
 internal readonly struct BlackjackTableLayout
 {
+    // The first 10% of each table texture is scenery above the wooden rail.
+    private const float FrameTopFraction = 0.10f;
+
     internal Rect DealerHand { get; }
     internal Rect PlayerHand { get; }
     internal Rect SummonPreview { get; }
     internal Rect Actions { get; }
     internal float HandLabelHeight { get; }
 
-    internal BlackjackTableLayout(Vector2 viewport, float artAspect, bool resolved)
+    internal BlackjackTableLayout(Vector2 viewport, Rect felt, bool resolved, float minTop)
     {
-        Rect felt = FeltBounds(viewport, artAspect);
-        float top = Mathf.Max(62, felt.yMin);
+        float top = Mathf.Max(minTop, felt.yMin);
         float bottom = Mathf.Min(viewport.y - 30, felt.yMax);
         float available = Mathf.Max(0, bottom - top);
         float gap = Mathf.Min(10, available * 0.026f);
@@ -31,15 +33,25 @@ internal readonly struct BlackjackTableLayout
         Actions = new Rect(felt.x, resolved ? SummonPreview.yMax + gap : PlayerHand.yMax + gap, width, action);
     }
 
-    internal static Rect FeltBounds(Vector2 viewport, float artAspect)
+    internal static Rect ImageBounds(Vector2 viewport, float artAspect, float? frameTop)
     {
-        // Match the table sprite's centered crop so cards and boards fit inside the felt.
-        float imageWidth = Mathf.Max(viewport.x, viewport.y * artAspect);
-        float imageHeight = imageWidth / artAspect;
-        float imageTop = (viewport.y - imageHeight) / 2;
-        float inset = Mathf.Max(12, (viewport.x - imageWidth) / 2 + 0.06f * imageWidth);
-        float top = Mathf.Max(0, imageTop + 0.155f * imageHeight);
-        float bottom = Mathf.Min(viewport.y, imageTop + 0.89f * imageHeight);
-        return new Rect(inset, top, viewport.x - 2 * inset, bottom - top);
+        if (!frameTop.HasValue)
+        {
+            float height = Mathf.Max(viewport.y, viewport.x / artAspect);
+            float width = height * artAspect;
+            return new Rect((viewport.x - width) / 2f, (viewport.y - height) / 2f, width, height);
+        }
+
+        float frameAreaTop = Mathf.Clamp(frameTop.Value, 0f, viewport.y);
+        float frameAreaHeight = viewport.y - frameAreaTop;
+        float imageHeight = Mathf.Min(viewport.x / artAspect, frameAreaHeight / (1f - FrameTopFraction));
+        float imageWidth = imageHeight * artAspect;
+        float frameHeight = imageHeight * (1f - FrameTopFraction);
+        float imageTop = frameAreaTop + (frameAreaHeight - frameHeight) / 2f - imageHeight * FrameTopFraction;
+        return new Rect((viewport.x - imageWidth) / 2f, imageTop, imageWidth, imageHeight);
     }
+
+    internal static Rect FeltBounds(Rect image) => Rect.MinMaxRect(
+        image.x + 0.06f * image.width, image.y + 0.155f * image.height,
+        image.x + 0.94f * image.width, image.y + 0.89f * image.height);
 }

@@ -68,7 +68,7 @@ public sealed class RunCheckpointTests
         Assert.AreEqual(1, game.State.RoundNumber);
         Assert.AreEqual(victoryGold, game.State.Gold);
         Assert.AreEqual(0, game.State.Chips);
-        Assert.AreEqual(3, game.State.OwnedRelics.Count);
+        CollectionAssert.AreEqual(new[] { GetRelic("SteelHelmet") }, game.State.OwnedRelics);
         Assert.AreEqual(52, game.State.PlayerDeck.Count);
         var restored = game.State.OwnedUnits.Single();
         Assert.AreEqual(unit.InstanceId, restored.InstanceId);

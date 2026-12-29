@@ -4,7 +4,6 @@ using System.Linq;
 
 public sealed class RunBlackjackBridge : IDisposable
 {
-    private const int MaximumCards = 5;
     private readonly GameManager game;
     private readonly BlackjackManager manager;
     private readonly Dictionary<CardInstance, Suit> dealtSuits = new Dictionary<CardInstance, Suit>();
@@ -21,6 +20,8 @@ public sealed class RunBlackjackBridge : IDisposable
     public int PlayerTotal => resolvedPlayerCards == null ? Player.CurrentSum : resolvedPlayerTotal;
     public bool IsNaturalBlackjackWin { get; private set; }
     internal bool IsDealerNaturalBlackjackWin { get; private set; }
+    internal bool IsPlayerCharlieWin { get; private set; }
+    internal bool IsDealerCharlieWin { get; private set; }
     public int SummonStatModifierPercent { get; private set; }
     internal IReadOnlyList<UnitSummonCard> SummonCards => summonCards ?? Array.Empty<UnitSummonCard>();
     internal IReadOnlyList<CardInstance> AceCandidates { get; private set; } = Array.Empty<CardInstance>();
@@ -29,7 +30,7 @@ public sealed class RunBlackjackBridge : IDisposable
     internal int MaxBetGold => game.State is RunState run ? Math.Min(run.Gold, int.MaxValue - run.Gold) : 0;
     internal bool IsPlayerTurn => manager.CurrentState == BlackjackState.PlayerTurn;
     public bool CanHit => IsPlayerTurn
-        && Player.CardCount < MaximumCards && manager.DeckManager.Deck.CardCount > 0;
+        && !Player.IsFiveCardCharlie && Player.CurrentSum < 21 && manager.DeckManager.Deck.CardCount > 0;
 
     public RunBlackjackBridge(GameManager game, BlackjackManager manager)
     {
@@ -119,7 +120,9 @@ public sealed class RunBlackjackBridge : IDisposable
         resolvedPlayerCards = Player.Hands.ToArray();
         resolvedPlayerTotal = Player.CurrentSum;
         IsNaturalBlackjackWin = result == GameManager.BlackjackResult.Win && Player.IsBlackjack;
-        IsDealerNaturalBlackjackWin = outcome == BlackjackResult.DSpecialWin;
+        IsDealerNaturalBlackjackWin = outcome == BlackjackResult.DSpecialWin && Dealer.IsBlackjack;
+        IsPlayerCharlieWin = result == GameManager.BlackjackResult.Win && Player.IsFiveCardCharlie;
+        IsDealerCharlieWin = outcome == BlackjackResult.DSpecialWin && Dealer.IsFiveCardCharlie;
         SummonStatModifierPercent = result switch
         {
             GameManager.BlackjackResult.Win => resolvedPlayerTotal == 21 ? 20 : 10,
@@ -188,6 +191,8 @@ public sealed class RunBlackjackBridge : IDisposable
         resolvedPlayerTotal = 0;
         IsNaturalBlackjackWin = false;
         IsDealerNaturalBlackjackWin = false;
+        IsPlayerCharlieWin = false;
+        IsDealerCharlieWin = false;
         SummonStatModifierPercent = 0;
         dealtSuits.Clear();
         originalCards.Clear();
