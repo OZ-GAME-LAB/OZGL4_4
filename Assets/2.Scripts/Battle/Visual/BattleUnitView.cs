@@ -96,6 +96,22 @@ public class BattleUnitView : MonoBehaviour
         }
     }
 
+    public void ShowExpectedDamage(int damage)
+    {
+        if (statusView != null)
+        {
+            statusView.ShowExpectedDamage(damage);
+        }
+    }
+
+    public void HideExpectedDamage()
+    {
+        if (statusView != null)
+        {
+            statusView.HideExpectedDamage();
+        }
+    }
+
     public void HoldStatus()
     {
         if (statusView != null)
