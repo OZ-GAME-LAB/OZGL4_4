@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using UnityEngine;
 
+internal enum FirstRunTutorialStatus { NotOffered, Active, Finished }
+
 [Serializable]
 internal sealed class CoreProgressSave
 {
@@ -11,6 +13,21 @@ internal sealed class CoreProgressSave
     public int highestStage;
     public bool hasCheckpoint;
     public RunCheckpoint checkpoint;
+    public RunSummary lastRun;
+    public FirstRunTutorialStatus tutorialStatus;
+}
+
+[Serializable]
+internal sealed class RunSummary
+{
+    public int stage;
+    public bool cleared;
+    public int blackjackWins;
+    public int charlieWins;
+    public int finalGold;
+    public string[] relicNames;
+
+    public int ClearedStages => cleared ? stage : stage - 1;
 }
 
 [Serializable]
@@ -20,6 +37,8 @@ internal sealed class RunCheckpoint
     public int chips;
     public int gold;
     public bool stageWon;
+    public int blackjackWins;
+    public int charlieWins;
     public string[] cardIds;
     public int[] activeCardIndices;
     public int relicStockCycle;

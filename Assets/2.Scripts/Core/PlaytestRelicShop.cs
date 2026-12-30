@@ -254,10 +254,10 @@ internal sealed class PlaytestRelicShop
         else BeginDeckEdit(FocusedDeckEdit);
     }
 
-    private static Rect TableArea(Rect felt)
+    private static Rect TableArea(Rect felt, float minTop = 0f)
     {
         float width = Mathf.Min(MaxWidth, felt.width - 12f);
-        float top = Mathf.Max(felt.y + 7f, PlaytestOwnedRelicBar.Bottom + 6f);
+        float top = Mathf.Max(felt.y + 7f, Mathf.Max(PlaytestOwnedRelicBar.Bottom + 6f, minTop));
         return new Rect(felt.center.x - width / 2f, top, width, felt.yMax - top - 8f);
     }
 
@@ -300,11 +300,11 @@ internal sealed class PlaytestRelicShop
             GoBack();
     }
 
-    public void Draw(GUIStyle buttonStyle, GUIStyle primaryStyle, PlaytestCardArt cardArt)
+    public void Draw(GUIStyle buttonStyle, GUIStyle primaryStyle, PlaytestCardArt cardArt, float tutorialGuideBottom = 0f)
     {
         if (offers == null) RefreshOffers();
         PrepareStyles();
-        Rect table = TableArea(tableFeltBounds());
+        Rect table = TableArea(tableFeltBounds(), tutorialGuideBottom);
         var header = new Rect(table.x, table.y, table.width, 32);
         var title = new Rect(header.x, header.y, Mathf.Min(205, header.width - 202), header.height);
         CoreRoundFlowDemo.DrawBattlePanel(title, plaque, border);
@@ -326,7 +326,7 @@ internal sealed class PlaytestRelicShop
         {
             bool enabled = GUI.enabled;
             GUI.enabled = enabled && relicToConfirm == null;
-            DrawOffers(body, buttonStyle, primaryStyle);
+            DrawOffers(body, buttonStyle, primaryStyle, tutorialGuideBottom > 0f);
             GUI.enabled = enabled;
             if (relicToConfirm != null)
             {
@@ -340,7 +340,7 @@ internal sealed class PlaytestRelicShop
         GUI.Label(new Rect(body.x, body.yMax + 2, body.width, 20), footer, smallLabel);
     }
 
-    private void DrawOffers(Rect body, GUIStyle buttonStyle, GUIStyle primaryStyle)
+    private void DrawOffers(Rect body, GUIStyle buttonStyle, GUIStyle primaryStyle, bool showFocusedTooltip)
     {
         RelicDataSO[] stock = ShopRelics;
         const float gap = 6f;
@@ -382,10 +382,10 @@ internal sealed class PlaytestRelicShop
             offerPrice, rounds == 1 ? gold : muted);
 
         if (Event.current.type != EventType.Repaint || relicToConfirm != null) return;
+        Rect tooltipArea = Rect.MinMaxRect(body.x, body.y, body.xMax, remove.y - 4f);
         if (hovered != null)
         {
             string status = RelicBuyBlock(hovered);
-            Rect tooltipArea = Rect.MinMaxRect(body.x, body.y, body.xMax, remove.y - 4f);
             DrawHoverTooltip(tooltipArea, hoveredTile, hovered.EffectDescription, RelicNote(hovered, status));
         }
         else if (remove.Contains(mouse))
@@ -402,6 +402,12 @@ internal sealed class PlaytestRelicShop
         {
             string note = rerollBlock ?? $"Each reroll adds {RunState.RelicRerollPriceStep} G until the automatic restock.";
             DrawHoverTooltip(body, reroll, "Draw new relic offers.", note);
+        }
+        else if (showFocusedTooltip && relicIndex < stock.Length)
+        {
+            RelicDataSO selected = stock[relicIndex];
+            DrawHoverTooltip(tooltipArea, OfferTile(display, relicIndex, stock.Length), selected.EffectDescription,
+                RelicNote(selected, RelicBuyBlock(selected)));
         }
     }
 

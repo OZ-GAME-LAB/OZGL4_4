@@ -37,6 +37,8 @@ public sealed class RunState
     public BlackjackResolution? LastBlackjackResolution { get; private set; }
     public bool LastBlackjackWasCharlieWin => LastBlackjackResolution is
         { Outcome: GameManager.BlackjackResult.Win, WinType: BlackjackWinType.FiveCardCharlie };
+    private int BlackjackWins { get; set; }
+    private int CharlieWins { get; set; }
 
     // 현재 보유 유물과 골드를 기준으로 전투에 전달할 배율을 계산한다.
     public float AllyDamageTakenMultiplier => (float)QuestRelicBonuses.AllyDamageTakenMultiplier(OwnedRelics);
@@ -77,12 +79,29 @@ public sealed class RunState
         PlayerDeck = playerDeck.AsReadOnly();
     }
 
+    internal RunSummary CaptureSummary(bool cleared) => new RunSummary
+    {
+        stage = RoundNumber,
+        cleared = cleared,
+        blackjackWins = BlackjackWins,
+        charlieWins = CharlieWins,
+        finalGold = Gold,
+        relicNames = ownedRelics.GroupBy(relic => relic.RelicId, StringComparer.Ordinal).Select(group =>
+        {
+            string name = group.First().DisplayName;
+            int count = group.Count();
+            return count > 1 ? $"{name} ×{count}" : name;
+        }).ToArray()
+    };
+
     internal RunCheckpoint CaptureCheckpoint(bool stageWon) => new RunCheckpoint
     {
         roundNumber = RoundNumber,
         chips = Chips,
         gold = Gold,
         stageWon = stageWon,
+        blackjackWins = BlackjackWins,
+        charlieWins = CharlieWins,
         cardIds = savedCards.Select(card => card.Data.CardID).ToArray(),
         activeCardIndices = playerDeck.Select(card => savedCards.IndexOf(card)).ToArray(),
         relicStockCycle = RelicStockCycle,
@@ -115,6 +134,8 @@ public sealed class RunState
             || (!checkpoint.stageWon && checkpoint.chips == 0) || checkpoint.cardIds is not { Length: >= MinimumDeckSize }
             || checkpoint.cardRemovals is < 0 or > DeckEditLimit || checkpoint.cardChanges is < 0 or > DeckEditLimit
             || checkpoint.relicRerolls < 0
+            || checkpoint.blackjackWins < 0 || checkpoint.blackjackWins > checkpoint.roundNumber
+            || checkpoint.charlieWins < 0 || checkpoint.charlieWins > checkpoint.blackjackWins
             || checkpoint.relics == null || checkpoint.units == null || checkpoint.formation == null)
         {
             return false;
@@ -132,7 +153,9 @@ public sealed class RunState
         {
             RoundNumber = checkpoint.roundNumber,
             CardRemovals = checkpoint.cardRemovals,
-            CardChanges = checkpoint.cardChanges
+            CardChanges = checkpoint.cardChanges,
+            BlackjackWins = checkpoint.blackjackWins,
+            CharlieWins = checkpoint.charlieWins
         };
 
         var relicsById = Resources.LoadAll<RelicDataSO>("Relics").ToLookup(relic => relic.RelicId, StringComparer.Ordinal);
@@ -373,6 +396,12 @@ public sealed class RunState
             ? null : resolution.Outcome == GameManager.BlackjackResult.Win;
         questRelics.RecordBlackjackResult(roundId, won, ownedRelics, RemoveDestroyedQuest);
         LastBlackjackResolution = resolution;
+    }
+
+    internal void CountBlackjackWin()
+    {
+        BlackjackWins++;
+        if (LastBlackjackWasCharlieWin) CharlieWins++;
     }
 
     private void RemoveDestroyedQuest(string relicId) =>
