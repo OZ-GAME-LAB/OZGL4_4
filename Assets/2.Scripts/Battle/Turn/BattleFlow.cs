@@ -15,6 +15,7 @@ public class BattleFlow : IBattleQuery
     private int round;
     private BattleUnit currentUnit;
     private bool hasMoved;
+    private GridPosition moveFrom; // hasMoved일 때만 쓴다.
     private BattleResult result = BattleResult.None;
 
     public event Action<BattleResult> Finished;
@@ -39,6 +40,8 @@ public class BattleFlow : IBattleQuery
     public int Round { get { return round; } }
     public BattleUnit CurrentUnit { get { return currentUnit; } }
     public bool HasMoved { get { return hasMoved; } }
+    // 공격·스킬·턴 종료는 차례를 바로 넘기므로, 이동만 한 동안에만 true다.
+    public bool CanUndoMove { get { return hasMoved; } }
     public IReadOnlyList<BattleUnit> Allies { get { return field.Allies; } }
     public IReadOnlyList<BattleUnit> Enemies { get { return field.Enemies; } }
     public IReadOnlyList<BattleUnit> Order { get { return turnOrder.Order; } }
@@ -65,8 +68,24 @@ public class BattleFlow : IBattleQuery
             return false;
         }
 
+        field.TryGetPosition(currentUnit, out moveFrom);
         field.GetGrid(currentUnit.Team).Move(currentUnit, destination);
         hasMoved = true;
+        Moved?.Invoke();
+        return true;
+    }
+
+    // 자리를 바꾼 동료도 함께 돌아간다.
+    public bool UndoMove()
+    {
+        if (!CanUndoMove)
+        {
+            Debug.LogError($"되돌릴 이동이 없음: {currentUnit?.Team} ID {currentUnit?.Id}");
+            return false;
+        }
+
+        field.GetGrid(currentUnit.Team).Move(currentUnit, moveFrom);
+        hasMoved = false;
         Moved?.Invoke();
         return true;
     }

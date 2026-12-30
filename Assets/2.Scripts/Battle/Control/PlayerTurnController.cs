@@ -29,6 +29,8 @@ public class PlayerTurnController : MonoBehaviour
     public Camera WorldCamera { get { return worldCamera; } }
     public bool IsShowingAction { get { return fieldView != null && fieldView.IsBusy; } }
 
+    public bool CanUndoMove { get { return actor != null && battle.Flow.CanUndoMove; } }
+
     // 겨누고 있는 스킬 번호. 스킬을 겨누는 중이 아니면 -1
     public int SelectedSkillIndex { get { return selectedAction == PlayerAction.Skill ? selectedSkillIndex : -1; } }
 
@@ -117,6 +119,17 @@ public class PlayerTurnController : MonoBehaviour
     public void CancelAction()
     {
         SelectAction(PlayerAction.None, 0);
+    }
+
+    public void UndoMove()
+    {
+        if (!CanUndoMove)
+        {
+            return;
+        }
+
+        battle.Flow.UndoMove();
+        SetActor(FindActor());
     }
 
     public void EndTurn()

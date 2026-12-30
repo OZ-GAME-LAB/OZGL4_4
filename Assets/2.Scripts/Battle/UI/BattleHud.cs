@@ -14,6 +14,11 @@ public class BattleHud : MonoBehaviour
     [Tooltip("켜면 스킬이 하나인 유닛도 목록을 연다. 끄면 바로 겨눈다")]
     [SerializeField] private bool listsSingleSkill;
 
+    [Header("이동 버튼 그림")]
+    [SerializeField] private Sprite moveIcon;
+    [Tooltip("옮긴 뒤 되돌리기로 바뀌었을 때")]
+    [SerializeField] private Sprite undoMoveIcon;
+
     private bool isSubscribed;
     private bool isHidingPanel; // 승패가 정해져서 마지막 연출이 끝나기를 기다리는 중
     private BattleHudButton hoveredButton;
@@ -111,6 +116,12 @@ public class BattleHud : MonoBehaviour
         if (button.Action == PlayerAction.Skill && UsesSkillList(controller.Actor))
         {
             ToggleSkillList();
+            return;
+        }
+
+        if (button.Action == PlayerAction.Move && controller.CanUndoMove)
+        {
+            controller.UndoMove();
             return;
         }
 
@@ -216,7 +227,8 @@ public class BattleHud : MonoBehaviour
             }
             else
             {
-                button.Show(controller.CanSelect(button.Action, 0), controller.IsSelected(button.Action, 0));
+                bool canUndo = button.Action == PlayerAction.Move && controller.CanUndoMove;
+                button.Show(canUndo || controller.CanSelect(button.Action, 0), controller.IsSelected(button.Action, 0));
             }
         }
 
@@ -248,7 +260,11 @@ public class BattleHud : MonoBehaviour
         for (int i = 0; i < actionButtons.Length; i++)
         {
             BattleHudButton button = actionButtons[i];
-            if (button.Action == PlayerAction.Attack && battle.TryGetTraits(actor, out UnitTraits traits))
+            if (button.Action == PlayerAction.Move)
+            {
+                button.SetIcon(controller.CanUndoMove ? undoMoveIcon : moveIcon);
+            }
+            else if (button.Action == PlayerAction.Attack && battle.TryGetTraits(actor, out UnitTraits traits))
             {
                 button.SetIcon(traits.AttackIcon);
             }
@@ -306,7 +322,7 @@ public class BattleHud : MonoBehaviour
         switch (hoveredButton.Action)
         {
             case PlayerAction.Move:
-                tooltip.Show("MOVE", ActionDescription.Move);
+                ShowMoveTooltip();
                 break;
             case PlayerAction.Attack:
                 battle.TryGetTraits(actor, out UnitTraits traits);
@@ -315,6 +331,18 @@ public class BattleHud : MonoBehaviour
             case PlayerAction.Skill:
                 ShowSkillButtonTooltip(actor);
                 break;
+        }
+    }
+
+    private void ShowMoveTooltip()
+    {
+        if (controller.CanUndoMove)
+        {
+            tooltip.Show("UNDO MOVE", ActionDescription.UndoMove);
+        }
+        else
+        {
+            tooltip.Show("MOVE", ActionDescription.Move);
         }
     }
 
