@@ -59,8 +59,13 @@ public class BattleHudButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     public void Show(bool isInteractable, bool isSelected)
     {
+        Show(isInteractable, isSelected, !isInteractable);
+    }
+
+    public void Show(bool isInteractable, bool isSelected, bool isDimmed)
+    {
         button.interactable = isInteractable;
-        Color tint = isInteractable ? Color.white : disabledColor;
+        Color tint = isDimmed ? disabledColor : Color.white;
         for (int i = 0; i < dimmedGraphics.Length; i++)
         {
             dimmedGraphics[i].color = tint;

@@ -37,6 +37,12 @@ public abstract class StatusEffect : ScriptableObject
         return string.Format(description, Mathf.RoundToInt(power));
     }
 
+    // 화면에 보일 남은 라운드
+    public virtual int GetShownRounds(in StatusInstance status)
+    {
+        return status.Rounds;
+    }
+
     public virtual float GetStatPercent(StatKind kind, in StatusInstance status)
     {
         return 0f;

@@ -16,7 +16,7 @@ public struct UnitTraits
     [SerializeField] private bool ignoresFrontUnit;
     [Tooltip("이 직업이 처음부터 가진 스킬. 비우면 스킬 없음")]
     [SerializeField] private BattleSkill skill;
-    [Tooltip("추가 스킬. 전투 화면의 스킬 버튼 수(지금 2개)를 넘기지 않는다")]
+    [Tooltip("추가 스킬. 위의 스킬까지 합쳐 스킬 목록의 칸 수(SkillListPanel의 slots)를 넘기지 않는다")]
     [SerializeField] private BattleSkill[] extraSkills;
     [Tooltip("몸 프리팹 (Units/Allies)")]
     [SerializeField] private UnitMotionAnimator body;

@@ -15,6 +15,7 @@ public class BattleHud : MonoBehaviour
     [SerializeField] private bool listsSingleSkill;
 
     private bool isSubscribed;
+    private bool isHidingPanel; // 승패가 정해져서 마지막 연출이 끝나기를 기다리는 중
     private BattleHudButton hoveredButton;
     private int hoveredSkillIndex = -1; // 목록에서 마우스가 올라간 줄. 없으면 -1
 
@@ -76,22 +77,33 @@ public class BattleHud : MonoBehaviour
         endTurnButton.Clicked -= OnEndTurnClicked;
     }
 
+    private void Update()
+    {
+        if (isHidingPanel && !controller.IsShowingAction)
+        {
+            HidePanel();
+        }
+    }
+
     private void ShowPanel()
     {
+        isHidingPanel = false;
         panel.SetActive(true);
         Refresh();
     }
 
     private void HidePanel()
     {
+        isHidingPanel = false;
         skillList.Close();
         hoveredButton = null; // 버튼이 꺼지면 마우스가 나갔다는 알림이 안 올 수 있다.
         panel.SetActive(false);
     }
 
+    // 버튼 묶음이 꺼지면 배속도 풀리므로, 마지막 공격까지 같은 빠르기로 보이게 연출이 끝난 뒤에 끈다.
     private void OnBattleFinished(BattleResult result)
     {
-        HidePanel();
+        isHidingPanel = true;
     }
 
     private void OnActionClicked(BattleHudButton button)
@@ -197,7 +209,10 @@ public class BattleHud : MonoBehaviour
             BattleHudButton button = actionButtons[i];
             if (button.Action == PlayerAction.Skill)
             {
-                button.Show(CanSelectAnySkill(), skillList.IsOpen || controller.SelectedSkillIndex >= 0);
+                // 모두 쿨타임이어도 목록은 열어 볼 수 있다.
+                bool isUsable = CanSelectAnySkill();
+                bool isSelected = skillList.IsOpen || controller.SelectedSkillIndex >= 0;
+                button.Show(isUsable || UsesSkillList(controller.Actor), isSelected, !isUsable);
             }
             else
             {

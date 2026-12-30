@@ -20,4 +20,4 @@ MonoBehaviour:
   endFx: {fileID: 11400000, guid: 85535f7efdc7fbe498feca991f4d8bc9, type: 2}
   stopsMotion: 1
   guardStatus: {fileID: 11400000, guid: 47f22a95f1c0fc34d8f9f9cde26e565e, type: 2}
-  guardRounds: 2
+  guardRounds: 3

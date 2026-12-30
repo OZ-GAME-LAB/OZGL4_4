@@ -7,9 +7,9 @@ public class FrozenStatus : StatusEffect
 
     [Tooltip("풀린 뒤 다시 얼지 않게 지켜 주는 상태")]
     [SerializeField] private FreezeGuardStatus guardStatus;
-    [Tooltip("풀린 라운드가 지나고 몇 라운드 더 얼지 않는지")]
+    [Tooltip("풀린 라운드를 포함해 몇 라운드 동안 다시 얼지 않는지")]
     [Min(1)]
-    [SerializeField] private int guardRounds = 2;
+    [SerializeField] private int guardRounds = 3;
 
     public override bool IsDebuff { get { return true; } }
     public override bool BlocksTurn { get { return true; } }
@@ -28,8 +28,14 @@ public class FrozenStatus : StatusEffect
         return true;
     }
 
+    // 라운드가 얼마나 남았든 잃는 차례는 한 번뿐이다.
+    public override int GetShownRounds(in StatusInstance status)
+    {
+        return 1;
+    }
+
     public override void OnBlockedTurnEnded(BattleUnit owner)
     {
-        owner.AddStatus(guardStatus, NoPower, guardRounds + 1);
+        owner.AddStatus(guardStatus, NoPower, guardRounds);
     }
 }

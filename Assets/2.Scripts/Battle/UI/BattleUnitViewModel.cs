@@ -164,7 +164,7 @@ public class BattleUnitViewModel : IDisposable
                 continue;
             }
 
-            statuses[count] = new UnitStatusEntry(status.Effect, status.Power, status.Rounds);
+            statuses[count] = new UnitStatusEntry(status.Effect, status.Power, status.Effect.GetShownRounds(status));
             count++;
         }
 
