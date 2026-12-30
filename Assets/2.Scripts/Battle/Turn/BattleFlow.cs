@@ -143,6 +143,17 @@ public class BattleFlow : IBattleQuery
         return skillCaster.CountTargets(currentUnit, skillIndex, field, center);
     }
 
+    // 지금 차례인 유닛이 때렸을 때의 피해. 치명타와 대상의 쉴드는 넣지 않는다.
+    public int GetExpectedAttackDamage(BattleUnit target)
+    {
+        return CanCurrentUnitAct && target != null ? attack.GetExpectedDamage(currentUnit, target) : 0;
+    }
+
+    public int GetExpectedSkillDamage(int skillIndex, BattleUnit target)
+    {
+        return CanCurrentUnitAct ? skillCaster.GetDamage(currentUnit, skillIndex, target) : 0;
+    }
+
     public BattleUnit GetSkillTarget(int skillIndex, GridPosition center)
     {
         return skillCaster.GetTarget(currentUnit, skillIndex, field, center);

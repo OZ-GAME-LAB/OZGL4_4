@@ -57,6 +57,12 @@ public class BattleAttack
         return true;
     }
 
+    // 치명타는 운이라서 뺀다.
+    public int GetExpectedDamage(BattleUnit attacker, BattleUnit target)
+    {
+        return DamageCalculator.Calculate(attacker, target, false, settings);
+    }
+
     // 쓰러짐 처리는 BattleFlow가 한다.
     public void Attack(BattleUnit attacker, BattleUnit target, List<AttackResult> results)
     {

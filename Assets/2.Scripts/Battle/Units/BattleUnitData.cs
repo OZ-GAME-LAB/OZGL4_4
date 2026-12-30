@@ -13,17 +13,26 @@ public struct BattleUnitData
     [Tooltip("비어 있으면 스킬 없음")]
     [SerializeField] private BattleSkill[] skills;
 
+    private readonly MainStats mainStats;
+
     public BattleUnitData(string id, string unitTypeId, string displayName, CombatStats stats, BattleSkill skill)
         : this(id, unitTypeId, displayName, stats, skill, Array.Empty<BattleSkill>())
     {
     }
 
+    // 주스탯이 없는 유닛(적·소환물)
     public BattleUnitData(string id, string unitTypeId, string displayName, CombatStats stats, BattleSkill skill, BattleSkill[] extraSkills)
+        : this(id, unitTypeId, displayName, stats, default, skill, extraSkills)
+    {
+    }
+
+    public BattleUnitData(string id, string unitTypeId, string displayName, CombatStats stats, MainStats mainStats, BattleSkill skill, BattleSkill[] extraSkills)
     {
         this.id = id;
         this.unitTypeId = unitTypeId;
         this.displayName = displayName;
         this.stats = stats;
+        this.mainStats = mainStats;
         skills = CreateSkillList(skill, extraSkills);
     }
 
@@ -31,6 +40,7 @@ public struct BattleUnitData
     public readonly string UnitTypeId { get { return unitTypeId; } }
     public readonly string DisplayName { get { return displayName; } }
     public readonly CombatStats Stats { get { return stats; } }
+    public readonly MainStats MainStats { get { return mainStats; } }
     public readonly int MaxHealth { get { return stats.MaxHealth; } }
     public readonly int Attack { get { return stats.Attack; } }
     public readonly int Defense { get { return stats.Defense; } }

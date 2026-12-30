@@ -26,7 +26,8 @@ public static class CombatValueCalculator
             shield: parts.Shield.Total,
             magicAttack: parts.MagicAttack.Total,
             skillPower: parts.SkillPower);
-        data = new BattleUnitData(unit.InstanceId.ToString(), unit.UnitTypeId, displayName, stats, skill, extraSkills);
+        MainStats mainStats = new MainStats(unit.Strength, unit.Agility, unit.Intelligence, unit.Luck);
+        data = new BattleUnitData(unit.InstanceId.ToString(), unit.UnitTypeId, displayName, stats, mainStats, skill, extraSkills);
         return true;
     }
 

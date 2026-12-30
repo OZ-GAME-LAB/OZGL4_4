@@ -17,4 +17,9 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 42ec520c627fa40448de6fd48b7bd5b8, type: 3}
   displayName: VITAL STRIKE
   description: Always crits for {0} damage. Can hit the back row.
+  statScaling:
+    strength: 0
+    agility: 0
+    intelligence: 0
+    luck: 0
   power: 100

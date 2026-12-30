@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "ArcaneBurstSkill", menuName = "Battle/Skills/Arcane Burst")]
-public class ArcaneBurst : BattleSkill
+public class ArcaneBurst : DamageSkill
 {
-    [Tooltip("단위: %. 맞는 칸마다 피해 = 마법 공격력 × (이 값 + 스킬 위력) ÷ 100, 그 뒤 방어 적용")]
+    [Tooltip("단위: %. 맞는 칸마다 피해 = 마법 공격력 × (이 값 + 스킬 위력) ÷ 100 + 주스탯 추가 피해, 그 뒤 방어 적용")]
     [Min(0)]
     [SerializeField] private float basePower = 100f;
 
@@ -12,7 +12,12 @@ public class ArcaneBurst : BattleSkill
 
     public override string GetDescription(BattleUnit caster)
     {
-        return string.Format(Description, DamageCalculator.PreviewSkill(caster, basePower));
+        return string.Format(Description, DamageCalculator.PreviewSkill(caster, basePower, StatScaling));
+    }
+
+    public override int GetDamage(BattleUnit caster, BattleUnit target, DamageSettings damageSettings)
+    {
+        return DamageCalculator.CalculateSkill(caster, target, basePower, StatScaling, damageSettings);
     }
 
     // 가운데 칸, 그 위아래 칸, 같은 높이의 맞은편 열(전열↔후열) 칸
@@ -41,28 +46,8 @@ public class ArcaneBurst : BattleSkill
         return count;
     }
 
-    // 가운데 칸에는 유닛이 있어야 한다. 나머지 칸은 비어 있어도 된다.
-    public override bool CanTarget(BattleGrid targetGrid, GridPosition center)
-    {
-        return BattleGrid.IsInside(center) && targetGrid.GetUnit(center) != null;
-    }
-
-    // 범위 공격이라 앞 유닛이 대신 맞는 규칙을 쓰지 않는다.
     public override void Cast(BattleUnit caster, BattleGrid targetGrid, GridPosition center, DamageSettings damageSettings, List<AttackResult> results)
     {
-        GridPosition[] area = AreaBuffer;
-        int areaCount = GetArea(center, area);
-        for (int i = 0; i < areaCount; i++)
-        {
-            BattleUnit target = targetGrid.GetUnit(area[i]);
-            if (target == null)
-            {
-                continue;
-            }
-
-            int damage = DamageCalculator.CalculateSkill(caster, target, basePower, damageSettings);
-            target.TakeDamage(damage);
-            results.Add(new AttackResult(target, damage, false));
-        }
+        HitArea(caster, targetGrid, center, damageSettings, results);
     }
 }

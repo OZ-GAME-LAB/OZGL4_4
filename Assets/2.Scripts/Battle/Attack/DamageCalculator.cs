@@ -28,32 +28,33 @@ public static class DamageCalculator
         return RoundForPlayer(attacker.Attack * attacker.DamageDealtMultiplier, attacker.Team);
     }
 
-    public static int PreviewSkill(BattleUnit caster, float basePower)
+    public static int PreviewSkill(BattleUnit caster, float basePower, MainStatScaling scaling)
     {
-        return RoundForPlayer(GetSkillDamage(caster, basePower) * caster.DamageDealtMultiplier, caster.Team);
+        return RoundForPlayer(GetSkillDamage(caster, basePower, scaling) * caster.DamageDealtMultiplier, caster.Team);
     }
 
-    public static int PreviewPhysicalSkill(BattleUnit caster, float power)
+    public static int PreviewPhysicalSkill(BattleUnit caster, float power, MainStatScaling scaling, float bonusPercent)
     {
-        return RoundForPlayer(GetPhysicalSkillDamage(caster, power) * caster.DamageDealtMultiplier, caster.Team);
+        return RoundForPlayer(GetPhysicalSkillDamage(caster, power, scaling, bonusPercent) * caster.DamageDealtMultiplier, caster.Team);
     }
 
-    // 스킬 피해: 마법 공격력 × (스킬 기본 위력 + 시전자 스킬 위력)% 뒤 방어를 적용한다. 치명타는 없다.
-    public static int CalculateSkill(BattleUnit caster, BattleUnit target, float basePower, DamageSettings settings)
+    // 스킬 피해: 마법 공격력 × (스킬 기본 위력 + 시전자 스킬 위력)% + 주스탯 추가 피해, 그 뒤 방어를 적용한다. 치명타는 없다.
+    public static int CalculateSkill(BattleUnit caster, BattleUnit target, float basePower, MainStatScaling scaling, DamageSettings settings)
     {
-        return ApplyDefense(GetSkillDamage(caster, basePower), caster, target, settings);
+        return ApplyDefense(GetSkillDamage(caster, basePower, scaling), caster, target, settings);
     }
 
-    // 물리 스킬 피해: 공격력 × 위력% 뒤 방어를 적용한다. 치명타는 없다.
-    public static int CalculatePhysicalSkill(BattleUnit caster, BattleUnit target, float power, DamageSettings settings)
+    // 물리 스킬 피해: (공격력 × 위력% + 주스탯 추가 피해) × (100 + bonusPercent)%, 그 뒤 방어를 적용한다.
+    public static int CalculatePhysicalSkill(BattleUnit caster, BattleUnit target, float power, MainStatScaling scaling,
+        float bonusPercent, DamageSettings settings)
     {
-        return ApplyDefense(GetPhysicalSkillDamage(caster, power), caster, target, settings);
+        return ApplyDefense(GetPhysicalSkillDamage(caster, power, scaling, bonusPercent), caster, target, settings);
     }
 
-    // 무조건 치명타인 물리 스킬의 위력(%). 미리 보기와 실제 피해가 같은 값을 쓴다.
-    public static float GetCriticalPower(BattleUnit caster, float power)
+    // 무조건 치명타인 물리 스킬에 넘기는 bonusPercent. 치명타 피해 150%면 50
+    public static float GetCriticalBonusPercent(BattleUnit caster)
     {
-        return power * caster.Data.CritDamage / 100f;
+        return caster.Data.CritDamage - 100f;
     }
 
     // 반격 피해: 이번에 받은 피해 × 반격 세기%. 방어는 보지 않는다.
@@ -63,14 +64,15 @@ public static class DamageCalculator
         return Finish(damage, owner, attacker, settings);
     }
 
-    private static float GetSkillDamage(BattleUnit caster, float basePower)
+    private static float GetSkillDamage(BattleUnit caster, float basePower, MainStatScaling scaling)
     {
-        return caster.MagicAttack * (basePower + caster.Data.SkillPower) / 100f;
+        return caster.MagicAttack * (basePower + caster.Data.SkillPower) / 100f + scaling.GetDamage(caster.Data.MainStats);
     }
 
-    private static float GetPhysicalSkillDamage(BattleUnit caster, float power)
+    private static float GetPhysicalSkillDamage(BattleUnit caster, float power, MainStatScaling scaling, float bonusPercent)
     {
-        return caster.Attack * power / 100f;
+        float damage = caster.Attack * power / 100f + scaling.GetDamage(caster.Data.MainStats);
+        return damage * (100f + bonusPercent) / 100f;
     }
 
     private static int ApplyDefense(float damage, BattleUnit attacker, BattleUnit target, DamageSettings settings)

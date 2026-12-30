@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "FrostPrisonSkill", menuName = "Battle/Skills/Frost Prison")]
-public class FrostPrison : BattleSkill
+public class FrostPrison : DamageSkill
 {
-    [Tooltip("단위: %. 피해 = 마법 공격력 × (이 값 + 스킬 위력) ÷ 100, 그 뒤 방어 적용")]
+    [Tooltip("단위: %. 피해 = 마법 공격력 × (이 값 + 스킬 위력) ÷ 100 + 주스탯 추가 피해, 그 뒤 방어 적용")]
     [Min(0)]
     [SerializeField] private float basePower = 60f;
     [Tooltip("걸 빙결 상태 (SOs/Battle/Status)")]
@@ -14,18 +14,17 @@ public class FrostPrison : BattleSkill
 
     public override string GetDescription(BattleUnit caster)
     {
-        return string.Format(Description, DamageCalculator.PreviewSkill(caster, basePower), frozenStatus.GuardRounds);
+        return string.Format(Description, DamageCalculator.PreviewSkill(caster, basePower, StatScaling), frozenStatus.GuardRounds);
+    }
+
+    public override int GetDamage(BattleUnit caster, BattleUnit target, DamageSettings damageSettings)
+    {
+        return DamageCalculator.CalculateSkill(caster, target, basePower, StatScaling, damageSettings);
     }
 
     public override int GetArea(GridPosition center, GridPosition[] cells)
     {
         return GetSingleCell(center, cells);
-    }
-
-    // 비전 폭발처럼 앞에 유닛이 있어도 뒤 유닛을 겨눌 수 있다.
-    public override bool CanTarget(BattleGrid targetGrid, GridPosition center)
-    {
-        return BattleGrid.IsInside(center) && targetGrid.GetUnit(center) != null;
     }
 
     public override void Cast(BattleUnit caster, BattleGrid targetGrid, GridPosition center, DamageSettings damageSettings, List<AttackResult> results)
@@ -37,9 +36,7 @@ public class FrostPrison : BattleSkill
         }
 
         BattleUnit target = targetGrid.GetUnit(center);
-        int damage = DamageCalculator.CalculateSkill(caster, target, basePower, damageSettings);
-        target.TakeDamage(damage);
-        results.Add(new AttackResult(target, damage, false));
+        Hit(caster, target, false, damageSettings, results);
 
         if (!target.IsDead && frozenStatus.TryFreeze(target))
         {

@@ -3,9 +3,9 @@ using UnityEngine;
 
 // 방패 부수기: 한 명을 때리고 방어력을 낮춘다. 때리기 직전에 쉴드가 남아 있으면 더 아프다.
 [CreateAssetMenu(fileName = "ShieldBreakerSkill", menuName = "Battle/Skills/Shield Breaker")]
-public class ShieldBreaker : BattleSkill
+public class ShieldBreaker : DamageSkill
 {
-    [Tooltip("단위: %. 피해 = 공격력 × 이 값 ÷ 100, 그 뒤 방어 적용")]
+    [Tooltip("단위: %. 피해 = 공격력 × 이 값 ÷ 100 + 주스탯 추가 피해, 그 뒤 방어 적용")]
     [Min(0)]
     [SerializeField] private float power = 100f;
     [Tooltip("단위: %. 쉴드가 남은 대상이면 피해를 이만큼 늘린다. 50이면 1.5배")]
@@ -24,13 +24,19 @@ public class ShieldBreaker : BattleSkill
 
     public override string GetDescription(BattleUnit caster)
     {
-        int damage = DamageCalculator.PreviewPhysicalSkill(caster, power);
+        int damage = DamageCalculator.PreviewPhysicalSkill(caster, power, StatScaling, 0f);
         return string.Format(Description, damage, shieldBonusPercent, defenseDownAmount, defenseDownRounds);
     }
 
     public override bool HasBonusAgainst(BattleUnit target)
     {
         return target.Shield > 0;
+    }
+
+    public override int GetDamage(BattleUnit caster, BattleUnit target, DamageSettings damageSettings)
+    {
+        float bonusPercent = HasBonusAgainst(target) ? shieldBonusPercent : 0f;
+        return DamageCalculator.CalculatePhysicalSkill(caster, target, power, StatScaling, bonusPercent, damageSettings);
     }
 
     public override int GetArea(GridPosition center, GridPosition[] cells)
@@ -41,12 +47,7 @@ public class ShieldBreaker : BattleSkill
     // 앞에 유닛이 있으면 뒤 유닛은 겨눌 수 없다.
     public override bool CanTarget(BattleGrid targetGrid, GridPosition center)
     {
-        if (!BattleGrid.IsInside(center) || targetGrid.GetUnit(center) == null)
-        {
-            return false;
-        }
-
-        return center.Line == GridLine.Front || targetGrid.GetUnit(new GridPosition(GridLine.Front, center.Lane)) == null;
+        return IsReachable(targetGrid, center);
     }
 
     public override void Cast(BattleUnit caster, BattleGrid targetGrid, GridPosition center, DamageSettings damageSettings, List<AttackResult> results)
@@ -58,10 +59,7 @@ public class ShieldBreaker : BattleSkill
         }
 
         BattleUnit target = targetGrid.GetUnit(center);
-        float usedPower = HasBonusAgainst(target) ? power * (100f + shieldBonusPercent) / 100f : power;
-        int damage = DamageCalculator.CalculatePhysicalSkill(caster, target, usedPower, damageSettings);
-        target.TakeDamage(damage);
-        results.Add(new AttackResult(target, damage, false));
+        Hit(caster, target, false, damageSettings, results);
 
         if (!target.IsDead)
         {

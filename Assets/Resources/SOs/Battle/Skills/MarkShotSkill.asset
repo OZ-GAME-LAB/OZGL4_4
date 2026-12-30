@@ -17,6 +17,11 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 619785fc94f48774c926adf31dcdb6ec, type: 3}
   displayName: MARK SHOT
   description: Deal {0} damage. Target takes +{1}% damage ({2}R).
+  statScaling:
+    strength: 0
+    agility: 0
+    intelligence: 0
+    luck: 0
   power: 100
   damageTakenPercent: 30
   markRounds: 2

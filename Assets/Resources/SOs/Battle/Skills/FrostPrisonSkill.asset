@@ -22,5 +22,10 @@ MonoBehaviour:
 
     After thawing,
     can''t be frozen for {1}R.'
+  statScaling:
+    strength: 0
+    agility: 0
+    intelligence: 1
+    luck: 0
   basePower: 60
   frozenStatus: {fileID: 11400000, guid: b05a103b09b48e44a9b00f4a658a367a, type: 2}

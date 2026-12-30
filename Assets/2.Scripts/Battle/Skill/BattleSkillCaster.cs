@@ -98,6 +98,16 @@ public class BattleSkillCaster
         return skill.TargetSide == SkillTargetSide.Opponent ? GetTargetGrid(skill, caster, field).GetUnit(center) : null;
     }
 
+    public int GetDamage(BattleUnit caster, int skillIndex, BattleUnit target)
+    {
+        if (caster == null || target == null || !HasSkill(caster, skillIndex))
+        {
+            return 0;
+        }
+
+        return caster.Data.GetSkill(skillIndex).GetDamage(caster, target, damageSettings);
+    }
+
     // 결과는 results를 비우고 채운다. 스킬 쪽은 더하기만 하면 된다.
     public void Cast(BattleUnit caster, int skillIndex, BattleField field, GridPosition center, List<AttackResult> results)
     {

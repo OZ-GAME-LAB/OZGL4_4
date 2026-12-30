@@ -42,6 +42,12 @@ public abstract class BattleSkill : ScriptableObject
         return false;
     }
 
+    // 맞힐 때와 겨눌 때 미리 보여 줄 때 같이 쓴다. 피해가 없는 스킬은 0
+    public virtual int GetDamage(BattleUnit caster, BattleUnit target, DamageSettings damageSettings)
+    {
+        return 0;
+    }
+
     protected GridPosition[] AreaBuffer { get { return areaBuffer; } }
 
     // 가운데를 이 칸으로 겨눴을 때 맞는 칸들을 cells에 채우고 개수를 돌려준다. 판 밖이면 0.
