@@ -8,6 +8,7 @@ public class DeploymentController : MonoBehaviour
     [Tooltip("씬에 있는 BattleManager")]
     [SerializeField] private BattleManager battle;
     [SerializeField] private DeploymentFieldView fieldView;
+    [SerializeField] private BattleFieldPlacement placement;
     [SerializeField] private BattleGridView allyGrid;
     [Tooltip("전장을 비추는 카메라")]
     [SerializeField] private Camera worldCamera;
@@ -30,7 +31,7 @@ public class DeploymentController : MonoBehaviour
     public event Action HoverChanged;
 
     public Camera WorldCamera { get { return worldCamera; } }
-    public float RosterTop { get { return fieldView.RosterTop; } }
+    public BattleFieldPlacement Placement { get { return placement; } }
 
     public BattleUnitView HoveredView { get { return hoveredView; } }
 
@@ -40,11 +41,17 @@ public class DeploymentController : MonoBehaviour
 
     private void Awake()
     {
-        if (battle == null || fieldView == null || allyGrid == null || worldCamera == null || absorbCard == null)
+        if (!HasAllReferences())
         {
-            Debug.LogError("BattleManager·배치 화면·판·카메라·흡수 카드 중에 빠진 것이 있어 배치를 조작할 수 없음", this);
+            Debug.LogError("BattleManager·배치 화면·판·판 자리 맞춤·카메라·흡수 카드 중에 빠진 것이 있어 배치를 조작할 수 없음", this);
             enabled = false;
         }
+    }
+
+    private bool HasAllReferences()
+    {
+        bool hasField = fieldView != null && placement != null && allyGrid != null;
+        return hasField && battle != null && worldCamera != null && absorbCard != null;
     }
 
     private void OnDisable()

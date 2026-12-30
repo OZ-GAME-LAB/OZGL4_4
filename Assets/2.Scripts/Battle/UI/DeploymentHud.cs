@@ -10,12 +10,14 @@ public class DeploymentHud : MonoBehaviour
     [SerializeField] private UnitPortraitCamera portraits;
     [Tooltip("배치부터 전투가 치워질 때까지 화면 아래에 까는 띠")]
     [SerializeField] private HudBackdrop backdrop;
+    [SerializeField] private BattleMapLayout mapLayout;
 
     [Header("스테이지")]
+    [Tooltip("배치 중 배너 줄")]
     [SerializeField] private GameObject stageBanner;
-    [Tooltip("배치 중 배너의 큰 숫자. DeploymentPanel 안에 두어 배치가 끝나면 같이 꺼진다")]
     [SerializeField] private TMP_Text stageLabel;
-    [Tooltip("전투 중 배너의 윗줄. 아랫줄은 라운드")]
+    [Tooltip("전투 중 테이블 밖에 두는 배너. 아랫줄은 라운드")]
+    [SerializeField] private GameObject battleBanner;
     [SerializeField] private TMP_Text battleStageLabel;
 
     [Header("배치 중에만")]
@@ -38,6 +40,7 @@ public class DeploymentHud : MonoBehaviour
         if (controller != null)
         {
             backdrop.SetCamera(controller.WorldCamera);
+            mapLayout.SetPlacement(controller.Placement);
         }
     }
 
@@ -124,24 +127,25 @@ public class DeploymentHud : MonoBehaviour
         Unbind();
         stageLabel.SetText("{0}", battle.StageNumber);
         battleStageLabel.SetText("STAGE {0}", battle.StageNumber);
-        stageBanner.SetActive(true);
         if (battle.Flow != null)
         {
-            backdrop.RiseForBattle();
+            OnBattleStarted();
             return;
         }
 
         deployment = battle.Deployment;
         deployment.Changed += Refresh;
         deploymentPanel.SetActive(true);
-        battleStageLabel.gameObject.SetActive(false);
-        backdrop.RiseForDeployment(controller.RosterTop);
+        stageBanner.SetActive(true);
+        battleBanner.SetActive(false);
+        backdrop.RiseForDeployment();
         Refresh();
     }
 
     private void OnBattleStarted()
     {
         EndDeployment();
+        battleBanner.SetActive(true);
         backdrop.RiseForBattle();
     }
 
@@ -149,14 +153,14 @@ public class DeploymentHud : MonoBehaviour
     {
         Unbind();
         deploymentPanel.SetActive(false);
-        battleStageLabel.gameObject.SetActive(true);
+        stageBanner.SetActive(false);
         HideStats();
     }
 
     private void HideAll()
     {
         EndDeployment();
-        stageBanner.SetActive(false);
+        battleBanner.SetActive(false);
         backdrop.Hide();
     }
 

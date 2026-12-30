@@ -17,27 +17,20 @@ public class DeploymentFieldView : MonoBehaviour
     [SerializeField] private float unitScale = 0.9f;
 
     [Header("보유 유닛 줄")]
-    [Tooltip("맨 왼쪽 유닛의 가운데")]
-    [SerializeField] private Vector2 rosterStart = new Vector2(-4.2f, -2.85f);
-    [Tooltip("첫 유닛에서 마지막 유닛까지. 넘치면 간격을 좁힌다")]
-    [Min(0.1f)]
-    [SerializeField] private float rosterWidth = 6f;
+    [Tooltip("유닛 사이 간격. 받침대 폭을 넘치면 좁힌다")]
     [Min(0.1f)]
     [SerializeField] private float rosterSpacing = 1.2f;
     [Tooltip("간격이 이보다 좁아지면 유닛도 그만큼 작게 그린다")]
     [Min(0.1f)]
     [SerializeField] private float fullSizeSpacing = 1.05f;
-    [Tooltip("유닛 가운데에서 아래 띠 윗선까지. 머리가 띠 안에 들어올 만큼")]
-    [Min(0f)]
-    [SerializeField] private float rosterTopOffset = 0.6f;
 
     private readonly List<BattleUnitView> allyViews = new List<BattleUnitView>();
     private readonly List<BattleUnitView> enemyViews = new List<BattleUnitView>();
     private BattleDeployment deployment; // 배치 중이 아니면 null
     private BattleUnit liftedUnit;       // 마우스로 들고 있는 유닛
-
-    // 보유 유닛 줄을 다 담는 윗선의 월드 높이
-    public float RosterTop { get { return rosterStart.y + rosterTopOffset; } }
+    private Vector2 rosterCenter;
+    private float rosterWidth = 6f;
+    private Vector3 placedFieldPosition; // 보유 유닛 줄을 맞춘 순간의 판 자리
 
     private void OnEnable()
     {
@@ -142,6 +135,43 @@ public class DeploymentFieldView : MonoBehaviour
         Refresh();
     }
 
+    // 받침대나 판이 움직였을 때만 보유 유닛 줄을 다시 세운다.
+    public void PlaceRoster(Vector2 worldCenter, float worldWidth)
+    {
+        if (worldCenter == rosterCenter && worldWidth == rosterWidth && transform.position == placedFieldPosition)
+        {
+            return;
+        }
+
+        rosterCenter = worldCenter;
+        rosterWidth = worldWidth;
+        placedFieldPosition = transform.position;
+        if (deployment == null)
+        {
+            return;
+        }
+
+        float spacing = GetRosterSpacing();
+        float scale = GetRosterScale(spacing);
+        int rosterIndex = 0;
+        for (int i = 0; i < deployment.Units.Count; i++)
+        {
+            BattleUnit unit = deployment.Units[i];
+            if (deployment.Grid.TryGetPosition(unit, out _))
+            {
+                continue;
+            }
+
+            if (unit != liftedUnit && TryGetView(unit, out BattleUnitView view))
+            {
+                view.transform.position = GetFootPosition(GetRosterPosition(rosterIndex, spacing));
+                view.transform.localScale = Vector3.one * scale;
+            }
+
+            rosterIndex++;
+        }
+    }
+
     private void ShowDeployment()
     {
         Clear();
@@ -181,7 +211,7 @@ public class DeploymentFieldView : MonoBehaviour
     {
         RemoveMissingAllies();
         float spacing = GetRosterSpacing();
-        float rosterScale = unitScale * Mathf.Min(1f, spacing / fullSizeSpacing);
+        float rosterScale = GetRosterScale(spacing);
         int rosterIndex = 0;
         for (int i = 0; i < deployment.Units.Count; i++)
         {
@@ -292,15 +322,25 @@ public class DeploymentFieldView : MonoBehaviour
         return null;
     }
 
+    private int GetWaitingCount()
+    {
+        return deployment.Units.Count - deployment.DeployedUnits.Count;
+    }
+
     private float GetRosterSpacing()
     {
-        int waitingCount = deployment.Units.Count - deployment.DeployedUnits.Count;
-        return Mathf.Min(rosterSpacing, rosterWidth / Mathf.Max(1, waitingCount - 1));
+        return Mathf.Min(rosterSpacing, rosterWidth / Mathf.Max(1, GetWaitingCount()));
+    }
+
+    private float GetRosterScale(float spacing)
+    {
+        return unitScale * Mathf.Min(1f, spacing / fullSizeSpacing);
     }
 
     private Vector3 GetRosterPosition(int index, float spacing)
     {
-        return new Vector3(rosterStart.x + index * spacing, rosterStart.y, 0f);
+        float fromCenter = index - (GetWaitingCount() - 1) * 0.5f;
+        return new Vector3(rosterCenter.x + fromCenter * spacing, rosterCenter.y, 0f);
     }
 
     private Vector3 GetFootPosition(Vector3 center)
