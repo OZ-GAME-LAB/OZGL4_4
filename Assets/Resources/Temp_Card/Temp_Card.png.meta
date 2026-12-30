@@ -148,7 +148,7 @@ TextureImporter:
       name: Temp_Card_1
       rect:
         serializedVersion: 2
-        x: 107
+        x: 108
         y: 480
         width: 107
         height: 160
@@ -170,7 +170,7 @@ TextureImporter:
       name: Temp_Card_2
       rect:
         serializedVersion: 2
-        x: 214
+        x: 215
         y: 480
         width: 107
         height: 160
@@ -192,7 +192,7 @@ TextureImporter:
       name: Temp_Card_3
       rect:
         serializedVersion: 2
-        x: 321
+        x: 322
         y: 480
         width: 107
         height: 160
@@ -214,7 +214,7 @@ TextureImporter:
       name: Temp_Card_4
       rect:
         serializedVersion: 2
-        x: 428
+        x: 430
         y: 480
         width: 107
         height: 160
@@ -236,7 +236,7 @@ TextureImporter:
       name: Temp_Card_5
       rect:
         serializedVersion: 2
-        x: 535
+        x: 538
         y: 480
         width: 107
         height: 160
@@ -258,7 +258,7 @@ TextureImporter:
       name: Temp_Card_6
       rect:
         serializedVersion: 2
-        x: 642
+        x: 644
         y: 480
         width: 107
         height: 160
@@ -280,7 +280,7 @@ TextureImporter:
       name: Temp_Card_7
       rect:
         serializedVersion: 2
-        x: 749
+        x: 752
         y: 480
         width: 107
         height: 160
@@ -302,7 +302,7 @@ TextureImporter:
       name: Temp_Card_8
       rect:
         serializedVersion: 2
-        x: 856
+        x: 860
         y: 480
         width: 107
         height: 160
@@ -324,7 +324,7 @@ TextureImporter:
       name: Temp_Card_9
       rect:
         serializedVersion: 2
-        x: 963
+        x: 967
         y: 480
         width: 107
         height: 160
@@ -346,7 +346,7 @@ TextureImporter:
       name: Temp_Card_10
       rect:
         serializedVersion: 2
-        x: 1070
+        x: 1074
         y: 480
         width: 107
         height: 160
@@ -368,7 +368,7 @@ TextureImporter:
       name: Temp_Card_11
       rect:
         serializedVersion: 2
-        x: 1177
+        x: 1181
         y: 480
         width: 107
         height: 160
@@ -390,7 +390,7 @@ TextureImporter:
       name: Temp_Card_12
       rect:
         serializedVersion: 2
-        x: 1284
+        x: 1289
         y: 480
         width: 107
         height: 160
@@ -412,7 +412,7 @@ TextureImporter:
       name: Temp_Card_13
       rect:
         serializedVersion: 2
-        x: 1391
+        x: 1397
         y: 480
         width: 107
         height: 160
@@ -456,7 +456,7 @@ TextureImporter:
       name: Temp_Card_15
       rect:
         serializedVersion: 2
-        x: 107
+        x: 108
         y: 320
         width: 107
         height: 160
@@ -478,7 +478,7 @@ TextureImporter:
       name: Temp_Card_16
       rect:
         serializedVersion: 2
-        x: 214
+        x: 215
         y: 320
         width: 107
         height: 160
@@ -500,7 +500,7 @@ TextureImporter:
       name: Temp_Card_17
       rect:
         serializedVersion: 2
-        x: 321
+        x: 322
         y: 320
         width: 107
         height: 160
@@ -522,7 +522,7 @@ TextureImporter:
       name: Temp_Card_18
       rect:
         serializedVersion: 2
-        x: 428
+        x: 430
         y: 320
         width: 107
         height: 160
@@ -544,7 +544,7 @@ TextureImporter:
       name: Temp_Card_19
       rect:
         serializedVersion: 2
-        x: 535
+        x: 538
         y: 320
         width: 107
         height: 160
@@ -566,7 +566,7 @@ TextureImporter:
       name: Temp_Card_20
       rect:
         serializedVersion: 2
-        x: 642
+        x: 644
         y: 320
         width: 107
         height: 160
@@ -588,7 +588,7 @@ TextureImporter:
       name: Temp_Card_21
       rect:
         serializedVersion: 2
-        x: 749
+        x: 752
         y: 320
         width: 107
         height: 160
@@ -610,7 +610,7 @@ TextureImporter:
       name: Temp_Card_22
       rect:
         serializedVersion: 2
-        x: 856
+        x: 860
         y: 320
         width: 107
         height: 160
@@ -632,7 +632,7 @@ TextureImporter:
       name: Temp_Card_23
       rect:
         serializedVersion: 2
-        x: 963
+        x: 967
         y: 320
         width: 107
         height: 160
@@ -654,7 +654,7 @@ TextureImporter:
       name: Temp_Card_24
       rect:
         serializedVersion: 2
-        x: 1070
+        x: 1074
         y: 320
         width: 107
         height: 160
@@ -676,7 +676,7 @@ TextureImporter:
       name: Temp_Card_25
       rect:
         serializedVersion: 2
-        x: 1177
+        x: 1181
         y: 320
         width: 107
         height: 160
@@ -698,7 +698,7 @@ TextureImporter:
       name: Temp_Card_26
       rect:
         serializedVersion: 2
-        x: 1284
+        x: 1289
         y: 320
         width: 107
         height: 160
@@ -720,7 +720,7 @@ TextureImporter:
       name: Temp_Card_27
       rect:
         serializedVersion: 2
-        x: 1391
+        x: 1397
         y: 320
         width: 107
         height: 160
@@ -764,7 +764,7 @@ TextureImporter:
       name: Temp_Card_29
       rect:
         serializedVersion: 2
-        x: 107
+        x: 108
         y: 160
         width: 107
         height: 160
@@ -786,7 +786,7 @@ TextureImporter:
       name: Temp_Card_30
       rect:
         serializedVersion: 2
-        x: 214
+        x: 215
         y: 160
         width: 107
         height: 160
@@ -808,7 +808,7 @@ TextureImporter:
       name: Temp_Card_31
       rect:
         serializedVersion: 2
-        x: 321
+        x: 322
         y: 160
         width: 107
         height: 160
@@ -830,7 +830,7 @@ TextureImporter:
       name: Temp_Card_32
       rect:
         serializedVersion: 2
-        x: 428
+        x: 430
         y: 160
         width: 107
         height: 160
@@ -852,7 +852,7 @@ TextureImporter:
       name: Temp_Card_33
       rect:
         serializedVersion: 2
-        x: 535
+        x: 538
         y: 160
         width: 107
         height: 160
@@ -874,7 +874,7 @@ TextureImporter:
       name: Temp_Card_34
       rect:
         serializedVersion: 2
-        x: 642
+        x: 644
         y: 160
         width: 107
         height: 160
@@ -896,7 +896,7 @@ TextureImporter:
       name: Temp_Card_35
       rect:
         serializedVersion: 2
-        x: 749
+        x: 752
         y: 160
         width: 107
         height: 160
@@ -918,7 +918,7 @@ TextureImporter:
       name: Temp_Card_36
       rect:
         serializedVersion: 2
-        x: 856
+        x: 860
         y: 160
         width: 107
         height: 160
@@ -940,7 +940,7 @@ TextureImporter:
       name: Temp_Card_37
       rect:
         serializedVersion: 2
-        x: 963
+        x: 967
         y: 160
         width: 107
         height: 160
@@ -962,7 +962,7 @@ TextureImporter:
       name: Temp_Card_38
       rect:
         serializedVersion: 2
-        x: 1070
+        x: 1074
         y: 160
         width: 107
         height: 160
@@ -984,7 +984,7 @@ TextureImporter:
       name: Temp_Card_39
       rect:
         serializedVersion: 2
-        x: 1177
+        x: 1181
         y: 160
         width: 107
         height: 160
@@ -1006,7 +1006,7 @@ TextureImporter:
       name: Temp_Card_40
       rect:
         serializedVersion: 2
-        x: 1284
+        x: 1289
         y: 160
         width: 107
         height: 160
@@ -1028,7 +1028,7 @@ TextureImporter:
       name: Temp_Card_41
       rect:
         serializedVersion: 2
-        x: 1391
+        x: 1397
         y: 160
         width: 107
         height: 160
@@ -1072,7 +1072,7 @@ TextureImporter:
       name: Temp_Card_43
       rect:
         serializedVersion: 2
-        x: 107
+        x: 108
         y: 0
         width: 107
         height: 160
@@ -1094,7 +1094,7 @@ TextureImporter:
       name: Temp_Card_44
       rect:
         serializedVersion: 2
-        x: 214
+        x: 215
         y: 0
         width: 107
         height: 160
@@ -1116,7 +1116,7 @@ TextureImporter:
       name: Temp_Card_45
       rect:
         serializedVersion: 2
-        x: 321
+        x: 322
         y: 0
         width: 107
         height: 160
@@ -1138,7 +1138,7 @@ TextureImporter:
       name: Temp_Card_46
       rect:
         serializedVersion: 2
-        x: 428
+        x: 430
         y: 0
         width: 107
         height: 160
@@ -1160,7 +1160,7 @@ TextureImporter:
       name: Temp_Card_47
       rect:
         serializedVersion: 2
-        x: 535
+        x: 538
         y: 0
         width: 107
         height: 160
@@ -1182,7 +1182,7 @@ TextureImporter:
       name: Temp_Card_48
       rect:
         serializedVersion: 2
-        x: 642
+        x: 644
         y: 0
         width: 107
         height: 160
@@ -1204,7 +1204,7 @@ TextureImporter:
       name: Temp_Card_49
       rect:
         serializedVersion: 2
-        x: 749
+        x: 752
         y: 0
         width: 107
         height: 160
@@ -1226,7 +1226,7 @@ TextureImporter:
       name: Temp_Card_50
       rect:
         serializedVersion: 2
-        x: 856
+        x: 860
         y: 0
         width: 107
         height: 160
@@ -1248,7 +1248,7 @@ TextureImporter:
       name: Temp_Card_51
       rect:
         serializedVersion: 2
-        x: 963
+        x: 967
         y: 0
         width: 107
         height: 160
@@ -1270,7 +1270,7 @@ TextureImporter:
       name: Temp_Card_52
       rect:
         serializedVersion: 2
-        x: 1070
+        x: 1074
         y: 0
         width: 107
         height: 160
@@ -1292,7 +1292,7 @@ TextureImporter:
       name: Temp_Card_53
       rect:
         serializedVersion: 2
-        x: 1177
+        x: 1181
         y: 0
         width: 107
         height: 160
@@ -1314,7 +1314,7 @@ TextureImporter:
       name: Temp_Card_54
       rect:
         serializedVersion: 2
-        x: 1284
+        x: 1289
         y: 0
         width: 107
         height: 160
@@ -1336,7 +1336,7 @@ TextureImporter:
       name: Temp_Card_55
       rect:
         serializedVersion: 2
-        x: 1391
+        x: 1397
         y: 0
         width: 107
         height: 160

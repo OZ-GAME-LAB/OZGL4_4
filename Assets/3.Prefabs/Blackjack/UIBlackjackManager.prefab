@@ -623,6 +623,7 @@ GameObject:
   - component: {fileID: 3642900794282161309}
   - component: {fileID: 1755902473543157314}
   - component: {fileID: 6412864374631586930}
+  - component: {fileID: 3937632863222352865}
   m_Layer: 5
   m_Name: Btn_Start
   m_TagString: Untagged
@@ -744,6 +745,19 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &3937632863222352865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1574246890119528090}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fe89930dd2c50543b24c03b3cc3448e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIHoverEffector
+  hoverScale: 1.09
 --- !u!1 &2169610280762955218
 GameObject:
   m_ObjectHideFlags: 0
@@ -1059,6 +1073,7 @@ GameObject:
   - component: {fileID: 6959570916061343168}
   - component: {fileID: 3876243239588018069}
   - component: {fileID: 2602778470643041172}
+  - component: {fileID: 143071303451837322}
   m_Layer: 5
   m_Name: Btn_Stand
   m_TagString: Untagged
@@ -1180,6 +1195,19 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &143071303451837322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3125644377011396940}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fe89930dd2c50543b24c03b3cc3448e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIHoverEffector
+  hoverScale: 1.09
 --- !u!1 &3288193108406299595
 GameObject:
   m_ObjectHideFlags: 0
@@ -1192,6 +1220,7 @@ GameObject:
   - component: {fileID: 7020582275593899575}
   - component: {fileID: 5421534452174169694}
   - component: {fileID: 499538774537264386}
+  - component: {fileID: 707177638878021576}
   m_Layer: 5
   m_Name: Btn_Bet10
   m_TagString: Untagged
@@ -1313,6 +1342,19 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &707177638878021576
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3288193108406299595}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fe89930dd2c50543b24c03b3cc3448e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIHoverEffector
+  hoverScale: 1.09
 --- !u!1 &4185676846031441196
 GameObject:
   m_ObjectHideFlags: 0
@@ -1948,6 +1990,7 @@ GameObject:
   - component: {fileID: 6431167337849735598}
   - component: {fileID: 1397962467906555786}
   - component: {fileID: 7870996240449092816}
+  - component: {fileID: 6533055628032490935}
   m_Layer: 5
   m_Name: Btn_Confirm
   m_TagString: Untagged
@@ -2069,6 +2112,19 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &6533055628032490935
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5187499891406451916}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fe89930dd2c50543b24c03b3cc3448e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIHoverEffector
+  hoverScale: 1.09
 --- !u!1 &6388701522820299517
 GameObject:
   m_ObjectHideFlags: 0
@@ -2156,6 +2212,7 @@ GameObject:
   - component: {fileID: 8519785229362480376}
   - component: {fileID: 8726065921984211334}
   - component: {fileID: 4248626983363171993}
+  - component: {fileID: 1056160900379921173}
   m_Layer: 5
   m_Name: Btn_DecreaseBet10
   m_TagString: Untagged
@@ -2277,6 +2334,19 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &1056160900379921173
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6392131869105055897}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fe89930dd2c50543b24c03b3cc3448e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIHoverEffector
+  hoverScale: 1.09
 --- !u!1 &7203928229885118243
 GameObject:
   m_ObjectHideFlags: 0
@@ -2370,6 +2440,7 @@ GameObject:
   - component: {fileID: 2566218301541789096}
   - component: {fileID: 3933876702833437965}
   - component: {fileID: 975942690888335040}
+  - component: {fileID: 5424385756510827909}
   m_Layer: 5
   m_Name: Btn_Hit
   m_TagString: Untagged
@@ -2491,6 +2562,19 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &5424385756510827909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7405722937310736593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fe89930dd2c50543b24c03b3cc3448e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIHoverEffector
+  hoverScale: 1.09
 --- !u!1 &7545458479790528658
 GameObject:
   m_ObjectHideFlags: 0
