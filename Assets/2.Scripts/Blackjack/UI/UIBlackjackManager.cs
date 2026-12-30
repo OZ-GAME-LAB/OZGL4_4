@@ -31,6 +31,11 @@ public class UIBlackjackManager : MonoBehaviour
     [Header("카드 원본 이미지")]
     [SerializeField] private List<Sprite> cardImages;
 
+    [Header("파티클 출현 범위")]
+    [SerializeField] private int particleX = 4;
+    [SerializeField] private int particleY = 2;
+    
+
     private void Awake()
     {
        
@@ -93,11 +98,14 @@ public class UIBlackjackManager : MonoBehaviour
                 break;
             case BlackjackState.Result:
                 resultPanel.gameObject.SetActive(true);
+                HandleParticlesOnResult();
                 break;
             default:
                 break;
         }
     }
+
+
 
 
     //모든 패널들을 켜두거나 끌 메서드
@@ -107,6 +115,39 @@ public class UIBlackjackManager : MonoBehaviour
         playerTurnPanel.gameObject.SetActive(toggle);
         resultPanel.gameObject.SetActive(toggle);
 
+    }
+
+    private void HandleParticlesOnResult()
+    {
+        BlackjackResult result = BlackjackManager.Instance.CurrentResult;
+
+        if(ResultEffector.Instance == null)
+        {
+            Debug.Log("[UIBlackjackManager] : ResultEffector가 없습니다.");
+            return;
+        }
+
+
+        if (result == BlackjackResult.PlayerWin || result == BlackjackResult.PSpecialWin)
+        {
+            for (int i = 0; i <= BlackjackManager.Instance.BettingGold; i += 5)
+            {
+                int rand1 = Random.Range(-particleX, particleX+1);
+                int rand2 = Random.Range(-particleY, particleY+3);
+
+                ResultEffector.Instance.PlayBlackjackWinParticle(new Vector3(rand1, rand2, 0));
+            }
+        }
+        else if (result == BlackjackResult.DealerWin || result == BlackjackResult.DSpecialWin)
+        {
+            for (int i = 0; i <= BlackjackManager.Instance.BettingGold; i += 5)
+            {
+                int rand1 = Random.Range(-particleX, particleX+1);
+                int rand2 = Random.Range(-particleY, particleY+3);
+
+                ResultEffector.Instance.PlayBlackjackLoseParticle(new Vector3(rand1, rand2, 0));
+            }
+        }
     }
 
 
