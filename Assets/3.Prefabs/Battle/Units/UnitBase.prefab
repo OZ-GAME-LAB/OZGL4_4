@@ -3503,6 +3503,7 @@ MonoBehaviour:
   animator: {fileID: 5862140607902725209}
   body: {fileID: 4918872590576879254}
   artFacesRight: 0
+  shadow: {fileID: 1358936872012340783}
 --- !u!1 &6955853441569151461
 GameObject:
   m_ObjectHideFlags: 0

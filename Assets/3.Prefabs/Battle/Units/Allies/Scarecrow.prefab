@@ -534,3 +534,4 @@ MonoBehaviour:
   animator: {fileID: 3088852170726792894}
   body: {fileID: 4885420845817824861}
   artFacesRight: 1
+  shadow: {fileID: 1210625619681646740}

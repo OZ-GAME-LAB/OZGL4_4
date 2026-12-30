@@ -153,6 +153,8 @@ MonoBehaviour:
   canvas: {fileID: 7540733072640465584}
   fill: {fileID: 2060889267506817121}
   offset: {x: 0, y: 0.38}
+  fillingColor: {r: 0.8, g: 0.45, b: 1, a: 1}
+  readyColor: {r: 1, g: 0.85, b: 0.3, a: 1}
 --- !u!1 &1837180040993657965
 GameObject:
   m_ObjectHideFlags: 0
@@ -215,6 +217,7 @@ MonoBehaviour:
   clickSize: {x: 1.44, y: 1.44}
   selectableColor: {r: 1, g: 0.9411765, b: 0.47058824, a: 1}
   affectedColor: {r: 1, g: 0.47058824, b: 0.19607843, a: 1}
+  turnColor: {r: 0.6, g: 1, b: 0.65, a: 1}
 --- !u!1 &3997526317663256807
 GameObject:
   m_ObjectHideFlags: 0
@@ -363,6 +366,7 @@ MonoBehaviour:
   clickSize: {x: 1.44, y: 1.44}
   selectableColor: {r: 1, g: 0.9411765, b: 0.47058824, a: 1}
   affectedColor: {r: 1, g: 0.47058824, b: 0.19607843, a: 1}
+  turnColor: {r: 1, g: 0.5, b: 0.42, a: 1}
 --- !u!1 &4547196083106992299
 GameObject:
   m_ObjectHideFlags: 0
@@ -525,6 +529,7 @@ GameObject:
   - component: {fileID: 5464120363882164162}
   - component: {fileID: 3809822143483150231}
   - component: {fileID: 1574354308721808106}
+  - component: {fileID: 6309164512830628171}
   m_Layer: 0
   m_Name: BattleField
   m_TagString: Untagged
@@ -564,8 +569,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BattleActionDirector
   hitSheet: {fileID: 11400000, guid: 824fb7b6307d84745b3b898d293ce798, type: 2}
+  criticalSheet: {fileID: 11400000, guid: 57bef75b3e7e0b4449e7b1277044e713, type: 2}
+  allyDefeatSheet: {fileID: 11400000, guid: 689fd00fc8b4d1e4db989a43b9c4590a, type: 2}
+  enemyDefeatSheet: {fileID: 11400000, guid: 65d935df62fe0074b919880198268149, type: 2}
   fxTable: {fileID: 11400000, guid: 2a12f0b0316c9a04684c1670aeded4d9, type: 2}
   numberPrefab: {fileID: 1801320936418409281, guid: faefbdd273665bf4ab64c15afd4a5074, type: 3}
+  flashMaterial: {fileID: 2100000, guid: 94d9ee5894cfbe440928cd97eb0ca9e3, type: 2}
+  flashSeconds: 0.09
+  criticalStopSeconds: 0.06
+  cameraShake: {fileID: 6309164512830628171}
+  criticalShakeStrength: 0.13
 --- !u!114 &2082827681067331941
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -585,6 +598,9 @@ MonoBehaviour:
   statusPrefab: {fileID: 2226442403843283743, guid: 7e0ae4848f4a4c647982058740f82eba, type: 3}
   footOffset: {x: 0, y: -0.27}
   unitScale: 0.9
+  roundIntro:
+    textSeconds: 0.8
+    effectSeconds: 0.4
 --- !u!114 &4376457836868784327
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -639,6 +655,7 @@ MonoBehaviour:
   rosterWidth: 6
   rosterSpacing: 1.2
   fullSizeSpacing: 1.05
+  rosterTopOffset: 0.6
 --- !u!114 &1574354308721808106
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -658,6 +675,20 @@ MonoBehaviour:
   absorbDelay: 0.3
   absorbFillTime: 0.7
   absorbCard: {fileID: 1727178766764104120}
+--- !u!114 &6309164512830628171
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7109096443695355814}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07804c1f86465c34cb006a4271db31d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BattleCameraShake
+  controller: {fileID: 4376457836868784327}
+  shakeSeconds: 0.35
 --- !u!1 &8961314729952321623
 GameObject:
   m_ObjectHideFlags: 0
