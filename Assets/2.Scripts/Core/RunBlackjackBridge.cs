@@ -130,7 +130,15 @@ public sealed class RunBlackjackBridge : IDisposable
             _ => 0
         };
         summonCards = CreateSummonCards();
-        if (!game.TryResolveBlackjack(roundId, result.Value) || !game.State.HasPendingAceConversion) return;
+        BlackjackWinType winType = result.Value switch
+        {
+            GameManager.BlackjackResult.Draw => BlackjackWinType.None,
+            _ when IsNaturalBlackjackWin || IsDealerNaturalBlackjackWin => BlackjackWinType.NaturalBlackjack,
+            _ when IsPlayerCharlieWin || IsDealerCharlieWin => BlackjackWinType.FiveCardCharlie,
+            _ => BlackjackWinType.Regular
+        };
+        var resolution = new BlackjackResolution(result.Value, winType, resolvedPlayerTotal, resolvedPlayerCards.Length);
+        if (!game.TryResolveBlackjack(roundId, resolution) || !game.State.HasPendingAceConversion) return;
 
         RunState run = game.State;
         CardInstance[] hand = resolvedPlayerCards.Select(card => originalCards[card]).ToArray();
