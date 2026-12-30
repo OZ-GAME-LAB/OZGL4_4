@@ -46,13 +46,13 @@ namespace BlackjackRoguelike.Relics
             Action<string> onDestroyed = null) =>
             RecordResult(roundId, QuestRelicGoal.RoundVictory, won, ownedRelics, onDestroyed);
 
-        // 무승부는 null로 전달한다.
+        // 무승부는 null로 전달한다. 승리 유형을 모르는 판은 특수 승리 조건에 포함하지 않는다.
         public bool RecordBlackjackResult(Guid roundId, bool? won, IList<RelicDataSO> ownedRelics,
-            Action<string> onDestroyed = null) =>
-            RecordResult(roundId, QuestRelicGoal.BlackjackVictory, won, ownedRelics, onDestroyed);
+            Action<string> onDestroyed = null, BlackjackWinType? winType = null) =>
+            RecordResult(roundId, QuestRelicGoal.BlackjackVictory, won, ownedRelics, onDestroyed, winType);
 
         private bool RecordResult(Guid roundId, QuestRelicGoal goal, bool? won, IList<RelicDataSO> ownedRelics,
-            Action<string> onDestroyed)
+            Action<string> onDestroyed, BlackjackWinType? winType = null)
         {
             if (ownedRelics == null)
                 throw new ArgumentNullException(nameof(ownedRelics));
@@ -76,6 +76,10 @@ namespace BlackjackRoguelike.Relics
                     }
                     continue;
                 }
+
+                if (goal == QuestRelicGoal.BlackjackVictory && quest.RequiredWinType != BlackjackWinType.None
+                    && quest.RequiredWinType != winType)
+                    continue;
 
                 int wins = GetProgress(relic);
                 if (wins < quest.RequiredWins)
