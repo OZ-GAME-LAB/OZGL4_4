@@ -9,6 +9,7 @@ public class BattleFieldView : MonoBehaviour
     [SerializeField] private BattleGridView allyGrid;
     [SerializeField] private BattleGridView enemyGrid;
     [SerializeField] private BattleActionDirector director;
+    [SerializeField] private UnitPointer pointer;
     [Tooltip("발밑·머리 위 표시")]
     [SerializeField] private UnitStatusView statusPrefab;
     [Tooltip("칸 가운데에서 발까지")]
@@ -33,6 +34,8 @@ public class BattleFieldView : MonoBehaviour
 
     // 화면에 차례로 표시된 유닛. 연출이 끝난 뒤에 바뀌므로 규칙의 차례보다 늦다. 라운드 시작 연출 중에는 null
     public BattleUnit ShownTurnUnit { get { return markedUnit; } }
+
+    public UnitPointer Pointer { get { return pointer; } }
 
     private bool NeedsRoundIntro { get { return flow != null && !flow.IsFinished && flow.Round != introducedRound; } }
 
@@ -61,7 +64,7 @@ public class BattleFieldView : MonoBehaviour
     {
         if (!HasAllReferences())
         {
-            Debug.LogError("BattleManager·판·연출 지휘 중에 빠진 것이 있어 전투 화면을 띄우지 않음", this);
+            Debug.LogError("BattleManager·판·연출 지휘·유닛 가리키기 중에 빠진 것이 있어 전투 화면을 띄우지 않음", this);
             return;
         }
 
@@ -140,6 +143,12 @@ public class BattleFieldView : MonoBehaviour
 
         view = null;
         return false;
+    }
+
+    public bool TryGetCell(BattleUnit unit, out GridPosition cell)
+    {
+        cell = default;
+        return flow != null && flow.TryGetPosition(unit, out cell);
     }
 
     public void HideExpectedDamage()
@@ -403,6 +412,6 @@ public class BattleFieldView : MonoBehaviour
     private bool HasAllReferences()
     {
         bool hasGrids = allyGrid != null && enemyGrid != null;
-        return battle != null && hasGrids && director != null;
+        return battle != null && hasGrids && director != null && pointer != null;
     }
 }

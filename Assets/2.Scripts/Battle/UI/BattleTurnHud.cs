@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -29,9 +30,16 @@ public class BattleTurnHud : MonoBehaviour
     [Min(0f)]
     [SerializeField] private float resultDelay = 0.8f;
 
+    private BattleUnit[] shownUnits; // 칸마다 띄운 유닛. 빈 칸은 null
+    private TurnOrderSlot hoveredSlot;
     private bool isSubscribed;
     private bool isResultWaiting;
     private float resultLeft;
+
+    private void Awake()
+    {
+        shownUnits = new BattleUnit[slots.Length];
+    }
 
     private void OnEnable()
     {
@@ -48,6 +56,13 @@ public class BattleTurnHud : MonoBehaviour
         fieldView.RoundIntroEnded += HideRoundIntro;
         battle.BattleStarted += HideAll;
         battle.BattleCleared += HideAll;
+        fieldView.Pointer.Changed += RefreshPointed;
+        for (int i = 0; i < slots.Length; i++)
+        {
+            slots[i].PointerEntered += OnSlotEntered;
+            slots[i].PointerExited += OnSlotExited;
+        }
+
         if (battle.Flow != null && !fieldView.IsBusy)
         {
             Refresh();
@@ -67,6 +82,14 @@ public class BattleTurnHud : MonoBehaviour
         fieldView.RoundIntroEnded -= HideRoundIntro;
         battle.BattleStarted -= HideAll;
         battle.BattleCleared -= HideAll;
+        fieldView.Pointer.Changed -= RefreshPointed;
+        for (int i = 0; i < slots.Length; i++)
+        {
+            slots[i].PointerEntered -= OnSlotEntered;
+            slots[i].PointerExited -= OnSlotExited;
+        }
+
+        HoverSlot(null);
     }
 
     private void Update()
@@ -113,21 +136,22 @@ public class BattleTurnHud : MonoBehaviour
     {
         HideRoundIntro();
         isResultWaiting = false;
-        orderPanel.SetActive(false);
+        HideOrder();
         resultPanel.SetActive(false);
     }
 
     private void Refresh()
     {
         BattleFlow flow = battle.Flow;
-        orderPanel.SetActive(!flow.IsFinished);
         resultPanel.SetActive(flow.IsFinished);
         if (flow.IsFinished)
         {
+            HideOrder();
             ShowResult(flow.Result);
             return;
         }
 
+        orderPanel.SetActive(true);
         roundLabel.SetText("ROUND {0}", flow.Round);
         ShowOrder(flow.Order, flow.CurrentUnit);
     }
@@ -151,7 +175,13 @@ public class BattleTurnHud : MonoBehaviour
         {
             if (i >= order.Count)
             {
+                shownUnits[i] = null;
                 slots[i].Hide();
+                if (slots[i] == hoveredSlot)
+                {
+                    hoveredSlot = null; // 꺼진 칸에는 마우스가 나갔다는 알림이 오지 않는다.
+                }
+
                 continue;
             }
 
@@ -162,7 +192,52 @@ public class BattleTurnHud : MonoBehaviour
                 isDone = false;
             }
 
+            shownUnits[i] = unit;
             slots[i].Show(GetPortrait(unit), unit.Team, isCurrent, isDone);
+        }
+
+        HoverSlot(hoveredSlot); // 마우스가 그대로여도 그 칸의 유닛이 바뀌었을 수 있다.
+        RefreshPointed();
+    }
+
+    private void HideOrder()
+    {
+        orderPanel.SetActive(false);
+        HoverSlot(null); // 꺼진 칸에는 마우스가 나갔다는 알림이 오지 않는다.
+    }
+
+    private void OnSlotEntered(TurnOrderSlot slot)
+    {
+        HoverSlot(slot);
+    }
+
+    private void OnSlotExited(TurnOrderSlot slot)
+    {
+        // 옆 칸에 들어간 알림이 먼저 왔으면 그 칸을 그대로 둔다.
+        if (slot == hoveredSlot)
+        {
+            HoverSlot(null);
+        }
+    }
+
+    private void HoverSlot(TurnOrderSlot slot)
+    {
+        hoveredSlot = slot;
+        if (fieldView == null || fieldView.Pointer == null)
+        {
+            return; // 씬이 닫힐 때는 전장 화면이 먼저 사라질 수 있다.
+        }
+
+        int index = slot == null ? -1 : Array.IndexOf(slots, slot);
+        fieldView.Pointer.PointFromOrder(index < 0 ? null : shownUnits[index]);
+    }
+
+    private void RefreshPointed()
+    {
+        BattleUnit pointed = fieldView.Pointer.Unit;
+        for (int i = 0; i < slots.Length; i++)
+        {
+            slots[i].SetPointed(pointed != null && shownUnits[i] == pointed);
         }
     }
 

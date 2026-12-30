@@ -34,11 +34,17 @@ public class UnitStatHud : MonoBehaviour
         {
             panel.Hide();
         }
+
+        if (fieldView != null && fieldView.Pointer != null)
+        {
+            fieldView.Pointer.PointFromField(null);
+        }
     }
 
     private void Update()
     {
         UpdateDetails();
+        fieldView.Pointer.PointFromField(FindHoveredUnit());
         BattleUnitView target = FindTarget();
         if (target == null)
         {
@@ -53,7 +59,7 @@ public class UnitStatHud : MonoBehaviour
         }
     }
 
-    // 마우스를 올린 유닛이 먼저고, 없으면 차례인 아군
+    // 마우스로 가리킨 유닛이 먼저고, 없으면 차례인 아군
     private BattleUnitView FindTarget()
     {
         if (tooltip.IsShown)
@@ -61,10 +67,10 @@ public class UnitStatHud : MonoBehaviour
             return null;
         }
 
-        BattleUnitView hovered = FindHoveredView();
-        if (hovered != null)
+        BattleUnit pointed = fieldView.Pointer.Unit;
+        if (pointed != null && fieldView.TryGetView(pointed, out BattleUnitView pointedView))
         {
-            return hovered;
+            return pointedView;
         }
 
         BattleUnit turnUnit = fieldView.ShownTurnUnit;
@@ -108,7 +114,7 @@ public class UnitStatHud : MonoBehaviour
         panel.Show(view, battle.GetEnglishName(unit));
     }
 
-    private BattleUnitView FindHoveredView()
+    private BattleUnit FindHoveredUnit()
     {
         Mouse mouse = Mouse.current;
         if (mouse == null)
@@ -117,6 +123,6 @@ public class UnitStatHud : MonoBehaviour
         }
 
         Vector2 worldPoint = worldCamera.ScreenToWorldPoint(mouse.position.ReadValue());
-        return fieldView.TryGetViewAt(worldPoint, out BattleUnitView view) ? view : null;
+        return fieldView.TryGetViewAt(worldPoint, out BattleUnitView view) ? view.Unit : null;
     }
 }

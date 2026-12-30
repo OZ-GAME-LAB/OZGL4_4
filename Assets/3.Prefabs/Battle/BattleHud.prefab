@@ -1031,7 +1031,7 @@ CanvasGroup:
   m_Enabled: 1
   m_Alpha: 1
   m_Interactable: 0
-  m_BlocksRaycasts: 0
+  m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
 --- !u!114 &1992869307222351370
 MonoBehaviour:
@@ -1052,6 +1052,8 @@ MonoBehaviour:
   currentMark: {fileID: 3659312553941637757}
   group: {fileID: 1798583297830484316}
   doneAlpha: 0.4
+  pointedScale: 1.2
+  pointedColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &272544713979552207
 GameObject:
   m_ObjectHideFlags: 0
@@ -1186,7 +1188,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.47058824, g: 0.5882353, b: 0.74509805, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -1254,7 +1256,7 @@ CanvasGroup:
   m_Enabled: 1
   m_Alpha: 1
   m_Interactable: 0
-  m_BlocksRaycasts: 0
+  m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
 --- !u!114 &7590949249405262102
 MonoBehaviour:
@@ -1275,6 +1277,8 @@ MonoBehaviour:
   currentMark: {fileID: 6916040834325409228}
   group: {fileID: 1647456351450979545}
   doneAlpha: 0.4
+  pointedScale: 1.2
+  pointedColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &315967400822565714
 GameObject:
   m_ObjectHideFlags: 0
@@ -1738,7 +1742,7 @@ CanvasGroup:
   m_Enabled: 1
   m_Alpha: 1
   m_Interactable: 0
-  m_BlocksRaycasts: 0
+  m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
 --- !u!114 &484933306290590706
 MonoBehaviour:
@@ -1759,6 +1763,8 @@ MonoBehaviour:
   currentMark: {fileID: 1438418948470206995}
   group: {fileID: 2899710379865484183}
   doneAlpha: 0.4
+  pointedScale: 1.2
+  pointedColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &337516735652165218
 GameObject:
   m_ObjectHideFlags: 0
@@ -3445,7 +3451,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.47058824, g: 0.5882353, b: 0.74509805, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -3513,7 +3519,7 @@ CanvasGroup:
   m_Enabled: 1
   m_Alpha: 1
   m_Interactable: 0
-  m_BlocksRaycasts: 0
+  m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
 --- !u!114 &7196480765616612881
 MonoBehaviour:
@@ -3534,6 +3540,8 @@ MonoBehaviour:
   currentMark: {fileID: 6609573717363354361}
   group: {fileID: 2929608497206540400}
   doneAlpha: 0.4
+  pointedScale: 1.2
+  pointedColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &747892999352529820
 GameObject:
   m_ObjectHideFlags: 0
@@ -4334,7 +4342,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.47058824, g: 0.5882353, b: 0.74509805, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -6534,7 +6542,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.47058824, g: 0.5882353, b: 0.74509805, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -8543,7 +8551,7 @@ CanvasGroup:
   m_Enabled: 1
   m_Alpha: 1
   m_Interactable: 0
-  m_BlocksRaycasts: 0
+  m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
 --- !u!114 &30219193124187571
 MonoBehaviour:
@@ -8564,6 +8572,8 @@ MonoBehaviour:
   currentMark: {fileID: 9041297625147417295}
   group: {fileID: 8233723609418009805}
   doneAlpha: 0.4
+  pointedScale: 1.2
+  pointedColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &1974000799838967499
 GameObject:
   m_ObjectHideFlags: 0
@@ -10454,7 +10464,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.47058824, g: 0.5882353, b: 0.74509805, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -13257,7 +13267,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.47058824, g: 0.5882353, b: 0.74509805, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -18369,7 +18379,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.47058824, g: 0.5882353, b: 0.74509805, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -19031,7 +19041,7 @@ CanvasGroup:
   m_Enabled: 1
   m_Alpha: 1
   m_Interactable: 0
-  m_BlocksRaycasts: 0
+  m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
 --- !u!114 &5553984802553057948
 MonoBehaviour:
@@ -19052,6 +19062,8 @@ MonoBehaviour:
   currentMark: {fileID: 8896980592939842746}
   group: {fileID: 712645589080861313}
   doneAlpha: 0.4
+  pointedScale: 1.2
+  pointedColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &4907375391329036904
 GameObject:
   m_ObjectHideFlags: 0
@@ -21103,7 +21115,7 @@ CanvasGroup:
   m_Enabled: 1
   m_Alpha: 1
   m_Interactable: 0
-  m_BlocksRaycasts: 0
+  m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
 --- !u!114 &2894898935423178056
 MonoBehaviour:
@@ -21124,6 +21136,8 @@ MonoBehaviour:
   currentMark: {fileID: 5702740353394334109}
   group: {fileID: 312762688253673229}
   doneAlpha: 0.4
+  pointedScale: 1.2
+  pointedColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &5474855834134066279
 GameObject:
   m_ObjectHideFlags: 0
@@ -23035,7 +23049,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.47058824, g: 0.5882353, b: 0.74509805, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -23103,7 +23117,7 @@ CanvasGroup:
   m_Enabled: 1
   m_Alpha: 1
   m_Interactable: 0
-  m_BlocksRaycasts: 0
+  m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
 --- !u!114 &5879547188822197392
 MonoBehaviour:
@@ -23124,6 +23138,8 @@ MonoBehaviour:
   currentMark: {fileID: 752563316635565921}
   group: {fileID: 3858540190193427389}
   doneAlpha: 0.4
+  pointedScale: 1.2
+  pointedColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &5832640234295684177
 GameObject:
   m_ObjectHideFlags: 0
@@ -24189,7 +24205,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.47058824, g: 0.5882353, b: 0.74509805, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -24401,7 +24417,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.47058824, g: 0.5882353, b: 0.74509805, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -26376,7 +26392,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.47058824, g: 0.5882353, b: 0.74509805, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -27237,7 +27253,7 @@ CanvasGroup:
   m_Enabled: 1
   m_Alpha: 1
   m_Interactable: 0
-  m_BlocksRaycasts: 0
+  m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
 --- !u!114 &6456925959689498298
 MonoBehaviour:
@@ -27258,6 +27274,8 @@ MonoBehaviour:
   currentMark: {fileID: 8627726538834300942}
   group: {fileID: 1385842736201963036}
   doneAlpha: 0.4
+  pointedScale: 1.2
+  pointedColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &6995261849886110171
 GameObject:
   m_ObjectHideFlags: 0
@@ -29957,7 +29975,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.47058824, g: 0.5882353, b: 0.74509805, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -31291,7 +31309,7 @@ CanvasGroup:
   m_Enabled: 1
   m_Alpha: 1
   m_Interactable: 0
-  m_BlocksRaycasts: 0
+  m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
 --- !u!114 &9001177219245198469
 MonoBehaviour:
@@ -31312,6 +31330,8 @@ MonoBehaviour:
   currentMark: {fileID: 3985738486497132723}
   group: {fileID: 1825905363756651821}
   doneAlpha: 0.4
+  pointedScale: 1.2
+  pointedColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &7981749367792936853
 GameObject:
   m_ObjectHideFlags: 0
@@ -34166,7 +34186,7 @@ CanvasGroup:
   m_Enabled: 1
   m_Alpha: 1
   m_Interactable: 0
-  m_BlocksRaycasts: 0
+  m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
 --- !u!114 &7918980295633815281
 MonoBehaviour:
@@ -34187,6 +34207,8 @@ MonoBehaviour:
   currentMark: {fileID: 5131129051409918172}
   group: {fileID: 2640906937608034405}
   doneAlpha: 0.4
+  pointedScale: 1.2
+  pointedColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &8752429727470558882
 GameObject:
   m_ObjectHideFlags: 0
@@ -34239,7 +34261,7 @@ CanvasGroup:
   m_Enabled: 1
   m_Alpha: 1
   m_Interactable: 0
-  m_BlocksRaycasts: 0
+  m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
 --- !u!114 &4606649918435802423
 MonoBehaviour:
@@ -34260,6 +34282,8 @@ MonoBehaviour:
   currentMark: {fileID: 2921811073874321371}
   group: {fileID: 2995786153232311996}
   doneAlpha: 0.4
+  pointedScale: 1.2
+  pointedColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &8801607937642006054
 GameObject:
   m_ObjectHideFlags: 0

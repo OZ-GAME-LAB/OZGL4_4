@@ -218,6 +218,7 @@ MonoBehaviour:
   selectableColor: {r: 1, g: 0.9411765, b: 0.47058824, a: 1}
   affectedColor: {r: 1, g: 0.47058824, b: 0.19607843, a: 1}
   turnColor: {r: 0.6, g: 1, b: 0.65, a: 1}
+  pointedColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &3997526317663256807
 GameObject:
   m_ObjectHideFlags: 0
@@ -367,6 +368,7 @@ MonoBehaviour:
   selectableColor: {r: 1, g: 0.9411765, b: 0.47058824, a: 1}
   affectedColor: {r: 1, g: 0.47058824, b: 0.19607843, a: 1}
   turnColor: {r: 1, g: 0.5, b: 0.42, a: 1}
+  pointedColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &4547196083106992299
 GameObject:
   m_ObjectHideFlags: 0
@@ -531,6 +533,7 @@ GameObject:
   - component: {fileID: 1574354308721808106}
   - component: {fileID: 6309164512830628171}
   - component: {fileID: 1555538994392396213}
+  - component: {fileID: 6588270952241920675}
   m_Layer: 0
   m_Name: BattleField
   m_TagString: Untagged
@@ -596,6 +599,7 @@ MonoBehaviour:
   allyGrid: {fileID: 7636319405967603556}
   enemyGrid: {fileID: 5356877418586379646}
   director: {fileID: 1533819680084916409}
+  pointer: {fileID: 6588270952241920675}
   statusPrefab: {fileID: 2226442403843283743, guid: 7e0ae4848f4a4c647982058740f82eba, type: 3}
   footOffset: {x: 0, y: -0.27}
   unitScale: 0.9
@@ -703,6 +707,21 @@ MonoBehaviour:
   allyGrid: {fileID: 7636319405967603556}
   enemyGrid: {fileID: 5356877418586379646}
   deploymentView: {fileID: 3809822143483150231}
+--- !u!114 &6588270952241920675
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7109096443695355814}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 754423c1432e45330821c6b525c063e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitPointer
+  fieldView: {fileID: 2082827681067331941}
+  allyGrid: {fileID: 7636319405967603556}
+  enemyGrid: {fileID: 5356877418586379646}
 --- !u!1 &8961314729952321623
 GameObject:
   m_ObjectHideFlags: 0

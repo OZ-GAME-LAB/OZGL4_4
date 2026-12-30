@@ -18,20 +18,25 @@ public class BattleGridView : MonoBehaviour
     [Tooltip("지금 차례인 유닛이 선 칸")]
     [SerializeField] private Color turnColor = new Color(0.55f, 1f, 0.6f);
 
+    [Header("가리키기")]
+    [Tooltip("마우스로 가리킨 유닛이 선 칸")]
+    [SerializeField] private Color pointedColor = Color.white;
+
     private SpriteRenderer[] frontRenderers;
     private SpriteRenderer[] backRenderers;
     private Color normalColor;
     private readonly BattleCellMark[] marks = new BattleCellMark[BattleGrid.LineCount * BattleGrid.LaneCount];
     private bool hasTurnCell;
     private GridPosition turnCell;
+    private bool hasPointedCell;
+    private GridPosition pointedCell;
 
     public BattleTeam Team { get { return team; } }
 
     public Vector3 GetCellPosition(GridPosition position)
     {
-        if (!BattleGrid.IsInside(position))
+        if (!CheckInside(position))
         {
-            Debug.LogError($"판 밖의 칸: {team} {position}", this);
             return transform.position;
         }
 
@@ -46,9 +51,8 @@ public class BattleGridView : MonoBehaviour
 
     public void SetMark(GridPosition position, BattleCellMark mark)
     {
-        if (!BattleGrid.IsInside(position))
+        if (!CheckInside(position))
         {
-            Debug.LogError($"판 밖의 칸: {team} {position}", this);
             return;
         }
 
@@ -58,9 +62,8 @@ public class BattleGridView : MonoBehaviour
 
     public void ShowTurn(GridPosition position)
     {
-        if (!BattleGrid.IsInside(position))
+        if (!CheckInside(position))
         {
-            Debug.LogError($"판 밖의 칸: {team} {position}", this);
             return;
         }
 
@@ -79,14 +82,57 @@ public class BattleGridView : MonoBehaviour
         }
     }
 
-    // 고르는 표시가 차례 표시보다 먼저 보인다.
+    public void ShowPointed(GridPosition position)
+    {
+        if (!CheckInside(position))
+        {
+            return;
+        }
+
+        HidePointed();
+        hasPointedCell = true;
+        pointedCell = position;
+        Paint(position);
+    }
+
+    public void HidePointed()
+    {
+        if (hasPointedCell)
+        {
+            hasPointedCell = false;
+            Paint(pointedCell);
+        }
+    }
+
+    private bool CheckInside(GridPosition position)
+    {
+        if (BattleGrid.IsInside(position))
+        {
+            return true;
+        }
+
+        Debug.LogError($"판 밖의 칸: {team} {position}", this);
+        return false;
+    }
+
     private void Paint(GridPosition position)
     {
         CacheRenderers();
-        BattleCellMark mark = marks[GetIndex(position)];
-        bool isTurn = hasTurnCell && position == turnCell;
         SpriteRenderer[] renderers = position.Line == GridLine.Front ? frontRenderers : backRenderers;
-        renderers[position.Lane].color = mark == BattleCellMark.None && isTurn ? turnColor : GetColor(mark);
+        renderers[position.Lane].color = GetCellColor(position);
+    }
+
+    // 맞는 칸 > 가리킨 칸 > 고를 수 있는 칸 > 차례인 칸 순서로 먼저 보인다.
+    private Color GetCellColor(GridPosition position)
+    {
+        BattleCellMark mark = marks[GetIndex(position)];
+        if (mark != BattleCellMark.Affected && hasPointedCell && position == pointedCell)
+        {
+            return pointedColor;
+        }
+
+        bool isTurn = hasTurnCell && position == turnCell;
+        return mark == BattleCellMark.None && isTurn ? turnColor : GetColor(mark);
     }
 
     private static int GetIndex(GridPosition position)
