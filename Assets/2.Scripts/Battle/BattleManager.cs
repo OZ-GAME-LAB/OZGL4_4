@@ -389,7 +389,14 @@ public class BattleManager : MonoBehaviour
             return false;
         }
 
-        return CombatValueCalculator.TryCalculate(unit, combatValueTable, traits.DisplayName, traits.Skill, out data);
+        if (Array.IndexOf(traits.ExtraSkills, null) >= 0)
+        {
+            Debug.LogError($"추가 스킬에 빈 칸이 있는 직업: {traits.UnitTypeId}", unitTraitTable);
+            data = default;
+            return false;
+        }
+
+        return CombatValueCalculator.TryCalculate(unit, combatValueTable, traits.DisplayName, traits.Skill, traits.ExtraSkills, out data);
     }
 
     // 전투 시작 때 가진 골드와 유물로 정하고, 전투가 끝날 때까지 바꾸지 않는다.

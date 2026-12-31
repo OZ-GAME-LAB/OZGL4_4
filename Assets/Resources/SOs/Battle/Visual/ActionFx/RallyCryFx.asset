@@ -23,6 +23,8 @@ MonoBehaviour:
   targetFxLead: 0
   targetFxOffset: {x: 0, y: 0}
   hidesHitSpark: 0
+  hitStopSeconds: 0
+  shakeStrength: 0
   projectile: {fileID: 0}
   projectileSpeed: 16
   launchOffset: {x: 0, y: 0}

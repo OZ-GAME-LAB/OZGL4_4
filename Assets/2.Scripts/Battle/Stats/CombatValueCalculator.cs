@@ -1,8 +1,14 @@
+using System;
 using UnityEngine;
 
 public static class CombatValueCalculator
 {
     public static bool TryCalculate(OwnedUnit unit, CombatValueTable table, string displayName, BattleSkill skill, out BattleUnitData data)
+    {
+        return TryCalculate(unit, table, displayName, skill, Array.Empty<BattleSkill>(), out data);
+    }
+
+    public static bool TryCalculate(OwnedUnit unit, CombatValueTable table, string displayName, BattleSkill skill, BattleSkill[] extraSkills, out BattleUnitData data)
     {
         if (!TryCalculateParts(unit, table, out CombatStatParts parts))
         {
@@ -20,7 +26,8 @@ public static class CombatValueCalculator
             shield: parts.Shield.Total,
             magicAttack: parts.MagicAttack.Total,
             skillPower: parts.SkillPower);
-        data = new BattleUnitData(unit.InstanceId.ToString(), unit.UnitTypeId, displayName, stats, skill);
+        MainStats mainStats = new MainStats(unit.Strength, unit.Agility, unit.Intelligence, unit.Luck);
+        data = new BattleUnitData(unit.InstanceId.ToString(), unit.UnitTypeId, displayName, stats, mainStats, skill, extraSkills);
         return true;
     }
 

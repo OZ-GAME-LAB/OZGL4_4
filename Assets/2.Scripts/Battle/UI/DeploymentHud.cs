@@ -8,6 +8,8 @@ public class DeploymentHud : MonoBehaviour
     [SerializeField] private BattleManager battle;
     [SerializeField] private DeploymentController controller;
     [SerializeField] private UnitPortraitCamera portraits;
+    [Tooltip("배치부터 전투가 치워질 때까지 화면 아래에 까는 띠")]
+    [SerializeField] private HudBackdrop backdrop;
 
     [Header("스테이지")]
     [SerializeField] private GameObject stageBanner;
@@ -30,6 +32,15 @@ public class DeploymentHud : MonoBehaviour
     private bool isSubscribed;
     private bool isDetailOpen;
 
+    private void Start()
+    {
+        // 띠가 HUD에서 떨어진 뒤(Awake)에 넣어야 카메라가 지워지지 않는다.
+        if (controller != null)
+        {
+            backdrop.SetCamera(controller.WorldCamera);
+        }
+    }
+
     private void OnEnable()
     {
         HideAll();
@@ -41,7 +52,7 @@ public class DeploymentHud : MonoBehaviour
 
         isSubscribed = true;
         battle.DeploymentStarted += ShowDeployment;
-        battle.BattleStarted += EndDeployment;
+        battle.BattleStarted += OnBattleStarted;
         battle.BattleCleared += HideAll;
         controller.HoverChanged += RefreshStats;
         startButton.Clicked += OnStartClicked;
@@ -61,7 +72,7 @@ public class DeploymentHud : MonoBehaviour
 
         isSubscribed = false;
         battle.DeploymentStarted -= ShowDeployment;
-        battle.BattleStarted -= EndDeployment;
+        battle.BattleStarted -= OnBattleStarted;
         battle.BattleCleared -= HideAll;
         controller.HoverChanged -= RefreshStats;
         startButton.Clicked -= OnStartClicked;
@@ -116,6 +127,7 @@ public class DeploymentHud : MonoBehaviour
         stageBanner.SetActive(true);
         if (battle.Flow != null)
         {
+            backdrop.RiseForBattle();
             return;
         }
 
@@ -123,7 +135,14 @@ public class DeploymentHud : MonoBehaviour
         deployment.Changed += Refresh;
         deploymentPanel.SetActive(true);
         battleStageLabel.gameObject.SetActive(false);
+        backdrop.RiseForDeployment(controller.RosterTop);
         Refresh();
+    }
+
+    private void OnBattleStarted()
+    {
+        EndDeployment();
+        backdrop.RiseForBattle();
     }
 
     private void EndDeployment()
@@ -138,6 +157,7 @@ public class DeploymentHud : MonoBehaviour
     {
         EndDeployment();
         stageBanner.SetActive(false);
+        backdrop.Hide();
     }
 
     private void Unbind()

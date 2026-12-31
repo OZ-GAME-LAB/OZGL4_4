@@ -45,6 +45,11 @@ public class BattleSkillCaster
             return false; // 우리 편 스킬의 가운데는 자기 칸뿐
         }
 
+        if (skill.TargetSide == SkillTargetSide.OwnCell && center == from)
+        {
+            return false; // 옮겨 갈 칸은 아직 비어 보여도 시전자가 설 자리다
+        }
+
         return skill.CanAimFrom(from, center) && skill.CanTarget(GetTargetGrid(skill, caster, field), center);
     }
 
@@ -66,7 +71,7 @@ public class BattleSkillCaster
         }
 
         // 우리 편 스킬은 공격이 아니라서 공격 자리 규칙을 보지 않는다.
-        return caster.Data.GetSkill(skillIndex).TargetSide == SkillTargetSide.Own || traits.CanAttackFrom(from.Line);
+        return caster.Data.GetSkill(skillIndex).TargetSide != SkillTargetSide.Opponent || traits.CanAttackFrom(from.Line);
     }
 
     // 상대 편 스킬이면 맞힐 적 수, 우리 편 스킬이면 받을 동료 수
@@ -93,6 +98,16 @@ public class BattleSkillCaster
         return skill.TargetSide == SkillTargetSide.Opponent ? GetTargetGrid(skill, caster, field).GetUnit(center) : null;
     }
 
+    public int GetDamage(BattleUnit caster, int skillIndex, BattleUnit target)
+    {
+        if (caster == null || target == null || !HasSkill(caster, skillIndex))
+        {
+            return 0;
+        }
+
+        return caster.Data.GetSkill(skillIndex).GetDamage(caster, target, damageSettings);
+    }
+
     // 결과는 results를 비우고 채운다. 스킬 쪽은 더하기만 하면 된다.
     public void Cast(BattleUnit caster, int skillIndex, BattleField field, GridPosition center, List<AttackResult> results)
     {
@@ -109,6 +124,6 @@ public class BattleSkillCaster
 
     private static BattleGrid GetTargetGrid(BattleSkill skill, BattleUnit caster, BattleField field)
     {
-        return skill.TargetSide == SkillTargetSide.Own ? field.GetGrid(caster.Team) : field.GetOpponentGrid(caster.Team);
+        return skill.TargetSide == SkillTargetSide.Opponent ? field.GetOpponentGrid(caster.Team) : field.GetGrid(caster.Team);
     }
 }

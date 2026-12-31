@@ -29,6 +29,9 @@ public class DeploymentController : MonoBehaviour
 
     public event Action HoverChanged;
 
+    public Camera WorldCamera { get { return worldCamera; } }
+    public float RosterTop { get { return fieldView.RosterTop; } }
+
     public BattleUnitView HoveredView { get { return hoveredView; } }
 
     public BattleUnitView AbsorbTarget { get { return absorbTarget; } }

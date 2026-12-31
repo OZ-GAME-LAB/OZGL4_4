@@ -8,6 +8,7 @@ public class BattleUnit
 
     private readonly BattleUnitData data;
     private readonly BattleTeam team;
+    private readonly BattleUnit summoner; // 불러낸 유닛. 처음부터 있던 유닛은 null
     private readonly List<StatusInstance> statuses = new List<StatusInstance>(StartingStatusCapacity);
     private int currentHealth;
     private int shield; // 기본 쉴드. 라운드마다 다시 채운다(ShieldRefillEffect)
@@ -20,6 +21,7 @@ public class BattleUnit
     private float critChance;
     private float damageDealtMultiplier = 1f;
     private float damageTakenMultiplier = 1f;
+    private float statusDamageTakenMultiplier = 1f;
 
     public event Action Changed;
 
@@ -42,8 +44,19 @@ public class BattleUnit
         }
     }
 
+    // 전투 중에 불러낸 유닛. 유물 배율은 불러낸 유닛과 같다.
+    public BattleUnit(BattleUnitData data, BattleUnit summoner) : this(data, summoner.team)
+    {
+        this.summoner = summoner;
+        damageDealtMultiplier = summoner.damageDealtMultiplier;
+        damageTakenMultiplier = summoner.damageTakenMultiplier;
+    }
+
     public string Id { get { return data.Id; } }
     public BattleTeam Team { get { return team; } }
+    public BattleUnit Summoner { get { return summoner; } }
+    // 불러낸 유닛은 차례가 없고, 이것만 남으면 진다.
+    public bool CanAct { get { return summoner == null; } }
     public BattleUnitData Data { get { return data; } }
     public int CurrentHealth { get { return currentHealth; } }
     public bool IsDead { get { return currentHealth <= 0; } }
@@ -57,7 +70,23 @@ public class BattleUnit
     public int Speed { get { return speed; } }
     public float CritChance { get { return critChance; } }
     public float DamageDealtMultiplier { get { return damageDealtMultiplier; } }
-    public float DamageTakenMultiplier { get { return damageTakenMultiplier; } }
+    public float DamageTakenMultiplier { get { return damageTakenMultiplier * statusDamageTakenMultiplier; } }
+
+    public bool IsTurnBlocked
+    {
+        get
+        {
+            for (int i = 0; i < statuses.Count; i++)
+            {
+                if (statuses[i].Effect.BlocksTurn)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
 
     public int Shield
     {
@@ -131,6 +160,18 @@ public class BattleUnit
             RecalculateStats();
         }
 
+        Changed?.Invoke();
+    }
+
+    // 피해 없이 바로 쓰러뜨린다. 판에서 빼는 일은 BattleFlow가 한다.
+    public void Dismiss()
+    {
+        if (IsDead)
+        {
+            return;
+        }
+
+        currentHealth = 0;
         Changed?.Invoke();
     }
 
@@ -226,6 +267,23 @@ public class BattleUnit
         Changed?.Invoke();
     }
 
+    // 차례를 막던 상태를 푼다. 막힌 차례가 끝날 때 BattleFlow가 부른다.
+    public void EndBlockedTurn()
+    {
+        for (int i = statuses.Count - 1; i >= 0; i--)
+        {
+            StatusEffect effect = statuses[i].Effect;
+            if (effect.BlocksTurn)
+            {
+                statuses.RemoveAt(i);
+                effect.OnBlockedTurnEnded(this);
+            }
+        }
+
+        RecalculateStats();
+        Changed?.Invoke();
+    }
+
     public int GetSkillCooldown(int skillIndex)
     {
         return skillCooldowns[skillIndex];
@@ -268,6 +326,7 @@ public class BattleUnit
         defense = ApplyStatuses(data.Defense, StatKind.Defense);
         speed = ApplyStatuses(data.Speed, StatKind.Speed);
         critChance = Mathf.Max(data.CritChance + SumStatPercent(StatKind.CritChance) + SumStatAmount(StatKind.CritChance), 0f);
+        statusDamageTakenMultiplier = Mathf.Max(100f + SumDamageTakenPercent(), 0f) / 100f;
     }
 
     private int ApplyStatuses(int baseValue, StatKind kind)
@@ -293,6 +352,17 @@ public class BattleUnit
         for (int i = 0; i < statuses.Count; i++)
         {
             total += statuses[i].Effect.GetStatAmount(kind, statuses[i]);
+        }
+
+        return total;
+    }
+
+    private float SumDamageTakenPercent()
+    {
+        float total = 0f;
+        for (int i = 0; i < statuses.Count; i++)
+        {
+            total += statuses[i].Effect.GetDamageTakenPercent(statuses[i]);
         }
 
         return total;

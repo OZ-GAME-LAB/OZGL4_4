@@ -18,8 +18,10 @@ public class EnemyDefinition : ScriptableObject
     [Header("행동")]
     [Tooltip("행동을 고르는 AI (필수)")]
     [SerializeField] private EnemyBehaviour behaviour;
-    [Tooltip("비우면 직업 스킬")]
+    [Tooltip("비우면 스킬 없음. 아래 칸을 켰을 때만 직업 스킬을 대신 쓴다")]
     [SerializeField] private BattleSkill skill;
+    [Tooltip("켜면 위 칸이 비었을 때 같은 직업 아군의 스킬을 쓴다")]
+    [SerializeField] private bool usesJobSkill;
     [Tooltip("추가 스킬")]
     [SerializeField] private BattleSkill[] extraSkills = Array.Empty<BattleSkill>();
 
@@ -36,20 +38,7 @@ public class EnemyDefinition : ScriptableObject
 
     public BattleUnitData CreateUnitData(string id, BattleSkill jobSkill)
     {
-        return new BattleUnitData(id, unitTypeId, displayName, stats, CreateSkillList(jobSkill));
-    }
-
-    private BattleSkill[] CreateSkillList(BattleSkill jobSkill)
-    {
-        BattleSkill mainSkill = skill != null ? skill : jobSkill;
-        if (mainSkill == null)
-        {
-            return extraSkills;
-        }
-
-        BattleSkill[] skills = new BattleSkill[extraSkills.Length + 1];
-        skills[0] = mainSkill;
-        extraSkills.CopyTo(skills, 1);
-        return skills;
+        BattleSkill mainSkill = skill == null && usesJobSkill ? jobSkill : skill;
+        return new BattleUnitData(id, unitTypeId, displayName, stats, mainSkill, extraSkills);
     }
 }

@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54da95c1a2dfa37449595615347e07c2, type: 3}
+  m_Name: FrostPrisonRise
+  m_EditorClassIdentifier: Assembly-CSharp::FxSheet
+  frames:
+  - {fileID: -929601851763946528, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: -2382941003765015430, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: 1510127321851994695, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: -7534369342287252472, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: -1065579957294153498, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: 5416236105382631487, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: 2440785378919714628, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: 6523010395272839996, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: 2940649054944530151, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: 8742449316762830868, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: 1112896353324391215, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: -8126161004383709657, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: 8339226191312659567, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: 5495571293798207163, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: 2457505407898341754, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: 1329458530443642957, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: -2750134159655618909, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: -905082979277712607, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: 1626462357501743859, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: 6054237549327999491, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: 845332650819460168, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: -5684091847189541445, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: 7294894928716392419, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: 1317795492537251220, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: -6102539640814192015, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  - {fileID: 7213602754201580242, guid: b00967d6983324c4bbeeee863394d167, type: 3}
+  framesPerSecond: 30

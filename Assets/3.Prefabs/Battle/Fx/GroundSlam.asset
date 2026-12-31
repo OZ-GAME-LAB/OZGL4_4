@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54da95c1a2dfa37449595615347e07c2, type: 3}
+  m_Name: GroundSlam
+  m_EditorClassIdentifier: Assembly-CSharp::FxSheet
+  frames:
+  - {fileID: 5343074845667554227, guid: 6564e5314b510d740b77c1ac3ad19fd8, type: 3}
+  - {fileID: 537088176775604776, guid: 6564e5314b510d740b77c1ac3ad19fd8, type: 3}
+  - {fileID: 7351884450909477935, guid: 6564e5314b510d740b77c1ac3ad19fd8, type: 3}
+  - {fileID: -8402983057694398803, guid: 6564e5314b510d740b77c1ac3ad19fd8, type: 3}
+  - {fileID: 5566828453851052505, guid: 6564e5314b510d740b77c1ac3ad19fd8, type: 3}
+  - {fileID: -4317078042241901913, guid: 6564e5314b510d740b77c1ac3ad19fd8, type: 3}
+  - {fileID: -6193228289588758426, guid: 6564e5314b510d740b77c1ac3ad19fd8, type: 3}
+  - {fileID: -146112172003902087, guid: 6564e5314b510d740b77c1ac3ad19fd8, type: 3}
+  - {fileID: -562924566609243586, guid: 6564e5314b510d740b77c1ac3ad19fd8, type: 3}
+  - {fileID: 6863411754113373066, guid: 6564e5314b510d740b77c1ac3ad19fd8, type: 3}
+  - {fileID: 5847063490166375359, guid: 6564e5314b510d740b77c1ac3ad19fd8, type: 3}
+  - {fileID: 110590891886426733, guid: 6564e5314b510d740b77c1ac3ad19fd8, type: 3}
+  - {fileID: 5028333994454905970, guid: 6564e5314b510d740b77c1ac3ad19fd8, type: 3}
+  - {fileID: -7182280305210061879, guid: 6564e5314b510d740b77c1ac3ad19fd8, type: 3}
+  framesPerSecond: 30

@@ -7,7 +7,7 @@ public class UnitCharacter : MonoBehaviour
 {
     private const int CharacterSortingOrder = 3;
     private const float SlideSeconds = 0.35f;
-    private const float CorpseSeconds = 1.2f;
+    public const float CorpseSeconds = 1.2f; // 쓰러지기 시작해서 몸이 사라질 때까지
     private const float MinSlideDistanceSqr = 0.01f;
     private const int StartingWaitingCapacity = 4;
 
@@ -19,12 +19,14 @@ public class UnitCharacter : MonoBehaviour
 
     private readonly List<WaitingMotion> waitingMotions = new List<WaitingMotion>(StartingWaitingCapacity);
 
+    private UnitHitFlash hitFlash;
     private UnitMotionAnimator animator;
     private UnitMotionAnimator shownPrefab;
     private UnitMotion loopMotion = UnitMotion.Idle;
     private float corpseLeft = -1f;
     private float slideLeft;
     private Vector3 slideFrom;
+    private bool isPaused;
 
     public event Action CorpseFinished;
 
@@ -50,6 +52,7 @@ public class UnitCharacter : MonoBehaviour
     {
         UnitCharacter character = new GameObject("Character").AddComponent<UnitCharacter>();
         character.transform.SetParent(parent, false);
+        character.hitFlash = character.gameObject.AddComponent<UnitHitFlash>();
         return character;
     }
 
@@ -89,6 +92,7 @@ public class UnitCharacter : MonoBehaviour
         }
 
         group.sortingOrder = CharacterSortingOrder;
+        hitFlash.SetBody(animator.Body, animator.Shadow);
     }
 
     public void SetLoop(UnitMotion motion)
@@ -98,6 +102,29 @@ public class UnitCharacter : MonoBehaviour
         {
             animator.Play(motion);
         }
+    }
+
+    public void SetStopped(bool isStopped)
+    {
+        if (animator != null)
+        {
+            animator.SetStopped(isStopped);
+        }
+    }
+
+    // 멈춘 동안은 기다리던 동작의 시간도 가지 않는다.
+    public void SetPaused(bool paused)
+    {
+        isPaused = paused;
+        if (animator != null)
+        {
+            animator.SetPaused(paused);
+        }
+    }
+
+    public void Flash(Material material, float seconds)
+    {
+        hitFlash.Play(material, seconds);
     }
 
     public void PlayLater(UnitMotion motion, float delay)
@@ -147,7 +174,7 @@ public class UnitCharacter : MonoBehaviour
 
     private void Update()
     {
-        if (animator == null)
+        if (animator == null || isPaused)
         {
             return;
         }

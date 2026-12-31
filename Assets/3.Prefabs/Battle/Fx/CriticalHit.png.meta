@@ -1,0 +1,695 @@
+fileFormatVersion: 2
+guid: 983f3a336f87a5749a5cfa3934b677a0
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 40
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: CriticalHit_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 470
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42fc76868ad54f6c0800000000000000
+      internalID: -4110557581994897628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_1
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 470
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54e54d283bbd64920800000000000000
+      internalID: 2974306167965376069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_2
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 470
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a281d95a6d6fedf50800000000000000
+      internalID: 6908230280194889770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_3
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 470
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5907b32398e8c9100800000000000000
+      internalID: 116124410309210261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 376
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d0fe9f8471a88cf0800000000000000
+      internalID: -249772257321226026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_5
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 376
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74eb5c0d4d13d59e0800000000000000
+      internalID: -1631092699932803513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_6
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 376
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5d22e783aad6f6a0800000000000000
+      internalID: -6415700223248421537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_7
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 376
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7453c513b12ee7d0800000000000000
+      internalID: -2887333258049923970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 282
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3972056a622b1b0d0800000000000000
+      internalID: -3408747563873982573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_9
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 282
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2aee01da96a9e0b0800000000000000
+      internalID: -5698840669598062034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_10
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 282
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d9cf0e0da67e9530800000000000000
+      internalID: 3863656015967799766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_11
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 282
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21c9b867144612820800000000000000
+      internalID: 2891702668073081874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 188
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a196d56c4bfc62c80800000000000000
+      internalID: -8347756483955562214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_13
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 188
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a30054bcf44c1d1d0800000000000000
+      internalID: -3327662802658328518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_14
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 188
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65ad02b31245df090800000000000000
+      internalID: -7999144861437470122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_15
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 188
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50e139fe0a63b8c20800000000000000
+      internalID: 3209719224273673733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 94
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40385087d7d560af0800000000000000
+      internalID: -430553920901381372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_17
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 94
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1660723a411c6d210800000000000000
+      internalID: 1357484632079533665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_18
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 94
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d57b88debeed1240800000000000000
+      internalID: 4764226484272068056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_19
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 94
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56e849248997ee1a0800000000000000
+      internalID: -6778346694286995867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4793c859dc17c1290800000000000000
+      internalID: -7918328917032945292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_21
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 0
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6af5c7251e6ce1b00800000000000000
+      internalID: 801296454772350886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_22
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 0
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e404e69040a8575a0800000000000000
+      internalID: -6524156735233572786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CriticalHit_23
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 0
+        width: 156
+        height: 94
+      alignment: 9
+      pivot: {x: 0.38141027, y: 0.32978722}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fbd2aecf186b4810800000000000000
+      internalID: 1750607365983624184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      CriticalHit_0: -4110557581994897628
+      CriticalHit_1: 2974306167965376069
+      CriticalHit_10: 3863656015967799766
+      CriticalHit_11: 2891702668073081874
+      CriticalHit_12: -8347756483955562214
+      CriticalHit_13: -3327662802658328518
+      CriticalHit_14: -7999144861437470122
+      CriticalHit_15: 3209719224273673733
+      CriticalHit_16: -430553920901381372
+      CriticalHit_17: 1357484632079533665
+      CriticalHit_18: 4764226484272068056
+      CriticalHit_19: -6778346694286995867
+      CriticalHit_2: 6908230280194889770
+      CriticalHit_20: -7918328917032945292
+      CriticalHit_21: 801296454772350886
+      CriticalHit_22: -6524156735233572786
+      CriticalHit_23: 1750607365983624184
+      CriticalHit_3: 116124410309210261
+      CriticalHit_4: -249772257321226026
+      CriticalHit_5: -1631092699932803513
+      CriticalHit_6: -6415700223248421537
+      CriticalHit_7: -2887333258049923970
+      CriticalHit_8: -3408747563873982573
+      CriticalHit_9: -5698840669598062034
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
