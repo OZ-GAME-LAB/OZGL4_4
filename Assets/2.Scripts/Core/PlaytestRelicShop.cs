@@ -62,7 +62,8 @@ internal sealed class PlaytestRelicShop
         this.game = game;
         this.tableFeltBounds = tableFeltBounds;
         relics = Resources.LoadAll<RelicDataSO>("Relics")
-            .Where(relic => relic.Effect is SummonStatEffectSO or SuitSealEffectSO or CardRankEffectSO or QuestRelicEffectSO)
+            .Where(relic => relic.Effect is SummonStatEffectSO or SuitSealEffectSO or CardRankEffectSO or QuestRelicEffectSO
+                || BlackjackRelicEffects.HasWinReward(relic.Effect))
             .OrderBy(relic => relic.ShopPrice).ThenBy(relic => relic.RelicId).ToArray();
     }
 

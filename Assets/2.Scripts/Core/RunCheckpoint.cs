@@ -47,13 +47,13 @@ internal sealed class RunCheckpoint
     public int relicRerolls;
     public int cardRemovals;
     public int cardChanges;
-    public RelicPurchase[] relics;
+    public RelicAcquisition[] relics;
     public int[] aceCardIndices;
     public UnitEntry[] units;
     public FormationEntry[] formation;
 
     [Serializable]
-    internal sealed class RelicPurchase
+    internal sealed class RelicAcquisition
     {
         public string relicId;
         public int[] cardIndices;

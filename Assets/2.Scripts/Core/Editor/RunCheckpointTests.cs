@@ -470,6 +470,98 @@ public sealed class RunCheckpointTests
     }
 
     [Test]
+    public void WitchDessertIsAwardedOnlyOnWinAndRestoresAsAnOwnedStack()
+    {
+        RelicDataSO witch = GetPr36Relic("WitchGingerbreadHouse");
+        Invoke(demo, "StartRunFromLobby");
+        ResolveBlackjack(GameManager.BlackjackResult.Draw);
+        Invoke(game.State, "SetRelicShopStock", 0, new[] { witch.RelicId });
+        Invoke(demo, "OpenRelicShop");
+        Assert.IsTrue(game.IsRelicShopOpen);
+        int gold = game.State.Gold;
+        Invoke(demo, "NavigateRelicShop", Vector2Int.zero, true, false);
+        Invoke(demo, "NavigateRelicShop", Vector2Int.zero, true, false);
+        CollectionAssert.AreEqual(new[] { witch }, game.State.OwnedRelics);
+        Assert.AreEqual(gold - witch.ShopPrice, game.State.Gold);
+        game.CloseRelicShop();
+        FinishStage(GameManager.BlackjackResult.Draw, reward: 100);
+
+        foreach (var outcome in new[] { GameManager.BlackjackResult.Loss, GameManager.BlackjackResult.Draw })
+        {
+            Invoke(demo, "ContinueRun");
+            ResolveBlackjack(outcome);
+            CollectionAssert.AreEqual(new[] { witch }, game.State.OwnedRelics);
+            FinishStage(outcome);
+        }
+
+        Invoke(demo, "ContinueRun");
+        gold = game.State.Gold;
+        ResolveBlackjack(GameManager.BlackjackResult.Win);
+        Assert.AreEqual(2, game.State.OwnedRelics.Count);
+        RelicDataSO dessert = game.State.OwnedRelics[1];
+        CollectionAssert.Contains(new[] { GetRelic("StrawberryShortcake"), GetRelic("BlueberryParfait"),
+            GetRelic("PistachioMacaron"), GetRelic("LemonTart") }, dessert);
+        Assert.AreEqual(gold, game.State.Gold);
+        Assert.IsFalse(game.TryResolveBlackjack(game.CurrentRoundId, GameManager.BlackjackResult.Win));
+        Assert.AreEqual(2, game.State.OwnedRelics.Count);
+
+        Assert.IsTrue(game.TryOpenRelicShop());
+        Assert.IsTrue(game.TryBuyRelic(dessert));
+        Assert.IsFalse(game.TryBuyRelic(dessert));
+        game.CloseRelicShop();
+        FinishStage(GameManager.BlackjackResult.Win);
+
+        OpenLobby();
+        SelectContinue();
+        CollectionAssert.AreEqual(new[] { witch, dessert, dessert }, game.State.OwnedRelics);
+        Assert.AreEqual(gold - dessert.ShopPrice, game.State.Gold);
+    }
+
+    [Test]
+    public void CloverRestoresCharlieProgressAndTransformsTheThirdWinningSummon()
+    {
+        RelicDataSO clover = GetPr36Relic("TornLeafClover");
+        RelicDataSO reward = GetPr36Relic("FiveLeafClover");
+        Invoke(demo, "StartRunFromLobby");
+        ResolveBlackjack(GameManager.BlackjackResult.Draw);
+        Assert.IsTrue(game.TryOpenRelicShop());
+        Assert.IsTrue(game.TryBuyRelic(clover));
+        game.CloseRelicShop();
+        FinishStage(GameManager.BlackjackResult.Draw);
+
+        Invoke(demo, "ContinueRun");
+        ResolveBlackjack(GameManager.BlackjackResult.Win);
+        Assert.AreEqual(0, Invoke(game.State, "GetQuestProgress", clover));
+        FinishStage(GameManager.BlackjackResult.Win);
+
+        for (int wins = 1; wins <= 2; wins++)
+        {
+            Invoke(demo, "ContinueRun");
+            ResolveCharlie(GameManager.BlackjackResult.Win);
+            Assert.AreEqual(wins, Invoke(game.State, "GetQuestProgress", clover));
+            Assert.IsTrue(game.State.OwnsRelic(clover));
+            FinishStage(GameManager.BlackjackResult.Win);
+        }
+
+        OpenLobby();
+        SelectContinue();
+        Assert.AreEqual(2, Invoke(game.State, "GetQuestProgress", clover));
+        Invoke(demo, "ContinueRun");
+        ResolveCharlie(GameManager.BlackjackResult.Win);
+        Assert.IsFalse(game.State.OwnsRelic(clover));
+        Assert.IsTrue(game.State.OwnsRelic(reward));
+        var card = new UnitSummonCard(UnitSummonCard.CardSuit.Hearts, UnitSummonCard.CardRank.Two);
+        object[] preview = { card, null };
+        Assert.IsTrue((bool)Invoke(game.State, "TryPreviewSummonPrimaryStat", preview));
+        Assert.AreEqual(10, ((UnitStatBreakdown)preview[1]).Total);
+        Assert.IsTrue(game.TryCompleteBlackjack(GameManager.BlackjackResult.Win, new[] { card }));
+        var unit = game.State.OwnedUnits.Single();
+        Assert.AreEqual(10, unit.Strength);
+        Assert.AreEqual(UnitSummonCard.CardRank.Ten, unit.SummonCard.Rank);
+        Assert.AreEqual(UnitSummonCard.CardRank.Two, card.Rank);
+    }
+
+    [Test]
     public void MalformedSaveKeepsNewGameAvailable()
     {
         File.WriteAllText(savePath, "{ broken JSON");
@@ -582,6 +674,13 @@ public sealed class RunCheckpointTests
     }
 
     private static RelicDataSO GetRelic(string name) => Resources.Load<RelicDataSO>($"Relics/{name}");
+
+    private static RelicDataSO GetPr36Relic(string name)
+    {
+        RelicDataSO relic = GetRelic(name);
+        if (relic == null) Assert.Ignore($"{name} is supplied by PR #36.");
+        return relic;
+    }
 
     private static object Invoke(object owner, string method, params object[] args) =>
         owner.GetType().GetMethod(method, PrivateInstance).Invoke(owner, args);
