@@ -17,6 +17,11 @@ internal sealed class PlaytestLobby
     private GUIStyle titleStyle;
     private GUIStyle cardLabel;
     private GUIStyle statusStyle;
+    private GUIStyle summaryHeading;
+    private GUIStyle summaryText;
+    private RunSummary displayedSummary;
+    private GUIContent summaryRelics;
+    private Vector2 summaryScroll;
     private MenuChoice menuChoice;
     private bool confirmingNewGame;
     private bool replaceFocused;
@@ -74,7 +79,8 @@ internal sealed class PlaytestLobby
         _ => true
     };
 
-    internal Action Draw(PlaytestCardArt cards, bool canStart, bool canContinue, int highestStage, string status)
+    internal Action Draw(PlaytestCardArt cards, bool canStart, bool canContinue, int highestStage, string status,
+        RunSummary lastRun)
     {
         BuildStyles();
         if (IsCodexOpen)
@@ -98,7 +104,9 @@ internal sealed class PlaytestLobby
             Paint(new Rect(276, 28, 1, height - 56), new Color(0.47f, 0.38f, 0.22f));
 
             Action action = confirmingNewGame ? DrawNewGamePrompt() : DrawMenu(canStart, canContinue);
-            DrawTitle(cards);
+            DrawTitle();
+            if (lastRun is { stage: > 0 }) DrawRunSummary(lastRun);
+            else DrawCards(cards);
             if (highestStage > 0)
             {
                 GUI.Label(new Rect(320, 302, 422, 24), $"최고 도달 · {highestStage}스테이지", statusStyle);
@@ -178,26 +186,55 @@ internal sealed class PlaytestLobby
         return Action.None;
     }
 
-    private bool MenuButton(float y, string label, GUIStyle style, MenuChoice? choice = null)
+    private bool MenuButton(float y, string label, PlaytestButton style, MenuChoice? choice = null)
     {
         var button = new Rect(22, y, 232, 43);
         if (GUI.enabled && choice == menuChoice)
         {
             style = choice == MenuChoice.Exit ? skin.FocusedExitButton : skin.FocusedLobbyButton;
         }
-        return GUI.Button(button, label, style);
+        return style.Draw(button, label);
     }
 
-    private void DrawTitle(PlaytestCardArt cards)
+    private void DrawTitle()
     {
         titleStyle.normal.textColor = ink;
         GUI.Label(new Rect(306, 39, 448, 56), "BLACKJACK", titleStyle);
         titleStyle.normal.textColor = gold;
         GUI.Label(new Rect(306, 91, 448, 56), "ROGUELIKE", titleStyle);
+    }
 
+    private void DrawCards(PlaytestCardArt cards)
+    {
         cards.Draw(new Rect(408, 171, 90, 133), Suit.Club, Rank.Two, false, -1f, cardLabel);
         cards.Draw(new Rect(483, 158, 94, 140), Suit.Heart, Rank.Ace, true, -1f, cardLabel);
         cards.Draw(new Rect(559, 171, 90, 133), Suit.Spade, Rank.King, true, -1f, cardLabel);
+    }
+
+    private void DrawRunSummary(RunSummary summary)
+    {
+        if (displayedSummary != summary)
+        {
+            displayedSummary = summary;
+            summaryScroll = Vector2.zero;
+            summaryRelics = new GUIContent(summary.relicNames is { Length: > 0 }
+                ? string.Join("  ·  ", summary.relicNames) : "없음");
+        }
+
+        GUI.Box(new Rect(320, 154, 422, 144), GUIContent.none, skin.CodexEntry);
+        string result = summary.cleared ? "클리어" : "패배";
+        GUI.Label(new Rect(336, 165, 390, 25), $"지난 런 · {summary.stage}스테이지 {result}", summaryHeading);
+        GUI.Label(new Rect(336, 193, 390, 23), $"블랙잭 승리 {summary.blackjackWins}회 · 그중 찰리 {summary.charlieWins}회",
+            summaryText);
+        GUI.Label(new Rect(336, 220, 390, 21), "보유 유물", summaryHeading);
+
+        var viewport = new Rect(336, 243, 390, 45);
+        const float textWidth = 370;
+        float textHeight = summaryText.CalcHeight(summaryRelics, textWidth);
+        var relicArea = new Rect(0, 0, textWidth, textHeight);
+        summaryScroll = GUI.BeginScrollView(viewport, summaryScroll, relicArea);
+        GUI.Label(relicArea, summaryRelics, summaryText);
+        GUI.EndScrollView();
     }
 
     private void BuildStyles()
@@ -231,6 +268,18 @@ internal sealed class PlaytestLobby
             alignment = TextAnchor.MiddleCenter,
             fontSize = 15,
             fontStyle = FontStyle.Normal
+        };
+        summaryText = new GUIStyle(statusStyle)
+        {
+            alignment = TextAnchor.UpperLeft,
+            padding = new RectOffset(),
+            wordWrap = true
+        };
+        summaryHeading = new GUIStyle(summaryText)
+        {
+            alignment = TextAnchor.MiddleLeft,
+            fontStyle = FontStyle.Bold,
+            normal = { textColor = gold }
         };
     }
 

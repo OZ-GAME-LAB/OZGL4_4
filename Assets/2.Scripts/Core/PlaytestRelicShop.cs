@@ -62,7 +62,8 @@ internal sealed class PlaytestRelicShop
         this.game = game;
         this.tableFeltBounds = tableFeltBounds;
         relics = Resources.LoadAll<RelicDataSO>("Relics")
-            .Where(relic => relic.Effect is SummonStatEffectSO or SuitSealEffectSO or CardRankEffectSO or QuestRelicEffectSO)
+            .Where(relic => relic.Effect is SummonStatEffectSO or SuitSealEffectSO or CardRankEffectSO or QuestRelicEffectSO
+                || BlackjackRelicEffects.HasWinReward(relic.Effect))
             .OrderBy(relic => relic.ShopPrice).ThenBy(relic => relic.RelicId).ToArray();
     }
 
@@ -254,10 +255,10 @@ internal sealed class PlaytestRelicShop
         else BeginDeckEdit(FocusedDeckEdit);
     }
 
-    private static Rect TableArea(Rect felt)
+    private static Rect TableArea(Rect felt, float minTop = 0f)
     {
         float width = Mathf.Min(MaxWidth, felt.width - 12f);
-        float top = Mathf.Max(felt.y + 7f, PlaytestOwnedRelicBar.Bottom + 6f);
+        float top = Mathf.Max(felt.y + 7f, Mathf.Max(PlaytestOwnedRelicBar.Bottom + 6f, minTop));
         return new Rect(felt.center.x - width / 2f, top, width, felt.yMax - top - 8f);
     }
 
@@ -284,27 +285,28 @@ internal sealed class PlaytestRelicShop
         return new Rect(body.center.x - width / 2f, body.center.y - height / 2f, width, height);
     }
 
-    private void DrawPurchasePrompt(Rect body, GUIStyle buttonStyle, GUIStyle primaryStyle)
+    private void DrawPurchasePrompt(Rect body, PlaytestButton buttonStyle, PlaytestButton primaryStyle)
     {
         Rect prompt = PurchasePromptBounds(body);
         CoreRoundFlowDemo.DrawBattlePanel(prompt, plaque, gold);
         GUI.Label(new Rect(prompt.x + 9, prompt.y + 7, prompt.width - 18, 22), "Buy this relic?", offerName);
-        GUI.Label(new Rect(prompt.x + 9, prompt.y + 31, prompt.width - 18, 29), relicToConfirm.DisplayName, offerName);
+        PlaytestMenuSkin.DrawFittedLabel(new Rect(prompt.x + 9, prompt.y + 31, prompt.width - 18, 29),
+            new GUIContent(relicToConfirm.DisplayName), offerName);
         float width = (prompt.width - 24f) / 2f;
         var buy = new Rect(prompt.x + 9, prompt.yMax - 42, width, 32);
         var cancel = new Rect(buy.xMax + 6, buy.y, width, buy.height);
         if (DrawActionButton(buy, $"Buy · {relicToConfirm.ShopPrice} G", RelicBuyBlock(relicToConfirm) == null,
             cancelPurchaseFocused ? buttonStyle : primaryStyle))
             ConfirmRelicPurchase();
-        if (GUI.Button(cancel, "Cancel", cancelPurchaseFocused ? primaryStyle : buttonStyle))
+        if ((cancelPurchaseFocused ? primaryStyle : buttonStyle).Draw(cancel, "Cancel"))
             GoBack();
     }
 
-    public void Draw(GUIStyle buttonStyle, GUIStyle primaryStyle, PlaytestCardArt cardArt)
+    public void Draw(PlaytestButton buttonStyle, PlaytestButton primaryStyle, PlaytestCardArt cardArt, float tutorialGuideBottom = 0f)
     {
         if (offers == null) RefreshOffers();
         PrepareStyles();
-        Rect table = TableArea(tableFeltBounds());
+        Rect table = TableArea(tableFeltBounds(), tutorialGuideBottom);
         var header = new Rect(table.x, table.y, table.width, 32);
         var title = new Rect(header.x, header.y, Mathf.Min(205, header.width - 202), header.height);
         CoreRoundFlowDemo.DrawBattlePanel(title, plaque, border);
@@ -314,7 +316,7 @@ internal sealed class PlaytestRelicShop
         var purse = new Rect(back.x - 86, header.y + 2, 80, 28);
         CoreRoundFlowDemo.DrawBattlePanel(purse, plaque, border);
         DrawColoredLabel(purse, $"{game.State.Gold} G", offerPrice, gold);
-        if (GUI.Button(back, ChoosingCards || relicToConfirm != null ? "Back [Esc]" : "Close [Esc]", buttonStyle))
+        if (buttonStyle.Draw(back, ChoosingCards || relicToConfirm != null ? "Back [Esc]" : "Close [Esc]"))
         {
             GoBack();
             return;
@@ -326,7 +328,7 @@ internal sealed class PlaytestRelicShop
         {
             bool enabled = GUI.enabled;
             GUI.enabled = enabled && relicToConfirm == null;
-            DrawOffers(body, buttonStyle, primaryStyle);
+            DrawOffers(body, buttonStyle, primaryStyle, tutorialGuideBottom > 0f);
             GUI.enabled = enabled;
             if (relicToConfirm != null)
             {
@@ -340,7 +342,7 @@ internal sealed class PlaytestRelicShop
         GUI.Label(new Rect(body.x, body.yMax + 2, body.width, 20), footer, smallLabel);
     }
 
-    private void DrawOffers(Rect body, GUIStyle buttonStyle, GUIStyle primaryStyle)
+    private void DrawOffers(Rect body, PlaytestButton buttonStyle, PlaytestButton primaryStyle, bool showFocusedTooltip)
     {
         RelicDataSO[] stock = ShopRelics;
         const float gap = 6f;
@@ -382,10 +384,10 @@ internal sealed class PlaytestRelicShop
             offerPrice, rounds == 1 ? gold : muted);
 
         if (Event.current.type != EventType.Repaint || relicToConfirm != null) return;
+        Rect tooltipArea = Rect.MinMaxRect(body.x, body.y, body.xMax, remove.y - 4f);
         if (hovered != null)
         {
             string status = RelicBuyBlock(hovered);
-            Rect tooltipArea = Rect.MinMaxRect(body.x, body.y, body.xMax, remove.y - 4f);
             DrawHoverTooltip(tooltipArea, hoveredTile, hovered.EffectDescription, RelicNote(hovered, status));
         }
         else if (remove.Contains(mouse))
@@ -402,6 +404,12 @@ internal sealed class PlaytestRelicShop
         {
             string note = rerollBlock ?? $"Each reroll adds {RunState.RelicRerollPriceStep} G until the automatic restock.";
             DrawHoverTooltip(body, reroll, "Draw new relic offers.", note);
+        }
+        else if (showFocusedTooltip && relicIndex < stock.Length)
+        {
+            RelicDataSO selected = stock[relicIndex];
+            DrawHoverTooltip(tooltipArea, OfferTile(display, relicIndex, stock.Length), selected.EffectDescription,
+                RelicNote(selected, RelicBuyBlock(selected)));
         }
     }
 
@@ -443,7 +451,8 @@ internal sealed class PlaytestRelicShop
 
         CoreRoundFlowDemo.DrawBattlePanel(label, selected ? selectedPlaque : plaque, selected ? gold : border);
         offerName.fontSize = tile.width < 103 ? 12 : 14;
-        GUI.Label(new Rect(label.x + 4, label.y + 2, label.width - 8, 28), relic.DisplayName, offerName);
+        PlaytestMenuSkin.DrawFittedLabel(new Rect(label.x + 4, label.y + 2, label.width - 8, 28),
+            new GUIContent(relic.DisplayName), offerName);
         Color priceColor = unavailable ? muted : game.State.Gold >= relic.ShopPrice ? gold : warning;
         DrawColoredLabel(new Rect(label.x + 4, label.yMax - 18, label.width - 8, 17),
             $"{relic.ShopPrice} G", offerPrice, priceColor);
@@ -487,7 +496,7 @@ internal sealed class PlaytestRelicShop
     private string DeckEditNote(DeckEdit edit) =>
         $"{RemainingEdits(edit)}/{RunState.DeckEditLimit} remaining this round · Applies from the next deal.";
 
-    private void DrawDeckServiceButton(Rect rect, DeckEdit edit, int index, GUIStyle buttonStyle, GUIStyle primaryStyle)
+    private void DrawDeckServiceButton(Rect rect, DeckEdit edit, int index, PlaytestButton buttonStyle, PlaytestButton primaryStyle)
     {
         string name = edit == DeckEdit.Remove ? "Remove" : "Change";
         string label = RemainingEdits(edit) == 0 ? $"{name} · Limit" : $"{name} · {DeckEditPrice(edit)} G";
@@ -500,11 +509,11 @@ internal sealed class PlaytestRelicShop
         if (relicIndex == index) PlaytestMenuSkin.DrawFocus(rect);
     }
 
-    private static bool DrawActionButton(Rect rect, string label, bool available, GUIStyle style)
+    private static bool DrawActionButton(Rect rect, string label, bool available, PlaytestButton style)
     {
         bool enabled = GUI.enabled;
         GUI.enabled = enabled && available;
-        bool clicked = GUI.Button(rect, label, style);
+        bool clicked = style.Draw(rect, label);
         GUI.enabled = enabled;
         return clicked;
     }
@@ -597,7 +606,7 @@ internal sealed class PlaytestRelicShop
 
     private static int CardColumns(float width) => Mathf.Clamp(Mathf.FloorToInt((width - ScrollbarWidth) / 101f), 1, 7);
 
-    private void DrawCardSelection(Rect area, GUIStyle primaryStyle, PlaytestCardArt cardArt)
+    private void DrawCardSelection(Rect area, PlaytestButton primaryStyle, PlaytestCardArt cardArt)
     {
         string title = pendingCardRelic != null ? pendingCardRelic.DisplayName
             : deckEdit == DeckEdit.Remove ? "Remove card" : "Change card";
@@ -653,7 +662,7 @@ internal sealed class PlaytestRelicShop
             DeckEdit.Change => $"Change · {DeckEditPrice(deckEdit)} G",
             _ => $"Apply · {pendingCardRelic.ShopPrice} G"
         };
-        bool confirmed = GUI.Button(confirm, action, primaryStyle);
+        bool confirmed = primaryStyle.Draw(confirm, action);
         GUI.enabled = wasEnabled;
         if (confirmFocused) PlaytestMenuSkin.DrawFocus(confirm);
         if (confirmed) ConfirmCards();
@@ -791,7 +800,12 @@ internal sealed class PlaytestRelicShop
         {
             alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white }, wordWrap = false
         };
-        offerName = new GUIStyle(nameLabel) { alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Clip };
+        offerName = new GUIStyle(nameLabel)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            wordWrap = false,
+            clipping = TextClipping.Clip
+        };
         offerPrice = new GUIStyle(cardLabel) { fontStyle = FontStyle.Bold };
         heading = new GUIStyle(nameLabel) { fontSize = 21 };
     }

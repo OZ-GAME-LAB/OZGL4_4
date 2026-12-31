@@ -323,6 +323,69 @@ public sealed class RunCheckpointTests
         Assert.AreEqual(2, HighestStage());
     }
 
+    [TestCase(false, 2, 1)]
+    [TestCase(true, 5, 3)]
+    public void FinishedRunShowsItsSummaryUntilConfirmedAndSurvivesRestart(bool clear, int stage, int blackjackWins)
+    {
+        Invoke(demo, "StartRunFromLobby");
+        ResolveCharlie(GameManager.BlackjackResult.Win);
+        var relic = GetRelic("SteelHelmet");
+        Assert.IsTrue(game.TryOpenRelicShop());
+        Assert.IsTrue(game.TryBuyRelic(relic));
+        game.CloseRelicShop();
+        FinishStage(GameManager.BlackjackResult.Win);
+        Invoke(demo, "Update");
+        Assert.IsNull(ReadField("activeRunResult"));
+
+        OpenLobby();
+        object previousRun = ReadPublicField(ReadField("progress"), "lastRun");
+        Assert.IsTrue(previousRun == null || (int)ReadPublicField(previousRun, "stage") == 0);
+        SelectContinue();
+        Invoke(demo, "ContinueRun");
+        ResolveCharlie(GameManager.BlackjackResult.Loss);
+        FinishStage(GameManager.BlackjackResult.Loss, won: clear);
+        if (clear)
+        {
+            Invoke(demo, "ContinueRun");
+            WinStage();
+            Invoke(demo, "ContinueRun");
+            ResolveBlackjack(GameManager.BlackjackResult.Draw);
+            FinishStage(GameManager.BlackjackResult.Draw);
+            Invoke(demo, "ContinueRun");
+            WinStage();
+        }
+
+        int finalGold = game.State.Gold;
+        AssertSummary();
+        Invoke(demo, "ContinueRun");
+        Assert.AreEqual(RoundPhase.Result, game.CurrentPhase);
+        Invoke(demo, "OnBattleFinished", clear ? BattleResult.Victory : BattleResult.Defeat);
+        Invoke(demo, "Update");
+        Assert.AreSame(ReadPublicField(ReadField("progress"), "lastRun"), ReadField("activeRunResult"));
+        Invoke(demo, "Update");
+        Assert.AreEqual(RoundPhase.Result, game.CurrentPhase);
+        Invoke(demo, "CloseRunResult");
+        Assert.IsNull(game.State);
+        Assert.IsNull(ReadField("activeRunResult"));
+        AssertSummary();
+        OpenLobby();
+        Assert.IsNull(ReadField("savedRun"));
+        AssertSummary();
+
+        void AssertSummary()
+        {
+            object summary = ReadPublicField(ReadField("progress"), "lastRun");
+            Assert.IsNotNull(summary);
+            Assert.AreEqual(stage, ReadPublicField(summary, "stage"));
+            Assert.AreEqual(clear, ReadPublicField(summary, "cleared"));
+            Assert.AreEqual(blackjackWins, ReadPublicField(summary, "blackjackWins"));
+            Assert.AreEqual(1, ReadPublicField(summary, "charlieWins"));
+            Assert.AreEqual(finalGold, ReadPublicField(summary, "finalGold"));
+            Assert.AreEqual(clear ? stage : stage - 1, summary.GetType().GetProperty("ClearedStages").GetValue(summary));
+            CollectionAssert.AreEqual(new[] { relic.DisplayName }, (string[])ReadPublicField(summary, "relicNames"));
+        }
+    }
+
     [Test]
     public void NewGameRequiresConfirmationBeforeReplacingAResumableRun()
     {
@@ -350,6 +413,155 @@ public sealed class RunCheckpointTests
     }
 
     [Test]
+    public void SkippingTheFirstRunTutorialIsRememberedForLaterNewGames()
+    {
+        PressLobby(Vector2Int.zero, confirm: true);
+        Assert.IsTrue(TutorialPromptOpen());
+        Assert.IsNull(game.State);
+
+        PressTutorial(Vector2Int.zero, back: true);
+        Assert.IsFalse(TutorialPromptOpen());
+        Assert.IsNull(game.State);
+
+        PressLobby(Vector2Int.zero, confirm: true);
+        PressTutorial(Vector2Int.right, confirm: true);
+        Assert.AreEqual(RoundPhase.Preparation, game.CurrentPhase);
+        Assert.IsFalse(TutorialFlag("TutorialActive"));
+
+        OpenLobby();
+        PressLobby(Vector2Int.zero, confirm: true);
+        PressLobby(Vector2Int.up, confirm: true);
+        Assert.IsFalse(TutorialPromptOpen());
+        Assert.AreEqual(RoundPhase.Preparation, game.CurrentPhase);
+        Assert.IsFalse(TutorialFlag("TutorialActive"));
+    }
+
+    [Test]
+    public void FirstRunTutorialResumesAndFinishesWhenTheShopClosesWithoutAPurchase()
+    {
+        PressLobby(Vector2Int.zero, confirm: true);
+        PressTutorial(Vector2Int.zero, confirm: true);
+        Assert.AreEqual(RoundPhase.Preparation, game.CurrentPhase);
+        Assert.IsTrue(TutorialFlag("TutorialActive"));
+
+        OpenLobby();
+        SelectContinue();
+        Assert.IsFalse(TutorialPromptOpen());
+        Assert.IsTrue(TutorialFlag("TutorialActive"));
+
+        ResolveBlackjack(GameManager.BlackjackResult.Loss);
+        Assert.IsTrue(TutorialFlag("RequiresTutorialShop"));
+        int gold = game.State.Gold;
+        Invoke(demo, "OpenRelicShop");
+        Assert.IsTrue(game.IsRelicShopOpen);
+        Invoke(demo, "NavigateRelicShop", Vector2Int.zero, false, true);
+
+        Assert.IsFalse(game.IsRelicShopOpen);
+        Assert.IsFalse(TutorialFlag("RequiresTutorialShop"));
+        Assert.IsFalse(TutorialFlag("TutorialActive"));
+        Assert.AreEqual(gold, game.State.Gold);
+        Assert.IsEmpty(game.State.OwnedRelics);
+        Assert.AreEqual(RoundPhase.BlackjackResolved, game.CurrentPhase);
+
+        OpenLobby();
+        SelectContinue();
+        Assert.AreEqual(RoundPhase.Preparation, game.CurrentPhase);
+        Assert.IsFalse(TutorialFlag("TutorialActive"));
+    }
+
+    [Test]
+    public void WitchDessertIsAwardedOnlyOnWinAndRestoresAsAnOwnedStack()
+    {
+        RelicDataSO witch = GetPr36Relic("WitchGingerbreadHouse");
+        Invoke(demo, "StartRunFromLobby");
+        ResolveBlackjack(GameManager.BlackjackResult.Draw);
+        Invoke(game.State, "SetRelicShopStock", 0, new[] { witch.RelicId });
+        Invoke(demo, "OpenRelicShop");
+        Assert.IsTrue(game.IsRelicShopOpen);
+        int gold = game.State.Gold;
+        Invoke(demo, "NavigateRelicShop", Vector2Int.zero, true, false);
+        Invoke(demo, "NavigateRelicShop", Vector2Int.zero, true, false);
+        CollectionAssert.AreEqual(new[] { witch }, game.State.OwnedRelics);
+        Assert.AreEqual(gold - witch.ShopPrice, game.State.Gold);
+        game.CloseRelicShop();
+        FinishStage(GameManager.BlackjackResult.Draw, reward: 100);
+
+        foreach (var outcome in new[] { GameManager.BlackjackResult.Loss, GameManager.BlackjackResult.Draw })
+        {
+            Invoke(demo, "ContinueRun");
+            ResolveBlackjack(outcome);
+            CollectionAssert.AreEqual(new[] { witch }, game.State.OwnedRelics);
+            FinishStage(outcome);
+        }
+
+        Invoke(demo, "ContinueRun");
+        gold = game.State.Gold;
+        ResolveBlackjack(GameManager.BlackjackResult.Win);
+        Assert.AreEqual(2, game.State.OwnedRelics.Count);
+        RelicDataSO dessert = game.State.OwnedRelics[1];
+        CollectionAssert.Contains(new[] { GetRelic("StrawberryShortcake"), GetRelic("BlueberryParfait"),
+            GetRelic("PistachioMacaron"), GetRelic("LemonTart") }, dessert);
+        Assert.AreEqual(gold, game.State.Gold);
+        Assert.IsFalse(game.TryResolveBlackjack(game.CurrentRoundId, GameManager.BlackjackResult.Win));
+        Assert.AreEqual(2, game.State.OwnedRelics.Count);
+
+        Assert.IsTrue(game.TryOpenRelicShop());
+        Assert.IsTrue(game.TryBuyRelic(dessert));
+        Assert.IsFalse(game.TryBuyRelic(dessert));
+        game.CloseRelicShop();
+        FinishStage(GameManager.BlackjackResult.Win);
+
+        OpenLobby();
+        SelectContinue();
+        CollectionAssert.AreEqual(new[] { witch, dessert, dessert }, game.State.OwnedRelics);
+        Assert.AreEqual(gold - dessert.ShopPrice, game.State.Gold);
+    }
+
+    [Test]
+    public void CloverRestoresCharlieProgressAndTransformsTheThirdWinningSummon()
+    {
+        RelicDataSO clover = GetPr36Relic("TornLeafClover");
+        RelicDataSO reward = GetPr36Relic("FiveLeafClover");
+        Invoke(demo, "StartRunFromLobby");
+        ResolveBlackjack(GameManager.BlackjackResult.Draw);
+        Assert.IsTrue(game.TryOpenRelicShop());
+        Assert.IsTrue(game.TryBuyRelic(clover));
+        game.CloseRelicShop();
+        FinishStage(GameManager.BlackjackResult.Draw);
+
+        Invoke(demo, "ContinueRun");
+        ResolveBlackjack(GameManager.BlackjackResult.Win);
+        Assert.AreEqual(0, Invoke(game.State, "GetQuestProgress", clover));
+        FinishStage(GameManager.BlackjackResult.Win);
+
+        for (int wins = 1; wins <= 2; wins++)
+        {
+            Invoke(demo, "ContinueRun");
+            ResolveCharlie(GameManager.BlackjackResult.Win);
+            Assert.AreEqual(wins, Invoke(game.State, "GetQuestProgress", clover));
+            Assert.IsTrue(game.State.OwnsRelic(clover));
+            FinishStage(GameManager.BlackjackResult.Win);
+        }
+
+        OpenLobby();
+        SelectContinue();
+        Assert.AreEqual(2, Invoke(game.State, "GetQuestProgress", clover));
+        Invoke(demo, "ContinueRun");
+        ResolveCharlie(GameManager.BlackjackResult.Win);
+        Assert.IsFalse(game.State.OwnsRelic(clover));
+        Assert.IsTrue(game.State.OwnsRelic(reward));
+        var card = new UnitSummonCard(UnitSummonCard.CardSuit.Hearts, UnitSummonCard.CardRank.Two);
+        object[] preview = { card, null };
+        Assert.IsTrue((bool)Invoke(game.State, "TryPreviewSummonPrimaryStat", preview));
+        Assert.AreEqual(10, ((UnitStatBreakdown)preview[1]).Total);
+        Assert.IsTrue(game.TryCompleteBlackjack(GameManager.BlackjackResult.Win, new[] { card }));
+        var unit = game.State.OwnedUnits.Single();
+        Assert.AreEqual(10, unit.Strength);
+        Assert.AreEqual(UnitSummonCard.CardRank.Ten, unit.SummonCard.Rank);
+        Assert.AreEqual(UnitSummonCard.CardRank.Two, card.Rank);
+    }
+
+    [Test]
     public void MalformedSaveKeepsNewGameAvailable()
     {
         File.WriteAllText(savePath, "{ broken JSON");
@@ -357,6 +569,7 @@ public sealed class RunCheckpointTests
         Assert.IsNull(ReadField("savedRun"));
         Assert.IsNotNull(ReadField("saveStatus"));
         PressLobby(Vector2Int.zero, confirm: true);
+        PressTutorial(Vector2Int.right, confirm: true);
         Assert.AreEqual(RoundPhase.Preparation, game.CurrentPhase);
         OpenLobby();
         SelectContinue();
@@ -392,6 +605,22 @@ public sealed class RunCheckpointTests
         Invoke(demo, "ApplyLobbyAction", action);
     }
 
+    private void PressTutorial(Vector2Int direction, bool confirm = false, bool back = false)
+    {
+        object tutorial = ReadField("tutorial");
+        object choice = Invoke(tutorial, "NavigatePrompt", direction, confirm, back);
+        Invoke(demo, "ApplyTutorialChoice", choice);
+    }
+
+    private bool TutorialPromptOpen()
+    {
+        object tutorial = ReadField("tutorial");
+        return (bool)tutorial.GetType().GetProperty("IsPromptOpen", PrivateInstance).GetValue(tutorial);
+    }
+
+    private bool TutorialFlag(string name) =>
+        (bool)typeof(CoreRoundFlowDemo).GetProperty(name, PrivateInstance).GetValue(demo);
+
     private int HighestStage()
     {
         object progress = ReadField("progress");
@@ -399,6 +628,8 @@ public sealed class RunCheckpointTests
     }
 
     private object ReadField(string name) => typeof(CoreRoundFlowDemo).GetField(name, PrivateInstance).GetValue(demo);
+
+    private static object ReadPublicField(object owner, string name) => owner.GetType().GetField(name).GetValue(owner);
 
     private void WinStage()
     {
@@ -412,6 +643,14 @@ public sealed class RunCheckpointTests
     {
         Assert.IsTrue(game.TryStartBlackjack());
         Assert.IsTrue(game.TryResolveBlackjack(game.CurrentRoundId, result));
+    }
+
+    private void ResolveCharlie(GameManager.BlackjackResult outcome)
+    {
+        Assert.IsTrue(game.TryStartBlackjack());
+        var constructor = typeof(BlackjackResolution).GetConstructors(PrivateInstance).Single();
+        object resolution = constructor.Invoke(new object[] { outcome, BlackjackWinType.FiveCardCharlie, null, null });
+        Assert.IsTrue((bool)Invoke(game, "TryResolveBlackjack", game.CurrentRoundId, resolution));
     }
 
     private void FinishStage(GameManager.BlackjackResult result, bool won = true, int reward = 0)
@@ -435,6 +674,13 @@ public sealed class RunCheckpointTests
     }
 
     private static RelicDataSO GetRelic(string name) => Resources.Load<RelicDataSO>($"Relics/{name}");
+
+    private static RelicDataSO GetPr36Relic(string name)
+    {
+        RelicDataSO relic = GetRelic(name);
+        if (relic == null) Assert.Ignore($"{name} is supplied by PR #36.");
+        return relic;
+    }
 
     private static object Invoke(object owner, string method, params object[] args) =>
         owner.GetType().GetMethod(method, PrivateInstance).Invoke(owner, args);

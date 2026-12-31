@@ -82,7 +82,7 @@ internal sealed class PlaytestCodex
         var panel = new Rect((Screen.width - width) / 2, 12, width, Screen.height - 24);
         GUI.Box(panel, GUIContent.none, skin.CodexPanel);
         GUI.Label(new Rect(panel.x + 31, panel.y + 23, width - 210, 37), "도감", title);
-        if (GUI.Button(new Rect(panel.xMax - 164, panel.y + 24, 140, 34), "로비 [Esc]", skin.CodexButton))
+        if (skin.CodexButton.Draw(new Rect(panel.xMax - 164, panel.y + 24, 140, 34), "로비 [Esc]"))
         {
             return true;
         }
@@ -91,8 +91,8 @@ internal sealed class PlaytestCodex
         for (int i = 0; i < tabs.Length; i++)
         {
             var tab = new Rect(panel.x + 22 + i * tabWidth, panel.y + 66, tabWidth, 36);
-            GUIStyle style = i == tabIndex ? skin.SelectedCodexTab : skin.CodexButton;
-            if (GUI.Button(tab, tabs[i], style))
+            PlaytestButton style = i == tabIndex ? skin.SelectedCodexTab : skin.CodexButton;
+            if (style.Draw(tab, tabs[i]))
             {
                 SelectTab(i);
             }

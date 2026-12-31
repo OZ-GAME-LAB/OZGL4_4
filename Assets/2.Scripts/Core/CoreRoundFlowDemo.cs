@@ -75,12 +75,15 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private readonly PlaytestDeckView deckView = new PlaytestDeckView();
     private readonly PlaytestOwnedRelicBar ownedRelicBar = new PlaytestOwnedRelicBar();
     private readonly PlaytestLobby lobby = new PlaytestLobby();
+    private readonly PlaytestRunResult runResultView = new PlaytestRunResult();
+    private readonly PlaytestTutorial tutorial = new PlaytestTutorial();
     private CardDataSO[] deckCards;
     private PlaytestRelicShop relicShop;
     private RunBlackjackBridge blackjack;
     private RunCheckpointStore checkpointStore;
     private CoreProgressSave progress = new CoreProgressSave { version = CoreProgressSave.CurrentVersion };
     private RunState savedRun;
+    private RunSummary activeRunResult;
     private string saveStatus;
     private CoreBattlePresentation battlePresentation;
     private CoreDeploymentBoard deploymentBoard;
@@ -98,13 +101,17 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private int unitIndex;
     private bool FinalStageWon => gameManager.LastBattleWon == true
         && !battleManager.HasStage(gameManager.State.RoundNumber + 1);
+    private bool RunFinished => gameManager.LastBattleWon == false || FinalStageWon;
+    private bool TutorialActive => progress.tutorialStatus == FirstRunTutorialStatus.Active
+        && gameManager.State is { RoundNumber: 1 };
+    private bool RequiresTutorialShop => TutorialActive && gameManager.CurrentPhase == RoundPhase.BlackjackResolved
+        && gameManager.CanOpenRelicShop;
     private bool HasBattleHud => battleFieldView != null && battleControlsHud != null
         && SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
     private bool HasDeploymentHud => HasBattleHud && deploymentFieldView != null && deploymentBoard != null;
     private bool IsBattleBusy => HasBattleHud ? battleFieldView.IsBusy : battlePresentation?.IsBusy == true;
     private bool IsBattlefieldPhase => HasBattleHud
         && gameManager.CurrentPhase is RoundPhase.Deployment or RoundPhase.Battle or RoundPhase.Result;
-    private string lastRunStatus;
     private Guid? absorptionMaterial;
     private Guid? absorptionRecipient;
     private bool viewsDirty;
@@ -212,6 +219,24 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     private void Update()
     {
         Keyboard keyboard = Keyboard.current;
+        if (tutorial.IsPromptOpen)
+        {
+            if (keyboard != null)
+            {
+                ApplyTutorialChoice(tutorial.NavigatePrompt(ReadArrowInput(keyboard),
+                    ConfirmPressed(keyboard) || keyboard.spaceKey.wasPressedThisFrame, keyboard.escapeKey.wasPressedThisFrame));
+            }
+            return;
+        }
+        if (activeRunResult != null)
+        {
+            if (keyboard != null)
+            {
+                if (ConfirmPressed(keyboard) || keyboard.spaceKey.wasPressedThisFrame) CloseRunResult();
+                else runResultView.ScrollRelics(ReadArrowInput(keyboard).y);
+            }
+            return;
+        }
         if (IsBattleBusy)
         {
             if (!HasBattleHud && gameManager.CurrentPhase == RoundPhase.Battle) ReadBattleInput(keyboard);
@@ -221,11 +246,11 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         {
             pendingBattleResult = null;
             sounds?.Play(result == BattleResult.Victory ? CoreSound.Victory : CoreSound.Defeat);
-            if (result == BattleResult.Defeat && !HasBattleHud)
-            {
-                ReturnToLobbyAfterDefeat();
-                return;
-            }
+        }
+        if (gameManager.CurrentPhase == RoundPhase.Result && RunFinished)
+        {
+            activeRunResult = progress.lastRun;
+            return;
         }
         if (ReadDeploymentBoardClick()) return;
         if (keyboard != null)
@@ -257,7 +282,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             }
             if (gameManager.IsRelicShopOpen)
             {
-                if (relicShop.Navigate(direction, confirm, back)) PlayMenuMove();
+                NavigateRelicShop(direction, confirm, back);
                 return;
             }
             if (ReadToolbarInput(direction, confirm, back))
@@ -278,7 +303,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
                     SelectBlackjackAction(direction.x, !confirm && gameManager.CanOpenRelicShop);
                     if (confirm)
                     {
-                        if (blackjackRightAction && gameManager.CanOpenRelicShop) OpenRelicShop();
+                        if (RequiresTutorialShop || (blackjackRightAction && gameManager.CanOpenRelicShop)) OpenRelicShop();
                         else SummonBlackjackHand();
                     }
                     return;
@@ -387,6 +412,20 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             UpdateBattlefield();
             PlayMenuConfirm();
         }
+    }
+
+    private void NavigateRelicShop(Vector2Int direction, bool confirm, bool back)
+    {
+        if (relicShop.Navigate(direction, confirm, back)) PlayMenuMove();
+        FinishTutorialIfShopClosed();
+    }
+
+    private void FinishTutorialIfShopClosed()
+    {
+        if (!TutorialActive || gameManager.IsRelicShopOpen) return;
+
+        progress.tutorialStatus = FirstRunTutorialStatus.Finished;
+        SaveProgress(progress.checkpoint);
     }
 
     private void PlayMenuConfirm() => sounds?.Play(CoreSound.Confirm);
@@ -562,6 +601,11 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             cardFlipTimes.Clear();
             sealRevealTimes.Clear();
         }
+        if (phase == RoundPhase.Deployment)
+        {
+            FinishTutorialIfShopClosed();
+            if (gameManager.LastBlackjackResult == GameManager.BlackjackResult.Win) gameManager.State.CountBlackjackWin();
+        }
         // The live grid will change as units move and die during combat.
         if (phase == RoundPhase.Battle && battleManager.Deployment != null)
         {
@@ -574,9 +618,16 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         }
         else if (phase == RoundPhase.Result)
         {
-            SaveProgress(gameManager.LastBattleWon == true && !FinalStageWon
-                ? gameManager.State.CaptureCheckpoint(true)
-                : null);
+            if (RunFinished)
+            {
+                gameManager.CloseDeckView();
+                progress.lastRun = gameManager.State.CaptureSummary(gameManager.LastBattleWon == true);
+                SaveProgress(null);
+            }
+            else
+            {
+                SaveProgress(gameManager.State.CaptureCheckpoint(true));
+            }
         }
     }
 
@@ -913,7 +964,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         bool inDeployment = deploymentBoard != null && gameManager.CurrentPhase == RoundPhase.Deployment
             && deployment != null && battleManager.Enemies != null;
         bool showDeployment = inDeployment && !gameManager.IsDeckViewOpen && !gameManager.IsRelicShopOpen;
-        bool showCombat = !gameManager.IsDeckViewOpen && battleManager.Flow != null
+        bool showCombat = activeRunResult == null && !gameManager.IsDeckViewOpen && battleManager.Flow != null
             && gameManager.CurrentPhase is RoundPhase.Battle or RoundPhase.Result;
 
         if (!showDeployment) deploymentBoard?.Clear();
@@ -1180,65 +1231,73 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         if (gameManager.TryCompleteBattle(gameManager.CurrentRoundId, false, 0))
         {
             sounds?.Play(CoreSound.Defeat);
-            ReturnToLobbyAfterDefeat();
         }
     }
 
-    private void ReturnToLobbyAfterDefeat()
+    private void CloseRunResult()
     {
-        if (gameManager.LastBattleWon == false)
-        {
-            ReturnToLobby($"지난 런 · {gameManager.State.RoundNumber}스테이지 패배");
-        }
+        if (activeRunResult == null) return;
+
+        PlayMenuConfirm();
+        ReturnToLobby();
     }
 
     private void ContinueRun()
     {
-        if (gameManager.LastBattleWon == false)
-        {
-            PlayMenuConfirm();
-            ReturnToLobbyAfterDefeat();
-            return;
-        }
-
-        if (FinalStageWon)
-        {
-            PlayMenuConfirm();
-            ReturnToLobby($"지난 런 · {gameManager.State.RoundNumber}스테이지 클리어");
-            return;
-        }
-
-        if (gameManager.TryStartNextRound(1))
+        if (!RunFinished && gameManager.TryStartNextRound(1))
         {
             PlayMenuConfirm();
             ClearRound();
         }
     }
 
-    private void ReturnToLobby(string result)
+    private void ReturnToLobby()
     {
         if (gameManager.TryEndRun())
         {
             ClearRound();
-            lastRunStatus = result;
         }
     }
 
-    private void StartRunFromLobby()
+    private void StartRunFromLobby() => StartNewRun(FirstRunTutorialStatus.Finished);
+
+    private void StartNewRun(FirstRunTutorialStatus tutorialStatus)
     {
+        FirstRunTutorialStatus previous = progress.tutorialStatus;
+        // Entering Preparation saves immediately, including this choice.
+        progress.tutorialStatus = tutorialStatus;
         if (gameManager.TryStartRun(1, PlaytestStartingGold, deckCards))
         {
             savedRun = null;
-            lastRunStatus = null;
             ClearRound();
             relicShop.Reset();
+        }
+        else
+        {
+            progress.tutorialStatus = previous;
         }
     }
 
     private void ApplyLobbyAction(PlaytestLobby.Action action)
     {
-        if (action == PlaytestLobby.Action.StartNew) StartRunFromLobby();
+        if (action == PlaytestLobby.Action.StartNew)
+        {
+            if (progress.tutorialStatus == FirstRunTutorialStatus.NotOffered) tutorial.OpenPrompt();
+            else StartRunFromLobby();
+        }
         else if (action == PlaytestLobby.Action.Resume) ResumeRunFromLobby();
+    }
+
+    private void ApplyTutorialChoice(PlaytestTutorial.Choice choice)
+    {
+        if (choice == PlaytestTutorial.Choice.None) return;
+
+        tutorial.ClosePrompt();
+        if (choice == PlaytestTutorial.Choice.Cancel) return;
+
+        PlayMenuConfirm();
+        if (choice == PlaytestTutorial.Choice.Start) StartNewRun(FirstRunTutorialStatus.Active);
+        else StartRunFromLobby();
     }
 
     private void ResumeRunFromLobby()
@@ -1246,7 +1305,6 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         if (savedRun != null && gameManager.TryResumeRun(savedRun, progress.checkpoint.stageWon))
         {
             savedRun = null;
-            lastRunStatus = null;
             ClearRound();
             relicShop.Reset();
         }
@@ -1281,15 +1339,15 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         }
     }
 
-    private string LobbyStatus => saveStatus ?? battleMessage ?? lastRunStatus ?? (savedRun == null
+    private string LobbyStatus => saveStatus ?? battleMessage ?? (savedRun == null
         ? null
         : $"저장된 런 · {savedRun.RoundNumber}스테이지 {(progress.checkpoint.stageWon ? "승리" : "시작")}");
 
     private static Rect DefeatButton => new Rect(12, Mathf.Max(107, Screen.height - 48), 148, 34);
     private GUIStyle runPlate;
-    private GUIStyle runButton;
-    private GUIStyle focusedRunButton;
-    private GUIStyle primaryRunButton;
+    private PlaytestButton runButton;
+    private PlaytestButton focusedRunButton;
+    private PlaytestButton primaryRunButton;
     private GUIStyle runTitle;
     private GUIStyle runStatus;
     private GUIStyle runGoldCaption;
@@ -1335,6 +1393,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         battlePresentation?.Dispose();
         battlePresentation = null;
         pendingBattleResult = null;
+        activeRunResult = null;
         battleManager.EndBattle();
         UpdateBattlefield();
         blackjack.Clear();
@@ -1365,9 +1424,20 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
     private void OnGUI()
     {
+        if (tutorial.IsPromptOpen)
+        {
+            ApplyTutorialChoice(tutorial.DrawPrompt());
+            return;
+        }
+        if (activeRunResult != null)
+        {
+            if (runResultView.Draw(activeRunResult)) CloseRunResult();
+            return;
+        }
         if (gameManager.State == null)
         {
-            ApplyLobbyAction(lobby.Draw(cardArt, deckCards?.Length >= 4, savedRun != null, progress.highestStage, LobbyStatus));
+            ApplyLobbyAction(lobby.Draw(cardArt, deckCards?.Length >= 4, savedRun != null,
+                progress.highestStage, LobbyStatus, progress.lastRun));
             return;
         }
 
@@ -1582,8 +1652,8 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
                     DrawBattlePanel(new Rect(button.x + 10f, button.y + 9f, 12f, 12f), TableSwatches[selectedTableColor], edge);
                 textInset = 31f;
             }
-            GUI.Label(new Rect(button.x + textInset, button.y, button.width - textInset - 4f, button.height), text,
-                runHeaderAction);
+            PlaytestMenuSkin.DrawFittedLabel(new Rect(button.x + textInset, button.y,
+                button.width - textInset - 4f, button.height), new GUIContent(text), runHeaderAction);
         }
         return GUI.Button(button, GUIContent.none, GUIStyle.none);
     }
@@ -1602,7 +1672,10 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         }
         if (gameManager.IsRelicShopOpen)
         {
-            relicShop.Draw(runButton, primaryRunButton, cardArt);
+            float guideBottom = TutorialActive ? tutorial.DrawHint(PlaytestOwnedRelicBar.Bottom + 6f,
+                "마우스를 올리거나 방향키로 유물 효과를 확인하세요. 구매는 선택이에요. Close 또는 Esc로 나갈 수 있어요.") : 0f;
+            relicShop.Draw(runButton, primaryRunButton, cardArt, guideBottom);
+            FinishTutorialIfShopClosed();
             return;
         }
 
@@ -1655,12 +1728,12 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
         bool playingFinalAction = phase == RoundPhase.Result
             && (IsBattleBusy || pendingBattleResult.HasValue);
-        if (phase == RoundPhase.Result && !playingFinalAction)
+        if (phase == RoundPhase.Result && !playingFinalAction && !RunFinished)
         {
             Rect button = ResultActionBounds(new Vector2(Screen.width, Screen.height));
-            string label = FinalStageWon || gameManager.LastBattleWon == false ? "Lobby [Enter]" : "Next stage [Enter]";
+            const string label = "Next stage [Enter]";
             if (IsBattlefieldPhase ? DrawBattleButton(button, label, toolbarIndex < 0)
-                : GUI.Button(button, label, primaryRunButton))
+                : primaryRunButton.Draw(button, label))
             {
                 ContinueRun();
             }
@@ -1691,7 +1764,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             {
                 GUI.Label(new Rect(allyArea.x, allyArea.yMax + 6, boardWidth, 36), battleMessage, hudStyle);
             }
-            if (phase == RoundPhase.Battle) GUI.Button(DefeatButton, "Force defeat", runButton);
+            if (phase == RoundPhase.Battle) runButton.Draw(DefeatButton, "Force defeat");
         }
     }
 
@@ -1760,9 +1833,9 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         return new Rect(x, y, boardWidth / 2f - 4f, height);
     }
 
-    internal static Rect DrawOverlayPanel(float maxWidth, float maxHeight, GUIStyle style)
+    internal static Rect DrawOverlayPanel(float maxWidth, float maxHeight, GUIStyle style, float minTop = 0f)
     {
-        const float top = PlaytestOwnedRelicBar.Bottom + 6f;
+        float top = Mathf.Max(PlaytestOwnedRelicBar.Bottom + 6f, minTop);
         float availableHeight = Screen.height - top - 12;
         float width = Mathf.Min(maxWidth, Screen.width - 24);
         float height = Mathf.Min(maxHeight, availableHeight);
@@ -1773,7 +1846,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
     private string RelicShopLabel => $"Relic Shop  ·  {gameManager.State.Gold} G";
 
-    private void DrawRelicShopButton(Rect button, bool focused = false)
+    private void DrawRelicShopButton(Rect button, bool focused = false, string labelOverride = null)
     {
         if (gameManager.State.IsRelicShopBlocked)
         {
@@ -1787,9 +1860,9 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         if (!gameManager.CanOpenRelicShop) return;
 
         bool selected = focused || toolbarIndex == ShopMenuIndex;
-        string label = button.width < 135f ? $"Shop · {gameManager.State.Gold} G" : RelicShopLabel;
+        string label = labelOverride ?? (button.width < 135f ? $"Shop · {gameManager.State.Gold} G" : RelicShopLabel);
         if (IsBattlefieldPhase ? DrawBattleButton(button, label, selected)
-            : GUI.Button(button, label, selected ? focusedRunButton : runButton))
+            : (selected ? focusedRunButton : runButton).Draw(button, label))
         {
             OpenRelicShop();
         }
@@ -1799,7 +1872,9 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
     {
         const float padding = 12;
         const float stepButtonWidth = 75;
-        Rect panel = DrawOverlayPanel(325, 164, runPlate);
+        float guideBottom = TutorialActive ? tutorial.DrawHint(PlaytestOwnedRelicBar.Bottom + 6f,
+            "베팅은 선택이에요. 걸 골드를 정한 뒤 Deal 또는 Enter로 카드를 받으세요.") : 0f;
+        Rect panel = DrawOverlayPanel(325, 164, runPlate, guideBottom);
         GUI.Label(new Rect(panel.x, panel.y + 9, panel.width, 25),
             $"Gold  ·  {gameManager.State.Gold} G", centeredStyle);
 
@@ -1810,12 +1885,12 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         int increment = Mathf.Min(BetStepGold, maxBetGold - selectedBetGold);
         bool enabled = GUI.enabled;
         GUI.enabled = enabled && decrement > 0;
-        if (GUI.Button(decrease, $"−{(decrement > 0 ? decrement : BetStepGold)} G", runButton))
+        if (runButton.Draw(decrease, $"−{(decrement > 0 ? decrement : BetStepGold)} G"))
         {
             ChangeBet(-1);
         }
         GUI.enabled = enabled && increment > 0;
-        if (GUI.Button(increase, $"+{(increment > 0 ? increment : BetStepGold)} G", runButton))
+        if (runButton.Draw(increase, $"+{(increment > 0 ? increment : BetStepGold)} G"))
         {
             ChangeBet(1);
         }
@@ -1824,7 +1899,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         GUI.Label(new Rect(decrease.xMax, decrease.y, increase.x - decrease.xMax, decrease.height),
             $"Bet  ·  {selectedBetGold} G", centeredStyle);
         var deal = new Rect(panel.x + padding, panel.y + 81, panel.width - 2 * padding, 35);
-        if (GUI.Button(deal, "Deal  [Enter]", primaryRunButton))
+        if (primaryRunButton.Draw(deal, "Deal  [Enter]"))
         {
             StartBlackjack();
         }
@@ -1869,7 +1944,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             CardInstance card = candidates[i];
             var slot = new Rect(x + i * cardWidth + 2, panel.y + 68, cardWidth - 4, cardHeight);
             bool selected = selectedAces.Contains(card);
-            if (GUI.Button(slot, GUIContent.none, selected ? primaryRunButton : runButton))
+            if ((selected ? primaryRunButton : runButton).Draw(slot))
             {
                 aceSelectionIndex = i;
                 ToggleAceSelection(card);
@@ -1883,7 +1958,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         var confirm = new Rect(panel.center.x - 108, panel.yMax - 48, 216, 36);
         bool enabled = GUI.enabled;
         GUI.enabled = enabled && selectedAces.Count == required;
-        bool clicked = GUI.Button(confirm, $"Convert cards  ·  {selectedAces.Count}/{required}", primaryRunButton);
+        bool clicked = primaryRunButton.Draw(confirm, $"Convert cards  ·  {selectedAces.Count}/{required}");
         GUI.enabled = enabled;
         if (aceSelectionIndex == candidates.Count) PlaytestMenuSkin.DrawFocus(confirm);
         if (clicked) blackjack.TryConvertAces(selectedAces.ToArray());
@@ -1897,6 +1972,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         }
 
         float top = PlaytestOwnedRelicBar.Bottom + (toolbarIndex >= 0 ? 30f : 6f);
+        if (TutorialActive) top = tutorial.DrawHint(top, BlackjackTutorialHint(finished));
         var table = new BlackjackTableLayout(new Vector2(Screen.width, Screen.height), TableFeltBounds, finished, top);
         float now = Time.unscaledTime;
         string dealerTotal = blackjack.Dealer.Hands.All(card => IsCardFaceVisible(card, now))
@@ -1924,11 +2000,17 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             }
 
             Rect actions = table.Actions;
+            bool phaseFocused = toolbarIndex < 0;
+            if (RequiresTutorialShop)
+            {
+                float width = Mathf.Min(240f, actions.width);
+                DrawRelicShopButton(new Rect(actions.center.x - width / 2f, actions.y, width, actions.height),
+                    phaseFocused, "Relic Shop [Enter]");
+                return;
+            }
             float half = Mathf.Min(206, (actions.width - 10) / 2);
             var summonButton = new Rect(actions.center.x - half - 5, actions.y, half, actions.height);
-            bool phaseFocused = toolbarIndex < 0;
-            if (GUI.Button(summonButton, $"Summon {cards.Count}",
-                phaseFocused && !blackjackRightAction ? focusedRunButton : runButton))
+            if ((phaseFocused && !blackjackRightAction ? focusedRunButton : runButton).Draw(summonButton, $"Summon {cards.Count}"))
             {
                 SummonBlackjackHand();
                 return;
@@ -1945,17 +2027,20 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         bool actionFocused = isPlayerTurn && toolbarIndex < 0;
         GUI.enabled = enabled && blackjack.CanHit;
         Rect controls = table.Actions;
-        float buttonWidth = Mathf.Min(148, (controls.width - 10) / 2);
+        float buttonWidth = Mathf.Min(172f, (controls.width - 10f) / 2f);
         var hitButton = new Rect(controls.center.x - buttonWidth - 5, controls.y, buttonWidth, controls.height);
         var standButton = new Rect(controls.center.x + 5, controls.y, buttonWidth, controls.height);
-        bool hit = DrawBlackjackButton(hitButton, "Hit  [H]", cardArt.HitIcon, actionFocused && !standSelected);
+        const string hitLabel = "Hit [H]";
+        const string standLabel = "Stand [S]";
+        bool compact = Event.current.type == EventType.Repaint && !runButton.FitsArtwork(standButton, standLabel, cardArt.StandIcon);
+        bool hit = (actionFocused && !standSelected ? focusedRunButton : runButton).Draw(hitButton, hitLabel, cardArt.HitIcon, compact);
         if (hit)
         {
             blackjackRightAction = false;
             blackjack.Hit();
         }
         GUI.enabled = enabled && isPlayerTurn;
-        if (DrawBlackjackButton(standButton, "Stand  [S]", cardArt.StandIcon, actionFocused && standSelected))
+        if ((actionFocused && standSelected ? focusedRunButton : runButton).Draw(standButton, standLabel, cardArt.StandIcon, compact))
         {
             blackjack.Stand();
         }
@@ -1963,16 +2048,24 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         if (isPlayerTurn) DrawBlackjackActionHint(controls);
     }
 
-    private bool DrawBlackjackButton(Rect area, string label, Texture2D icon, bool focused)
+    private string BlackjackTutorialHint(bool finished)
     {
-        var style = focused ? focusedRunButton : runButton;
-        if (icon == null || area.width < 96f) return GUI.Button(area, label, style);
+        if (!finished)
+        {
+            if (blackjack.IsPlayerTurn)
+                return "Hit [H]은 카드 한 장을 더 받고, Stand [S]는 지금 합계로 멈춰요. 21을 넘기면 패배해요.";
+            return blackjackManager.CurrentState == BlackjackState.Preparation
+                ? "카드를 나누고 있어요. 내 차례가 되면 Hit과 Stand를 선택할 수 있어요."
+                : "딜러 차례가 끝나면 승패를 확인할 수 있어요.";
+        }
 
-        bool pressed = GUI.Button(area, GUIContent.none, style);
-        float size = Mathf.Min(24f, area.height - 4f);
-        GUI.DrawTexture(new Rect(area.x + 8f, area.center.y - size / 2f, size, size), icon, ScaleMode.ScaleToFit);
-        GUI.Label(Rect.MinMaxRect(area.x + 34f, area.y, area.xMax - 4f, area.yMax), label, centeredStyle);
-        return pressed;
+        string result = gameManager.LastBlackjackResult switch
+        {
+            GameManager.BlackjackResult.Win => "블랙잭 승리",
+            GameManager.BlackjackResult.Loss => "블랙잭 패배",
+            _ => "블랙잭 무승부"
+        };
+        return RequiresTutorialShop ? $"{result} · Relic Shop을 눌러 유물을 둘러보세요." : result;
     }
 
     private void DrawBlackjackActionHint(Rect controls)
@@ -2337,7 +2430,9 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
         Color previous = GUI.color;
         if (!enabled) GUI.color = new Color(0.53f, 0.56f, 0.62f);
-        GUI.Label(rect, label, battleButtonStyle);
+        if (Event.current.type == EventType.Repaint)
+            PlaytestMenuSkin.DrawFittedLabel(new Rect(rect.x + 4f, rect.y, rect.width - 8f, rect.height),
+                new GUIContent(label), battleButtonStyle);
         GUI.color = previous;
         return GUI.Button(rect, GUIContent.none, GUIStyle.none);
     }

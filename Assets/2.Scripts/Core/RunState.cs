@@ -19,7 +19,7 @@ public sealed class RunState
     private readonly List<CardInstance> playerDeck = new();
     // Keep stable checkpoint indices for cards previously targeted by a relic.
     private readonly List<CardInstance> savedCards = new();
-    private readonly List<RunCheckpoint.RelicPurchase> relicPurchases = new();
+    private readonly List<RunCheckpoint.RelicAcquisition> acquiredRelics = new();
     private readonly HashSet<string> soldRepeatableRelicIds = new(StringComparer.Ordinal);
     private readonly SuitSealRelic suitSeals = new SuitSealRelic();
     private readonly QuestRelicRun questRelics = new QuestRelicRun();
@@ -37,6 +37,8 @@ public sealed class RunState
     public BlackjackResolution? LastBlackjackResolution { get; private set; }
     public bool LastBlackjackWasCharlieWin => LastBlackjackResolution is
         { Outcome: GameManager.BlackjackResult.Win, WinType: BlackjackWinType.FiveCardCharlie };
+    private int BlackjackWins { get; set; }
+    private int CharlieWins { get; set; }
 
     // 현재 보유 유물과 골드를 기준으로 전투에 전달할 배율을 계산한다.
     public float AllyDamageTakenMultiplier => (float)QuestRelicBonuses.AllyDamageTakenMultiplier(OwnedRelics);
@@ -77,12 +79,29 @@ public sealed class RunState
         PlayerDeck = playerDeck.AsReadOnly();
     }
 
+    internal RunSummary CaptureSummary(bool cleared) => new RunSummary
+    {
+        stage = RoundNumber,
+        cleared = cleared,
+        blackjackWins = BlackjackWins,
+        charlieWins = CharlieWins,
+        finalGold = Gold,
+        relicNames = ownedRelics.GroupBy(relic => relic.RelicId, StringComparer.Ordinal).Select(group =>
+        {
+            string name = group.First().DisplayName;
+            int count = group.Count();
+            return count > 1 ? $"{name} ×{count}" : name;
+        }).ToArray()
+    };
+
     internal RunCheckpoint CaptureCheckpoint(bool stageWon) => new RunCheckpoint
     {
         roundNumber = RoundNumber,
         chips = Chips,
         gold = Gold,
         stageWon = stageWon,
+        blackjackWins = BlackjackWins,
+        charlieWins = CharlieWins,
         cardIds = savedCards.Select(card => card.Data.CardID).ToArray(),
         activeCardIndices = playerDeck.Select(card => savedCards.IndexOf(card)).ToArray(),
         relicStockCycle = RelicStockCycle,
@@ -91,11 +110,11 @@ public sealed class RunState
         relicRerolls = RelicRerolls,
         cardRemovals = CardRemovals,
         cardChanges = CardChanges,
-        relics = relicPurchases.Select(purchase => new RunCheckpoint.RelicPurchase
+        relics = acquiredRelics.Select(entry => new RunCheckpoint.RelicAcquisition
         {
-            relicId = purchase.relicId,
-            cardIndices = purchase.cardIndices,
-            questWins = questRelics.GetProgress(purchase.relicId)
+            relicId = entry.relicId,
+            cardIndices = entry.cardIndices,
+            questWins = questRelics.GetProgress(entry.relicId)
         }).ToArray(),
         aceCardIndices = aceCardIndices.Select(index => savedCards.IndexOf(playerDeck[index])).ToArray(),
         units = ownedUnits.Select(unit => unit.CaptureCheckpoint()).ToArray(),
@@ -115,6 +134,8 @@ public sealed class RunState
             || (!checkpoint.stageWon && checkpoint.chips == 0) || checkpoint.cardIds is not { Length: >= MinimumDeckSize }
             || checkpoint.cardRemovals is < 0 or > DeckEditLimit || checkpoint.cardChanges is < 0 or > DeckEditLimit
             || checkpoint.relicRerolls < 0
+            || checkpoint.blackjackWins < 0 || checkpoint.blackjackWins > checkpoint.roundNumber
+            || checkpoint.charlieWins < 0 || checkpoint.charlieWins > checkpoint.blackjackWins
             || checkpoint.relics == null || checkpoint.units == null || checkpoint.formation == null)
         {
             return false;
@@ -132,27 +153,29 @@ public sealed class RunState
         {
             RoundNumber = checkpoint.roundNumber,
             CardRemovals = checkpoint.cardRemovals,
-            CardChanges = checkpoint.cardChanges
+            CardChanges = checkpoint.cardChanges,
+            BlackjackWins = checkpoint.blackjackWins,
+            CharlieWins = checkpoint.charlieWins
         };
 
         var relicsById = Resources.LoadAll<RelicDataSO>("Relics").ToLookup(relic => relic.RelicId, StringComparer.Ordinal);
-        foreach (RunCheckpoint.RelicPurchase purchase in checkpoint.relics)
+        foreach (RunCheckpoint.RelicAcquisition entry in checkpoint.relics)
         {
-            if (purchase?.cardIndices == null || string.IsNullOrEmpty(purchase.relicId)
-                || purchase.cardIndices.Any(index => index < 0 || index >= deck.Length))
+            if (entry?.cardIndices == null || string.IsNullOrEmpty(entry.relicId)
+                || entry.cardIndices.Any(index => index < 0 || index >= deck.Length))
             {
                 return false;
             }
 
-            var matches = relicsById[purchase.relicId];
+            var matches = relicsById[entry.relicId];
             if (matches.Count() != 1) return false;
             RelicDataSO relic = matches.First();
-            var cards = purchase.cardIndices.Select(index => restored.PlayerDeck[index]).ToArray();
+            var cards = entry.cardIndices.Select(index => restored.PlayerDeck[index]).ToArray();
             if (relic.OwnershipType != RelicOwnershipType.PermanentUnique)
             {
-                if (purchase.questWins != 0 || !restored.TryApplyRelic(relic, cards)) return false;
+                if (entry.questWins != 0 || !restored.TryApplyRelic(relic, cards)) return false;
                 if (relic.OwnershipType == RelicOwnershipType.PermanentStackable) restored.ownedRelics.Add(relic);
-                restored.relicPurchases.Add(purchase);
+                restored.acquiredRelics.Add(entry);
                 continue;
             }
             if (restored.OwnsRelic(relic) || !restored.TryApplyRelic(relic, cards)) return false;
@@ -160,16 +183,16 @@ public sealed class RunState
             RelicDataSO activeRelic = relic;
             if (relic.Effect is QuestRelicEffectSO)
             {
-                if (!restored.questRelics.TryRestoreProgress(relic, purchase.questWins, out activeRelic)
+                if (!restored.questRelics.TryRestoreProgress(relic, entry.questWins, out activeRelic)
                     || restored.OwnsRelic(activeRelic)) return false;
             }
-            else if (purchase.questWins != 0)
+            else if (entry.questWins != 0)
             {
                 return false;
             }
 
             restored.ownedRelics.Add(activeRelic);
-            restored.relicPurchases.Add(purchase);
+            restored.acquiredRelics.Add(entry);
         }
 
         if (!restored.TryRestoreAceConversions(checkpoint.aceCardIndices ?? Array.Empty<int>())) return false;
@@ -196,12 +219,12 @@ public sealed class RunState
         else
         {
             // Before repeatable offers, a purchased relic could only be in stock if its offer was sold.
-            foreach (RunCheckpoint.RelicPurchase purchase in checkpoint.relics)
+            foreach (RunCheckpoint.RelicAcquisition entry in checkpoint.relics)
             {
-                if (restored.RelicStockIds.Contains(purchase.relicId)
-                    && relicsById[purchase.relicId].First().OwnershipType != RelicOwnershipType.PermanentUnique)
+                if (restored.RelicStockIds.Contains(entry.relicId)
+                    && relicsById[entry.relicId].First().OwnershipType != RelicOwnershipType.PermanentUnique)
                 {
-                    restored.soldRepeatableRelicIds.Add(purchase.relicId);
+                    restored.soldRepeatableRelicIds.Add(entry.relicId);
                 }
             }
         }
@@ -371,12 +394,30 @@ public sealed class RunState
     {
         bool? won = resolution.Outcome == GameManager.BlackjackResult.Draw
             ? null : resolution.Outcome == GameManager.BlackjackResult.Win;
-        questRelics.RecordBlackjackResult(roundId, won, ownedRelics, RemoveDestroyedQuest);
+        bool recorded = BlackjackRelicEffects.RecordResult(questRelics, roundId, won, ownedRelics,
+            RemoveDestroyedQuest, resolution.WinType);
         LastBlackjackResolution = resolution;
+        if (recorded && won == true) GrantBlackjackWinRewards();
+    }
+
+    private void GrantBlackjackWinRewards()
+    {
+        int relicCount = ownedRelics.Count;
+        for (int i = 0; i < relicCount; i++)
+        {
+            RelicDataSO reward = BlackjackRelicEffects.RollWinReward(ownedRelics[i].Effect);
+            if (reward != null) RecordRelicAcquisition(reward, Array.Empty<int>());
+        }
+    }
+
+    internal void CountBlackjackWin()
+    {
+        BlackjackWins++;
+        if (LastBlackjackWasCharlieWin) CharlieWins++;
     }
 
     private void RemoveDestroyedQuest(string relicId) =>
-        relicPurchases.RemoveAll(purchase => purchase.relicId == relicId);
+        acquiredRelics.RemoveAll(entry => entry.relicId == relicId);
 
     internal int GetAceSelectionCount(IReadOnlyList<CardInstance> hand) => questRelics.GetAceSelectionCount(hand);
 
@@ -431,10 +472,15 @@ public sealed class RunState
         }
 
         Gold -= relic.ShopPrice;
-        if (relic.OwnershipType != RelicOwnershipType.OneTime) ownedRelics.Add(relic);
+        RecordRelicAcquisition(relic, affectedCards);
         if (relic.OwnershipType != RelicOwnershipType.PermanentUnique) soldRepeatableRelicIds.Add(relic.RelicId);
-        relicPurchases.Add(new RunCheckpoint.RelicPurchase { relicId = relic.RelicId, cardIndices = affectedCards });
         return true;
+    }
+
+    private void RecordRelicAcquisition(RelicDataSO relic, int[] affectedCards)
+    {
+        if (relic.OwnershipType != RelicOwnershipType.OneTime) ownedRelics.Add(relic);
+        acquiredRelics.Add(new RunCheckpoint.RelicAcquisition { relicId = relic.RelicId, cardIndices = affectedCards });
     }
 
     private bool TryApplyRelic(RelicDataSO relic, IReadOnlyList<CardInstance> selectedCards) => relic.Effect switch
@@ -446,14 +492,15 @@ public sealed class RunState
             && questRelics.CardRanks.TryApply(PlayerDeck, selectedCards, rank),
         QuestRelicEffectSO => (selectedCards == null || selectedCards.Count == 0)
             && questRelics.CanOfferQuest(relic, OwnedRelics),
-        _ => false
+        _ => (selectedCards == null || selectedCards.Count == 0) && BlackjackRelicEffects.HasWinReward(relic.Effect)
     };
 
     internal bool TryPreviewSummonPrimaryStat(UnitSummonCard card, out UnitStatBreakdown stat)
     {
         try
         {
-            stat = OwnedUnit.PreviewPrimaryStat(card, SummonStatRelics.CalculateBonus(card, ownedRelics));
+            UnitSummonCard effectiveCard = EffectiveSummonCard(card);
+            stat = OwnedUnit.PreviewPrimaryStat(effectiveCard, SummonStatRelics.CalculateBonus(effectiveCard, ownedRelics));
             return true;
         }
         catch (OverflowException)
@@ -480,8 +527,9 @@ public sealed class RunState
 
             try
             {
-                SummonStatBonus bonus = SummonStatRelics.CalculateBonus(card, ownedRelics);
-                summonedUnits.Add(new OwnedUnit(card, bonus));
+                UnitSummonCard effectiveCard = EffectiveSummonCard(card);
+                SummonStatBonus bonus = SummonStatRelics.CalculateBonus(effectiveCard, ownedRelics);
+                summonedUnits.Add(new OwnedUnit(effectiveCard, bonus));
             }
             catch (OverflowException)
             {
@@ -492,6 +540,9 @@ public sealed class RunState
         ownedUnits.AddRange(summonedUnits);
         return true;
     }
+
+    private UnitSummonCard EffectiveSummonCard(UnitSummonCard card) =>
+        BlackjackRelicEffects.GetEffectiveSummonCard(card, ownedRelics, LastBlackjackWasCharlieWin);
 
     internal bool TryAbsorb(Guid targetId, Guid materialId, out OwnedUnit updatedUnit)
     {

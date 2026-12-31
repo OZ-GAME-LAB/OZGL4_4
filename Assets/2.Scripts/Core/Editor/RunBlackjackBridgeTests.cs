@@ -291,6 +291,14 @@ public sealed class RunBlackjackBridgeTests
 
         CallDemo("StartBattle");
         CallDemo("ForceDefeat");
+        Assert.AreEqual(RoundPhase.Result, game.CurrentPhase);
+        var activeResult = typeof(CoreRoundFlowDemo).GetField("activeRunResult", InstanceMethods);
+        yield return WaitFor(() =>
+        {
+            CallDemo("Update");
+            return activeResult.GetValue(demo) != null;
+        }, "defeat summary");
+        CallDemo("CloseRunResult");
         CallDemo("StartRunFromLobby");
         yield return Summon();
         Assert.IsEmpty(battle.Deployment.DeployedUnits);
@@ -716,7 +724,7 @@ public sealed class RunBlackjackBridgeTests
         Assert.IsTrue(game.TryCompleteBattle(true, 0));
 
         var originalState = game.State;
-        CallDemo("ReturnToLobby", string.Empty);
+        CallDemo("ReturnToLobby");
         CallDemo("LoadProgress");
         CallDemo("ResumeRunFromLobby");
         Assert.That(game.State, Is.Not.Null.And.Not.SameAs(originalState));

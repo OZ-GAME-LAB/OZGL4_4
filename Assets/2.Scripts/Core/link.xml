@@ -1,0 +1,7 @@
+<linker>
+  <assembly fullname="Assembly-CSharp">
+    <type fullname="BlackjackRoguelike.Relics.QuestRelicRun" preserve="methods" />
+    <type fullname="BlackjackRoguelike.Relics.SummonStatRelics" preserve="methods" />
+    <type fullname="BlackjackRoguelike.Relics.BlackjackWinRewardEffectSO*" preserve="all" />
+  </assembly>
+</linker>
