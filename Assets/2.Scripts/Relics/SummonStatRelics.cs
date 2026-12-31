@@ -21,6 +21,28 @@ namespace BlackjackRoguelike.Relics
 
     public static class SummonStatRelics
     {
+        // 미리보기와 실제 소환에서 각각 원본을 한 번만 변환한다. 덱과 블랙잭 정산에는 영향을 주지 않는다.
+        public static UnitSummonCard GetEffectiveSummonCard(UnitSummonCard card,
+            IReadOnlyList<RelicDataSO> ownedRelics, bool isPlayerCharlieWin)
+        {
+            if (!isPlayerCharlieWin || !card.IsValid) return card;
+            if (ownedRelics == null) throw new ArgumentNullException(nameof(ownedRelics));
+
+            foreach (RelicDataSO relic in ownedRelics)
+            {
+                if (relic == null || relic.Effect is not QuestRewardEffectSO { ReverseCharlieSummonValue: true })
+                    continue;
+
+                // J·Q·K는 10으로 계산하고, 에이스는 1과 11 모두 높은 에이스로 소환한다.
+                var rank = card.Rank == UnitSummonCard.CardRank.Ace
+                    ? UnitSummonCard.CardRank.Ace
+                    : (UnitSummonCard.CardRank)(12 - card.SummonValue);
+                return new UnitSummonCard(card.Suit, rank, false, card.BlackjackStatPercent);
+            }
+
+            return card;
+        }
+
         // 배치 전에 새로 소환한 유닛의 주스탯에 이 보너스를 한 번 더한다.
         public static SummonStatBonus CalculateBonus(UnitSummonCard card, IEnumerable<RelicDataSO> ownedRelics)
         {

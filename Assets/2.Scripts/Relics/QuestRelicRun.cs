@@ -46,18 +46,18 @@ namespace BlackjackRoguelike.Relics
             Action<string> onDestroyed = null) =>
             RecordResult(roundId, QuestRelicGoal.RoundVictory, won, ownedRelics, onDestroyed);
 
-        // 무승부는 null로 전달한다.
-        public void RecordBlackjackResult(Guid roundId, bool? won, IList<RelicDataSO> ownedRelics,
-            Action<string> onDestroyed = null) =>
-            RecordResult(roundId, QuestRelicGoal.BlackjackVictory, won, ownedRelics, onDestroyed);
+        // 무승부는 null로 전달한다. 승리 유형을 모르는 판은 특수 승리 조건에 포함하지 않는다.
+        public bool RecordBlackjackResult(Guid roundId, bool? won, IList<RelicDataSO> ownedRelics,
+            Action<string> onDestroyed = null, BlackjackWinType? winType = null) =>
+            RecordResult(roundId, QuestRelicGoal.BlackjackVictory, won, ownedRelics, onDestroyed, winType);
 
-        private void RecordResult(Guid roundId, QuestRelicGoal goal, bool? won, IList<RelicDataSO> ownedRelics,
-            Action<string> onDestroyed)
+        private bool RecordResult(Guid roundId, QuestRelicGoal goal, bool? won, IList<RelicDataSO> ownedRelics,
+            Action<string> onDestroyed, BlackjackWinType? winType = null)
         {
             if (ownedRelics == null)
                 throw new ArgumentNullException(nameof(ownedRelics));
             if (roundId == Guid.Empty || !resolvedResults.Add((roundId, goal)) || !won.HasValue)
-                return;
+                return false;
 
             for (int index = ownedRelics.Count - 1; index >= 0; index--)
             {
@@ -77,6 +77,10 @@ namespace BlackjackRoguelike.Relics
                     continue;
                 }
 
+                if (goal == QuestRelicGoal.BlackjackVictory && quest.RequiredWinType != BlackjackWinType.None
+                    && quest.RequiredWinType != winType)
+                    continue;
+
                 int wins = GetProgress(relic);
                 if (wins < quest.RequiredWins)
                     wins++;
@@ -89,6 +93,8 @@ namespace BlackjackRoguelike.Relics
                 ownedRelics[index] = reward;
                 pendingAceLimit = Math.Max(pendingAceLimit, rewardEffect.AceConversionLimit);
             }
+
+            return true;
         }
 
         public Rank GetEffectiveRank(CardInstance card) => CardRanks.GetEffectiveRank(card);
