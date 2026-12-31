@@ -186,14 +186,14 @@ internal sealed class PlaytestLobby
         return Action.None;
     }
 
-    private bool MenuButton(float y, string label, GUIStyle style, MenuChoice? choice = null)
+    private bool MenuButton(float y, string label, PlaytestButton style, MenuChoice? choice = null)
     {
         var button = new Rect(22, y, 232, 43);
         if (GUI.enabled && choice == menuChoice)
         {
             style = choice == MenuChoice.Exit ? skin.FocusedExitButton : skin.FocusedLobbyButton;
         }
-        return GUI.Button(button, label, style);
+        return style.Draw(button, label);
     }
 
     private void DrawTitle()

@@ -58,9 +58,9 @@ internal sealed class PlaytestTutorial
             GUI.Label(new Rect(24, 66, 452, 37), "첫 블랙잭과 유물 상점 이용을 안내해요.", text);
             var start = new Rect(28, 120, 214, 44);
             var skip = new Rect(258, 120, 214, 44);
-            if (GUI.Button(start, "튜토리얼 시작", skipFocused ? skin.LobbyButton : skin.FocusedLobbyButton))
+            if ((skipFocused ? skin.LobbyButton : skin.FocusedLobbyButton).Draw(start, "튜토리얼 시작"))
                 return Choice.Start;
-            if (GUI.Button(skip, "건너뛰기", skipFocused ? skin.FocusedLobbyButton : skin.LobbyButton))
+            if ((skipFocused ? skin.FocusedLobbyButton : skin.LobbyButton).Draw(skip, "건너뛰기"))
                 return Choice.Skip;
             GUI.Label(new Rect(24, 177, 452, 23), "← / →  선택     Enter  확인     Esc  취소", text);
             return Choice.None;

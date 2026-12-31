@@ -1345,9 +1345,9 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
     private static Rect DefeatButton => new Rect(12, Mathf.Max(107, Screen.height - 48), 148, 34);
     private GUIStyle runPlate;
-    private GUIStyle runButton;
-    private GUIStyle focusedRunButton;
-    private GUIStyle primaryRunButton;
+    private PlaytestButton runButton;
+    private PlaytestButton focusedRunButton;
+    private PlaytestButton primaryRunButton;
     private GUIStyle runTitle;
     private GUIStyle runStatus;
     private GUIStyle runGoldCaption;
@@ -1652,8 +1652,8 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
                     DrawBattlePanel(new Rect(button.x + 10f, button.y + 9f, 12f, 12f), TableSwatches[selectedTableColor], edge);
                 textInset = 31f;
             }
-            GUI.Label(new Rect(button.x + textInset, button.y, button.width - textInset - 4f, button.height), text,
-                runHeaderAction);
+            PlaytestMenuSkin.DrawFittedLabel(new Rect(button.x + textInset, button.y,
+                button.width - textInset - 4f, button.height), new GUIContent(text), runHeaderAction);
         }
         return GUI.Button(button, GUIContent.none, GUIStyle.none);
     }
@@ -1733,7 +1733,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             Rect button = ResultActionBounds(new Vector2(Screen.width, Screen.height));
             const string label = "Next stage [Enter]";
             if (IsBattlefieldPhase ? DrawBattleButton(button, label, toolbarIndex < 0)
-                : GUI.Button(button, label, primaryRunButton))
+                : primaryRunButton.Draw(button, label))
             {
                 ContinueRun();
             }
@@ -1764,7 +1764,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             {
                 GUI.Label(new Rect(allyArea.x, allyArea.yMax + 6, boardWidth, 36), battleMessage, hudStyle);
             }
-            if (phase == RoundPhase.Battle) GUI.Button(DefeatButton, "Force defeat", runButton);
+            if (phase == RoundPhase.Battle) runButton.Draw(DefeatButton, "Force defeat");
         }
     }
 
@@ -1862,7 +1862,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         bool selected = focused || toolbarIndex == ShopMenuIndex;
         string label = labelOverride ?? (button.width < 135f ? $"Shop · {gameManager.State.Gold} G" : RelicShopLabel);
         if (IsBattlefieldPhase ? DrawBattleButton(button, label, selected)
-            : GUI.Button(button, label, selected ? focusedRunButton : runButton))
+            : (selected ? focusedRunButton : runButton).Draw(button, label))
         {
             OpenRelicShop();
         }
@@ -1885,12 +1885,12 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         int increment = Mathf.Min(BetStepGold, maxBetGold - selectedBetGold);
         bool enabled = GUI.enabled;
         GUI.enabled = enabled && decrement > 0;
-        if (GUI.Button(decrease, $"−{(decrement > 0 ? decrement : BetStepGold)} G", runButton))
+        if (runButton.Draw(decrease, $"−{(decrement > 0 ? decrement : BetStepGold)} G"))
         {
             ChangeBet(-1);
         }
         GUI.enabled = enabled && increment > 0;
-        if (GUI.Button(increase, $"+{(increment > 0 ? increment : BetStepGold)} G", runButton))
+        if (runButton.Draw(increase, $"+{(increment > 0 ? increment : BetStepGold)} G"))
         {
             ChangeBet(1);
         }
@@ -1899,7 +1899,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         GUI.Label(new Rect(decrease.xMax, decrease.y, increase.x - decrease.xMax, decrease.height),
             $"Bet  ·  {selectedBetGold} G", centeredStyle);
         var deal = new Rect(panel.x + padding, panel.y + 81, panel.width - 2 * padding, 35);
-        if (GUI.Button(deal, "Deal  [Enter]", primaryRunButton))
+        if (primaryRunButton.Draw(deal, "Deal  [Enter]"))
         {
             StartBlackjack();
         }
@@ -1944,7 +1944,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             CardInstance card = candidates[i];
             var slot = new Rect(x + i * cardWidth + 2, panel.y + 68, cardWidth - 4, cardHeight);
             bool selected = selectedAces.Contains(card);
-            if (GUI.Button(slot, GUIContent.none, selected ? primaryRunButton : runButton))
+            if ((selected ? primaryRunButton : runButton).Draw(slot))
             {
                 aceSelectionIndex = i;
                 ToggleAceSelection(card);
@@ -1958,7 +1958,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         var confirm = new Rect(panel.center.x - 108, panel.yMax - 48, 216, 36);
         bool enabled = GUI.enabled;
         GUI.enabled = enabled && selectedAces.Count == required;
-        bool clicked = GUI.Button(confirm, $"Convert cards  ·  {selectedAces.Count}/{required}", primaryRunButton);
+        bool clicked = primaryRunButton.Draw(confirm, $"Convert cards  ·  {selectedAces.Count}/{required}");
         GUI.enabled = enabled;
         if (aceSelectionIndex == candidates.Count) PlaytestMenuSkin.DrawFocus(confirm);
         if (clicked) blackjack.TryConvertAces(selectedAces.ToArray());
@@ -2010,8 +2010,7 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             }
             float half = Mathf.Min(206, (actions.width - 10) / 2);
             var summonButton = new Rect(actions.center.x - half - 5, actions.y, half, actions.height);
-            if (GUI.Button(summonButton, $"Summon {cards.Count}",
-                phaseFocused && !blackjackRightAction ? focusedRunButton : runButton))
+            if ((phaseFocused && !blackjackRightAction ? focusedRunButton : runButton).Draw(summonButton, $"Summon {cards.Count}"))
             {
                 SummonBlackjackHand();
                 return;
@@ -2028,17 +2027,20 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
         bool actionFocused = isPlayerTurn && toolbarIndex < 0;
         GUI.enabled = enabled && blackjack.CanHit;
         Rect controls = table.Actions;
-        float buttonWidth = Mathf.Min(148, (controls.width - 10) / 2);
+        float buttonWidth = Mathf.Min(172f, (controls.width - 10f) / 2f);
         var hitButton = new Rect(controls.center.x - buttonWidth - 5, controls.y, buttonWidth, controls.height);
         var standButton = new Rect(controls.center.x + 5, controls.y, buttonWidth, controls.height);
-        bool hit = DrawBlackjackButton(hitButton, "Hit  [H]", cardArt.HitIcon, actionFocused && !standSelected);
+        const string hitLabel = "Hit [H]";
+        const string standLabel = "Stand [S]";
+        bool compact = Event.current.type == EventType.Repaint && !runButton.FitsArtwork(standButton, standLabel, cardArt.StandIcon);
+        bool hit = (actionFocused && !standSelected ? focusedRunButton : runButton).Draw(hitButton, hitLabel, cardArt.HitIcon, compact);
         if (hit)
         {
             blackjackRightAction = false;
             blackjack.Hit();
         }
         GUI.enabled = enabled && isPlayerTurn;
-        if (DrawBlackjackButton(standButton, "Stand  [S]", cardArt.StandIcon, actionFocused && standSelected))
+        if ((actionFocused && standSelected ? focusedRunButton : runButton).Draw(standButton, standLabel, cardArt.StandIcon, compact))
         {
             blackjack.Stand();
         }
@@ -2064,18 +2066,6 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
             _ => "블랙잭 무승부"
         };
         return RequiresTutorialShop ? $"{result} · Relic Shop을 눌러 유물을 둘러보세요." : result;
-    }
-
-    private bool DrawBlackjackButton(Rect area, string label, Texture2D icon, bool focused)
-    {
-        var style = focused ? focusedRunButton : runButton;
-        if (icon == null || area.width < 96f) return GUI.Button(area, label, style);
-
-        bool pressed = GUI.Button(area, GUIContent.none, style);
-        float size = Mathf.Min(24f, area.height - 4f);
-        GUI.DrawTexture(new Rect(area.x + 8f, area.center.y - size / 2f, size, size), icon, ScaleMode.ScaleToFit);
-        GUI.Label(Rect.MinMaxRect(area.x + 34f, area.y, area.xMax - 4f, area.yMax), label, centeredStyle);
-        return pressed;
     }
 
     private void DrawBlackjackActionHint(Rect controls)
@@ -2440,7 +2430,9 @@ public sealed class CoreRoundFlowDemo : MonoBehaviour
 
         Color previous = GUI.color;
         if (!enabled) GUI.color = new Color(0.53f, 0.56f, 0.62f);
-        GUI.Label(rect, label, battleButtonStyle);
+        if (Event.current.type == EventType.Repaint)
+            PlaytestMenuSkin.DrawFittedLabel(new Rect(rect.x + 4f, rect.y, rect.width - 8f, rect.height),
+                new GUIContent(label), battleButtonStyle);
         GUI.color = previous;
         return GUI.Button(rect, GUIContent.none, GUIStyle.none);
     }

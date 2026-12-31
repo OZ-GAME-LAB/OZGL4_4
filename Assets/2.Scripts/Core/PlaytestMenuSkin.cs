@@ -2,18 +2,15 @@ using UnityEngine;
 
 internal sealed class PlaytestMenuSkin
 {
-    private static readonly Color lightText = new Color(1f, 0.95f, 0.86f);
-    private static readonly Color darkText = new Color(0.17f, 0.10f, 0.09f);
-
     internal GUIStyle LobbyPanel { get; }
     internal GUIStyle CodexPanel { get; }
     internal GUIStyle CodexEntry { get; }
-    internal GUIStyle LobbyButton { get; }
-    internal GUIStyle FocusedLobbyButton { get; }
-    internal GUIStyle ExitButton { get; }
-    internal GUIStyle FocusedExitButton { get; }
-    internal GUIStyle CodexButton { get; }
-    internal GUIStyle SelectedCodexTab { get; }
+    internal PlaytestButton LobbyButton { get; }
+    internal PlaytestButton FocusedLobbyButton { get; }
+    internal PlaytestButton ExitButton { get; }
+    internal PlaytestButton FocusedExitButton { get; }
+    internal PlaytestButton CodexButton { get; }
+    internal PlaytestButton SelectedCodexTab { get; }
 
     internal PlaytestMenuSkin(Font font)
     {
@@ -42,37 +39,22 @@ internal sealed class PlaytestMenuSkin
         return style;
     }
 
-    internal static GUIStyle Button(Font font, string series, int variant, int size, bool highlighted = false)
-    {
-        var style = new GUIStyle(GUI.skin.button)
-        {
-            alignment = TextAnchor.MiddleCenter,
-            font = font,
-            fontSize = size,
-            fontStyle = FontStyle.Bold
-        };
+    internal static PlaytestButton Button(Font font, string series, int variant, int size, bool highlighted = false) =>
+        new PlaytestButton(font, series, variant, size, highlighted);
 
-        string path = PlaytestCardArt.PixelQuest + $"Menu Buttons And Switch/Menu Buttons/Buttons {series}/Button{series}";
-        Texture2D idle = Resources.Load<Texture2D>(path + "_Idle");
-        Texture2D pressed = idle != null ? Resources.Load<Texture2D>(path + $"{variant}_Pressed") : null;
-        if (idle != null)
+    internal static void DrawFittedLabel(Rect area, GUIContent content, GUIStyle style)
+    {
+        if (area.width <= 0f || area.height <= 0f) return;
+
+        int originalSize = style.fontSize;
+        Vector2 measured = style.CalcSize(content);
+        float scale = Mathf.Min(area.width / Mathf.Max(1f, measured.x), area.height / Mathf.Max(1f, measured.y));
+        if (scale < 1f)
         {
-            Texture2D hover = Resources.Load<Texture2D>(path + $"{variant}_Hoover") ?? idle;
-            // Leave the ornaments and transparent outer margins at their source width.
-            style.border = new RectOffset(35, 35, 9, 9);
-            style.normal.background = highlighted ? pressed ?? idle : idle;
-            style.normal.textColor = highlighted && pressed != null ? darkText : lightText;
-            style.hover.background = highlighted ? pressed ?? hover : hover;
-            style.hover.textColor = style.normal.textColor;
-            style.active.background = pressed ?? hover;
-            style.active.textColor = pressed != null ? darkText : lightText;
+            style.fontSize = Mathf.Clamp(Mathf.FloorToInt(originalSize * scale), 8, originalSize);
         }
-        if (highlighted && pressed == null)
-        {
-            style.normal.textColor = new Color(1f, 0.80f, 0.37f);
-            style.hover.textColor = style.normal.textColor;
-        }
-        return style;
+        GUI.Label(area, content, style);
+        style.fontSize = originalSize;
     }
 
     internal static void DrawFocus(Rect area)

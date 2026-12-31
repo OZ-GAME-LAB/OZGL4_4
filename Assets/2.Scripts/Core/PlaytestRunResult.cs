@@ -60,7 +60,7 @@ internal sealed class PlaytestRunResult
 
             GUI.Label(new Rect(44, 249, 602, 25), "보유 유물", relicHeading);
             DrawRelics();
-            return GUI.Button(new Rect(210, 373, 270, 43), "로비로 돌아가기 [Enter]", skin.FocusedLobbyButton);
+            return skin.FocusedLobbyButton.Draw(new Rect(210, 373, 270, 43), "로비로 돌아가기 [Enter]");
         }
         finally
         {
