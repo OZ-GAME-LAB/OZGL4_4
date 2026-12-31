@@ -4,7 +4,7 @@ using UnityEngine;
 //버튼들이 활성화/ 비활성화될 때 연출을 담당할 스크립트
 //이걸 버튼에 넣지 말고 패널에 넣을 수 있도록
 //버튼은 HoverEffector면 충분할 듯
-public class ButtonEffector : MonoBehaviour
+public class PanelEffector : MonoBehaviour
 {
     private RectTransform rect;
     private Vector2 originalPosition;
@@ -78,7 +78,7 @@ public class ButtonEffector : MonoBehaviour
     }
 
 
-    public void DisableButton()
+    public void DisablePanel()
     {
         if(seq2 != null)
         {
