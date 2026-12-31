@@ -1,0 +1,741 @@
+fileFormatVersion: 2
+guid: 6acda1a7359665f48aa5953304b119c0
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 40
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FrostPrisonBreak_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 219
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49e4d57e97914a3b0800000000000000
+      internalID: -5502244833376514412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_1
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 219
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b94a40fb2c869b5d0800000000000000
+      internalID: -3046288487301733221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_2
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 219
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e0f9bc7e624f43a0800000000000000
+      internalID: -6679046680060759832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_3
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 219
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed3993a934019f440800000000000000
+      internalID: 4970021546316370910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_4
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 219
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52a1f5b1ac665de00800000000000000
+      internalID: 1068873504799005221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_5
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 219
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d437129c04a66a30800000000000000
+      internalID: 4208231275721864407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_6
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 219
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b55e605e72c9aa360800000000000000
+      internalID: 7181724250955769179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_7
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 146
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b006a6e5cc5601550800000000000000
+      internalID: 6129511021283008523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_8
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 146
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 559274c3778d73600800000000000000
+      internalID: 448064694570658133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_9
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 146
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe661eaa9143948c0800000000000000
+      internalID: -4014620307978361105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_10
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 146
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2224c967d054a1d30800000000000000
+      internalID: 4402907509834924578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_11
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 146
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74d858677f5dbd8b0800000000000000
+      internalID: -5126268492009075385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_12
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 146
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f59a9aa0cbbf52f0800000000000000
+      internalID: -981859757573106185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_13
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 146
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23a3f5dd612db6660800000000000000
+      internalID: 7380223410021808690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 73
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17a9a44aef89136d0800000000000000
+      internalID: -3012458456288683407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_15
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 73
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45591e955c6c51ac0800000000000000
+      internalID: -3884980552618371756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_16
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 73
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8985a8536b2bdf40800000000000000
+      internalID: 5754240654584940938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_17
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 73
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e71eac26a354ef9f0800000000000000
+      internalID: -432832397113106050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_18
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 73
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3c5b4c5d560451f0800000000000000
+      internalID: -1057213014475056066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_19
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 73
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f4957740979c0e90800000000000000
+      internalID: -7058099870066436878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_20
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 73
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04b2d0ab288788ce0800000000000000
+      internalID: -1402738781063402688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_21
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eeb6481fbf44c43d0800000000000000
+      internalID: -3221123784597279762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_22
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 0
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92608cb13d2f33080800000000000000
+      internalID: -9208749824524417495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_23
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 0
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdc19755999215f70800000000000000
+      internalID: 9174159654471146715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_24
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 0
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3deb0f8f5c95dc0f0800000000000000
+      internalID: -1095120427561206061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostPrisonBreak_25
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 0
+        width: 51
+        height: 73
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.48630136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9073dd586cc4cd10800000000000000
+      internalID: 2145064071158001820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      FrostPrisonBreak_0: -5502244833376514412
+      FrostPrisonBreak_1: -3046288487301733221
+      FrostPrisonBreak_10: 4402907509834924578
+      FrostPrisonBreak_11: -5126268492009075385
+      FrostPrisonBreak_12: -981859757573106185
+      FrostPrisonBreak_13: 7380223410021808690
+      FrostPrisonBreak_14: -3012458456288683407
+      FrostPrisonBreak_15: -3884980552618371756
+      FrostPrisonBreak_16: 5754240654584940938
+      FrostPrisonBreak_17: -432832397113106050
+      FrostPrisonBreak_18: -1057213014475056066
+      FrostPrisonBreak_19: -7058099870066436878
+      FrostPrisonBreak_2: -6679046680060759832
+      FrostPrisonBreak_20: -1402738781063402688
+      FrostPrisonBreak_21: -3221123784597279762
+      FrostPrisonBreak_22: -9208749824524417495
+      FrostPrisonBreak_23: 9174159654471146715
+      FrostPrisonBreak_24: -1095120427561206061
+      FrostPrisonBreak_25: 2145064071158001820
+      FrostPrisonBreak_3: 4970021546316370910
+      FrostPrisonBreak_4: 1068873504799005221
+      FrostPrisonBreak_5: 4208231275721864407
+      FrostPrisonBreak_6: 7181724250955769179
+      FrostPrisonBreak_7: 6129511021283008523
+      FrostPrisonBreak_8: 448064694570658133
+      FrostPrisonBreak_9: -4014620307978361105
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

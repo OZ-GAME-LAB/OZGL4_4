@@ -26,6 +26,11 @@ public class PlayerTurnController : MonoBehaviour
     public event Action Changed;
 
     public BattleUnit Actor { get { return actor; } }
+    public Camera WorldCamera { get { return worldCamera; } }
+    public bool IsShowingAction { get { return fieldView != null && fieldView.IsBusy; } }
+
+    // 겨누고 있는 스킬 번호. 스킬을 겨누는 중이 아니면 -1
+    public int SelectedSkillIndex { get { return selectedAction == PlayerAction.Skill ? selectedSkillIndex : -1; } }
 
     private void Awake()
     {
@@ -40,7 +45,7 @@ public class PlayerTurnController : MonoBehaviour
     private void OnDisable()
     {
         // 씬이 닫힐 때는 판이 먼저 사라질 수 있다.
-        if (allyGrid != null && enemyGrid != null)
+        if (allyGrid != null && enemyGrid != null && fieldView != null)
         {
             SetActor(null);
         }
@@ -107,6 +112,11 @@ public class PlayerTurnController : MonoBehaviour
         {
             SelectAction(action, skillIndex);
         }
+    }
+
+    public void CancelAction()
+    {
+        SelectAction(PlayerAction.None, 0);
     }
 
     public void EndTurn()
@@ -213,12 +223,13 @@ public class PlayerTurnController : MonoBehaviour
     private BattleGridView GetTargetGrid()
     {
         bool isOwnSkill = selectedAction == PlayerAction.Skill
-            && actor.Data.GetSkill(selectedSkillIndex).TargetSide == SkillTargetSide.Own;
+            && actor.Data.GetSkill(selectedSkillIndex).TargetSide != SkillTargetSide.Opponent;
         return selectedAction == PlayerAction.Move || isOwnSkill ? allyGrid : enemyGrid;
     }
 
     private void RefreshMarks()
     {
+        fieldView.HideExpectedDamage();
         for (int i = 0; i < BattleGrid.LineCount * BattleGrid.LaneCount; i++)
         {
             allyGrid.SetMark(GetCell(i), BattleCellMark.None);
@@ -258,15 +269,34 @@ public class PlayerTurnController : MonoBehaviour
                 battle.Flow.TryGetAttackTarget(targetCell, out BattleUnit target);
                 battle.Flow.TryGetPosition(target, out GridPosition hitCell);
                 grid.SetMark(hitCell, BattleCellMark.Affected);
+                ShowExpectedDamage(target, battle.Flow.GetExpectedAttackDamage(target));
                 break;
             case PlayerAction.Skill:
                 int count = actor.Data.GetSkill(selectedSkillIndex).GetArea(targetCell, skillArea);
                 for (int i = 0; i < count; i++)
                 {
                     grid.SetMark(skillArea[i], BattleCellMark.Affected);
+                    ShowExpectedSkillDamage(skillArea[i]);
                 }
 
                 break;
+        }
+    }
+
+    private void ShowExpectedSkillDamage(GridPosition cell)
+    {
+        BattleUnit target = battle.Flow.GetSkillTarget(selectedSkillIndex, cell); // 우리 편 스킬이면 null
+        if (target != null)
+        {
+            ShowExpectedDamage(target, battle.Flow.GetExpectedSkillDamage(selectedSkillIndex, target));
+        }
+    }
+
+    private void ShowExpectedDamage(BattleUnit target, int damage)
+    {
+        if (damage > 0 && fieldView.TryGetView(target, out BattleUnitView view))
+        {
+            view.ShowExpectedDamage(damage);
         }
     }
 

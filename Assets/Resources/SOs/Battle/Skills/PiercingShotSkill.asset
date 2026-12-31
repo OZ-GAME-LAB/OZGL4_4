@@ -17,4 +17,9 @@ MonoBehaviour:
   icon: {fileID: -210264419, guid: 97674d34c3046274f9cee23fa0f2aec1, type: 3}
   displayName: PIERCING SHOT
   description: Deal {0} damage to all units in the same row.
+  statScaling:
+    strength: 0
+    agility: 0
+    intelligence: 0
+    luck: 0
   power: 60

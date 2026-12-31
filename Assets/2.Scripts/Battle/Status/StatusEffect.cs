@@ -13,16 +13,34 @@ public abstract class StatusEffect : ScriptableObject
     [SerializeField] private Sprite icon;
     [Tooltip("걸려 있는 동안 틀어 둘 반복 동작. 없으면 Idle")]
     [SerializeField] private UnitMotion loopMotion = UnitMotion.Idle;
+    [Tooltip("걸려 있는 동안 몸에 되풀이할 효과. 비우면 없음")]
+    [SerializeField] private FxSheet holdFx;
+    [Tooltip("풀릴 때 한 번 틀 효과. 비우면 없음")]
+    [SerializeField] private FxSheet endFx;
+    [Tooltip("켜면 걸려 있는 동안 반복 동작을 멈춘다")]
+    [SerializeField] private bool stopsMotion;
 
     public string DisplayName { get { return displayName; } }
     public Sprite Icon { get { return icon; } }
     public UnitMotion LoopMotion { get { return loopMotion; } }
+    public FxSheet HoldFx { get { return holdFx; } }
+    public FxSheet EndFx { get { return endFx; } }
+    public bool StopsMotion { get { return stopsMotion; } }
 
     public virtual bool IsDebuff { get { return false; } }
+
+    // 걸려 있으면 자기 차례에 아무것도 못 한다. 그 차례가 끝나면 풀린다.
+    public virtual bool BlocksTurn { get { return false; } }
 
     public virtual string GetDescription(float power)
     {
         return string.Format(description, Mathf.RoundToInt(power));
+    }
+
+    // 화면에 보일 남은 라운드
+    public virtual int GetShownRounds(in StatusInstance status)
+    {
+        return status.Rounds;
     }
 
     public virtual float GetStatPercent(StatKind kind, in StatusInstance status)
@@ -33,6 +51,17 @@ public abstract class StatusEffect : ScriptableObject
     public virtual float GetStatAmount(StatKind kind, in StatusInstance status)
     {
         return 0f;
+    }
+
+    // 받는 피해가 몇 % 늘거나 주는지. 30이면 30% 더 아프다.
+    public virtual float GetDamageTakenPercent(in StatusInstance status)
+    {
+        return 0f;
+    }
+
+    // 막힌 차례가 끝나 이 상태가 풀린 직후
+    public virtual void OnBlockedTurnEnded(BattleUnit owner)
+    {
     }
 
     public virtual int GetShield(in StatusInstance status)

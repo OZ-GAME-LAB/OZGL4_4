@@ -33,6 +33,12 @@ public class ActionFx : ScriptableObject
     [SerializeField] private Vector2 targetFxOffset;
     [Tooltip("켜면 공통 타격 불꽃을 띄우지 않음")]
     [SerializeField] private bool hidesHitSpark;
+    [Tooltip("맞는 순간 유닛들이 멈칫하는 시간(초). 대상이 여럿이면 첫 대상 때만")]
+    [Min(0f)]
+    [SerializeField] private float hitStopSeconds;
+    [Tooltip("맞는 순간 화면이 흔들리는 세기(월드 단위). 0이면 안 흔들림. 대상이 여럿이면 첫 대상 때만")]
+    [Min(0f)]
+    [SerializeField] private float shakeStrength;
 
     [Header("투사체")]
     [Tooltip("날아가는 효과. 비우면 투사체 없음")]
@@ -59,6 +65,8 @@ public class ActionFx : ScriptableObject
     public float TargetFxLead { get { return targetFxLead; } }
     public Vector2 TargetFxOffset { get { return targetFxOffset; } }
     public bool HidesHitSpark { get { return hidesHitSpark; } }
+    public float HitStopSeconds { get { return hitStopSeconds; } }
+    public float ShakeStrength { get { return shakeStrength; } }
     public FxSheet Projectile { get { return projectile; } }
     public float ProjectileSpeed { get { return projectileSpeed; } }
     public Vector2 LaunchOffset { get { return launchOffset; } }

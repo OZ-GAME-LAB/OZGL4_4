@@ -13,24 +13,34 @@ public struct BattleUnitData
     [Tooltip("비어 있으면 스킬 없음")]
     [SerializeField] private BattleSkill[] skills;
 
+    private readonly MainStats mainStats;
+
     public BattleUnitData(string id, string unitTypeId, string displayName, CombatStats stats, BattleSkill skill)
-        : this(id, unitTypeId, displayName, stats, skill == null ? Array.Empty<BattleSkill>() : new[] { skill })
+        : this(id, unitTypeId, displayName, stats, skill, Array.Empty<BattleSkill>())
     {
     }
 
-    public BattleUnitData(string id, string unitTypeId, string displayName, CombatStats stats, BattleSkill[] skills)
+    // 주스탯이 없는 유닛(적·소환물)
+    public BattleUnitData(string id, string unitTypeId, string displayName, CombatStats stats, BattleSkill skill, BattleSkill[] extraSkills)
+        : this(id, unitTypeId, displayName, stats, default, skill, extraSkills)
+    {
+    }
+
+    public BattleUnitData(string id, string unitTypeId, string displayName, CombatStats stats, MainStats mainStats, BattleSkill skill, BattleSkill[] extraSkills)
     {
         this.id = id;
         this.unitTypeId = unitTypeId;
         this.displayName = displayName;
         this.stats = stats;
-        this.skills = skills;
+        this.mainStats = mainStats;
+        skills = CreateSkillList(skill, extraSkills);
     }
 
     public readonly string Id { get { return id; } }
     public readonly string UnitTypeId { get { return unitTypeId; } }
     public readonly string DisplayName { get { return displayName; } }
     public readonly CombatStats Stats { get { return stats; } }
+    public readonly MainStats MainStats { get { return mainStats; } }
     public readonly int MaxHealth { get { return stats.MaxHealth; } }
     public readonly int Attack { get { return stats.Attack; } }
     public readonly int Defense { get { return stats.Defense; } }
@@ -46,5 +56,18 @@ public struct BattleUnitData
     public readonly BattleSkill GetSkill(int index)
     {
         return skills[index];
+    }
+
+    private static BattleSkill[] CreateSkillList(BattleSkill skill, BattleSkill[] extraSkills)
+    {
+        if (skill == null)
+        {
+            return extraSkills;
+        }
+
+        BattleSkill[] list = new BattleSkill[extraSkills.Length + 1];
+        list[0] = skill;
+        extraSkills.CopyTo(list, 1);
+        return list;
     }
 }

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b321497bf2db43b5a6a04990300f1f9c, type: 3}
+  m_Name: FiveLeafClover
+  m_EditorClassIdentifier: Assembly-CSharp::BlackjackRoguelike.Relics.RelicDataSO
+  relicId: five_leaf_clover
+  displayName: "다섯잎 클로버"
+  icon: {fileID: 21300000, guid: 07ebb94ccfd042dab4a4143b074e85b2, type: 3}
+  rarity: 4
+  ownershipType: 0
+  shopPrice: 0
+  effectDescription: "파이브 카드 찰리로 승리하면 이번 패의 모든 소환 카드 값을 12에서 원래 값을 뺀 수로 바꾼다. 에이스는 항상 11로, J·Q·K는 10에서 2로 바꾼다."
+  effect: {fileID: 11400000, guid: b19b8c7b278041c29f627e6b542451e0, type: 2}

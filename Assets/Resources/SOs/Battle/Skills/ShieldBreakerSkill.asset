@@ -17,6 +17,11 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: ae94b13e0e58da048f9cb961bcba9d37, type: 3}
   displayName: SHIELD BREAKER
   description: Deal {0} damage, +{1}% vs shields. Defense -{2} ({3}R).
+  statScaling:
+    strength: 0
+    agility: 0
+    intelligence: 0
+    luck: 0
   power: 100
   shieldBonusPercent: 50
   defenseDownAmount: 10

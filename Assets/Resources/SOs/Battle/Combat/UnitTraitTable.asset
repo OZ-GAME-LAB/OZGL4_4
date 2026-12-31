@@ -18,7 +18,8 @@ MonoBehaviour:
     englishName: WARRIOR
     canAttackFromBack: 0
     ignoresFrontUnit: 0
-    skill: {fileID: 0}
+    skill: {fileID: 11400000, guid: de1e47b23adaf0649e82f158eeebeac3, type: 2}
+    extraSkills: []
     body: {fileID: 7693149461269702839, guid: 372d290701eab0e478cc204b1cf0b1a3, type: 3}
     attackIcon: {fileID: -1512266952, guid: 97674d34c3046274f9cee23fa0f2aec1, type: 3}
     absorbCard: {fileID: 2800000, guid: e26350d9cf0a7154085dd04ba690b7da, type: 3}
@@ -27,7 +28,8 @@ MonoBehaviour:
     englishName: ARCHER
     canAttackFromBack: 1
     ignoresFrontUnit: 0
-    skill: {fileID: 0}
+    skill: {fileID: 11400000, guid: 5de025c1df7acc0b5b621c0aee3fc709, type: 2}
+    extraSkills: []
     body: {fileID: 1401490554329410781, guid: b4632daf10522334c8c850a47bbddead, type: 3}
     attackIcon: {fileID: -210264419, guid: 97674d34c3046274f9cee23fa0f2aec1, type: 3}
     absorbCard: {fileID: 2800000, guid: 251151b293c3fc8418c73999557a7b02, type: 3}
@@ -37,6 +39,8 @@ MonoBehaviour:
     canAttackFromBack: 1
     ignoresFrontUnit: 0
     skill: {fileID: 11400000, guid: 61a862d8d87c417da24ee76eec9f55ba, type: 2}
+    extraSkills:
+    - {fileID: 11400000, guid: 178a28b3851df464c9ec68b1c8329982, type: 2}
     body: {fileID: 4037964538686556162, guid: f499921aa24e0e64e8bf5a239cea2751, type: 3}
     attackIcon: {fileID: -1556334270, guid: 97674d34c3046274f9cee23fa0f2aec1, type: 3}
     absorbCard: {fileID: 2800000, guid: 78d9a5bbf8f8d194f8e7a4e42f298541, type: 3}
@@ -45,7 +49,18 @@ MonoBehaviour:
     englishName: ROGUE
     canAttackFromBack: 0
     ignoresFrontUnit: 1
-    skill: {fileID: 0}
+    skill: {fileID: 11400000, guid: 692efee3ee4a13a31859e592a6737ea7, type: 2}
+    extraSkills: []
     body: {fileID: 2271749141496782214, guid: b6835dd45611e954597a4c74475540d4, type: 3}
     attackIcon: {fileID: -2124923615, guid: 97674d34c3046274f9cee23fa0f2aec1, type: 3}
     absorbCard: {fileID: 2800000, guid: 9a7c6a7ef8ada2a4180ad97786c42542, type: 3}
+  - unitTypeId: scarecrow
+    displayName: "\uD5C8\uC218\uC544\uBE44"
+    englishName: SCARECROW
+    canAttackFromBack: 0
+    ignoresFrontUnit: 0
+    skill: {fileID: 0}
+    extraSkills: []
+    body: {fileID: 7400088342650723978, guid: d6c8ee018461eac4ea9b0adfd7a5da8a, type: 3}
+    attackIcon: {fileID: 0}
+    absorbCard: {fileID: 0}

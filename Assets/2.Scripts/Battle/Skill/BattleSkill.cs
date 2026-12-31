@@ -42,6 +42,12 @@ public abstract class BattleSkill : ScriptableObject
         return false;
     }
 
+    // 맞힐 때와 겨눌 때 미리 보여 줄 때 같이 쓴다. 피해가 없는 스킬은 0
+    public virtual int GetDamage(BattleUnit caster, BattleUnit target, DamageSettings damageSettings)
+    {
+        return 0;
+    }
+
     protected GridPosition[] AreaBuffer { get { return areaBuffer; } }
 
     // 가운데를 이 칸으로 겨눴을 때 맞는 칸들을 cells에 채우고 개수를 돌려준다. 판 밖이면 0.
@@ -60,6 +66,17 @@ public abstract class BattleSkill : ScriptableObject
     // targetGrid: TargetSide에 맞는 판 (상대 편이면 상대 판, 우리 편이면 우리 판)
     // 유닛마다 일어난 일(피해·쉴드·자세)을 results에 더하기만 한다. 목록은 BattleSkillCaster가 미리 비워 둔다.
     public abstract void Cast(BattleUnit caster, BattleGrid targetGrid, GridPosition center, DamageSettings damageSettings, List<AttackResult> results);
+
+    protected static int GetSingleCell(GridPosition center, GridPosition[] cells)
+    {
+        if (!BattleGrid.IsInside(center))
+        {
+            return 0;
+        }
+
+        cells[0] = center;
+        return 1;
+    }
 
     public int CountTargets(BattleGrid targetGrid, GridPosition center)
     {

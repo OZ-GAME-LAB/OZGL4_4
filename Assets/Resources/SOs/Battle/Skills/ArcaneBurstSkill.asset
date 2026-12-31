@@ -19,4 +19,9 @@ MonoBehaviour:
   description: 'Deal {0} damage to the target
 
     and the tiles next to it.'
+  statScaling:
+    strength: 0
+    agility: 0
+    intelligence: 1.5
+    luck: 0
   basePower: 100
