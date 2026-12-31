@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54da95c1a2dfa37449595615347e07c2, type: 3}
+  m_Name: ScarecrowRise
+  m_EditorClassIdentifier: Assembly-CSharp::FxSheet
+  frames:
+  - {fileID: 6829482079969998085, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: -8514215421816077535, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: 7810439196522207308, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: 1951186164849516447, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: 5822714304857904370, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: 7089842099355311335, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: 335849100732242153, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: 6135080949084473416, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: 1724259699057898471, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: -8934423816036004153, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: -5068589454544410828, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: -5698755337535987387, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: 6090103765878209688, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: -1940621062789150886, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: -1115642295184796148, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: -3181924611474262012, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: 8552165204266916143, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: 435782783865897992, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: -5572375190752617825, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: -2869395823659828506, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: 8534478147626242216, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: -5398419078864532732, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: 4256748024215214884, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  - {fileID: -8452185529102496879, guid: 5987911ebb2d7da42ba6e8f3fb81a221, type: 3}
+  framesPerSecond: 30

@@ -11,13 +11,19 @@ public class UnitMotionAnimator : MonoBehaviour
     [Tooltip("좌우로 뒤집을 그림의 부모")]
     [SerializeField] private Transform body;
     [SerializeField] private bool artFacesRight;
+    [Tooltip("맞을 때 번쩍이지 않을 발밑 그림자")]
+    [SerializeField] private SpriteRenderer shadow;
 
     private UnitMotion loopMotion = UnitMotion.Idle; // 한 번짜리 동작이 끝나면 돌아갈 동작
     private UnitMotion currentMotion = UnitMotion.Idle;
     private bool isBusy;
     private bool hasJustStarted; // Play 직후 한 프레임은 이전 동작의 시간이 읽힌다.
     private bool isDead;
+    private bool isStopped; // 얼었을 때처럼 반복 동작을 멈춰 둔다.
+    private bool isPaused; // 맞는 순간처럼 어떤 동작이든 잠깐 멈춰 둔다.
 
+    public Transform Body { get { return body; } }
+    public SpriteRenderer Shadow { get { return shadow; } }
     public UnitMotion CurrentMotion { get { return currentMotion; } }
 
     // 한 번짜리 동작이 아직 끝나지 않았으면 true
@@ -87,6 +93,19 @@ public class UnitMotionAnimator : MonoBehaviour
         StartState(motion, 0f);
     }
 
+    // 맞는 동작 같은 한 번짜리는 끝까지 튼 뒤에 멈춘다. 끝나기를 기다리는 쪽이 막히지 않게 한다.
+    public void SetStopped(bool stopped)
+    {
+        isStopped = stopped;
+        ApplySpeed();
+    }
+
+    public void SetPaused(bool paused)
+    {
+        isPaused = paused;
+        ApplySpeed();
+    }
+
     public void Revive()
     {
         isDead = false;
@@ -131,9 +150,16 @@ public class UnitMotionAnimator : MonoBehaviour
         }
     }
 
+    private void ApplySpeed()
+    {
+        bool isHeld = isPaused || (isStopped && IsLoop(currentMotion));
+        animator.speed = isHeld ? 0f : 1f;
+    }
+
     private void StartState(UnitMotion motion, float normalizedTime)
     {
         currentMotion = motion;
+        ApplySpeed();
         if (!isActiveAndEnabled)
         {
             return; // 다시 켜지면 OnEnable이 맞춘다.

@@ -20,6 +20,10 @@ public class UnitStatusView : MonoBehaviour
     [Tooltip("쉴드가 있는 동안 쓰는 그림")]
     [SerializeField] private Sprite shieldedSprite;
     [SerializeField] private TMP_Text healthText;
+    [SerializeField] private HealthLossBar healthLoss = new HealthLossBar();
+    [Tooltip("예상 피해로 쓰러질 때 체력 자리에 쓰는 글자")]
+    [SerializeField] private string lethalText = "KO";
+    [SerializeField] private Color lethalTextColor = new Color(1f, 0.85f, 0.25f);
 
     [Header("쉴드")]
     [SerializeField] private GameObject shieldRoot;
@@ -40,6 +44,8 @@ public class UnitStatusView : MonoBehaviour
     private int shownHealth = NotShown;
     private int shownMaxHealth = NotShown;
     private int shownShield = NotShown;
+    private Color healthTextColor;
+    private bool isExpectingDamage;
 
     public bool IsHeld { get { return holdCount > 0; } }
 
@@ -59,6 +65,8 @@ public class UnitStatusView : MonoBehaviour
         changedHandler = MarkDirty;
         selectionRing.gameObject.SetActive(false);
         shieldRoot.SetActive(false);
+        healthTextColor = healthText.color;
+        healthLoss.Hide();
     }
 
     private void OnDestroy()
@@ -78,6 +86,9 @@ public class UnitStatusView : MonoBehaviour
 
         model.Changed += changedHandler;
         holdCount = 0;
+        isExpectingDamage = false;
+        healthText.color = healthTextColor;
+        healthLoss.Hide();
         shownHealth = shownMaxHealth = shownShield = NotShown;
         buffs.Reset(this);
         debuffs.Reset(this);
@@ -104,6 +115,42 @@ public class UnitStatusView : MonoBehaviour
         holdCount = Mathf.Max(0, holdCount - 1);
     }
 
+    // damage: 방어까지 계산한 피해. 쉴드는 여기서 뺀다.
+    public void ShowExpectedDamage(int damage)
+    {
+        if (model == null)
+        {
+            return;
+        }
+
+        isExpectingDamage = true;
+        int current = model.CurrentHealth;
+        int remaining = Mathf.Max(current - Mathf.Max(damage - model.Shield, 0), 0);
+        healthLoss.ShowExpected(GetFilledPixels(remaining, model.MaxHealth), GetFilledPixels(current, model.MaxHealth));
+        if (remaining == 0)
+        {
+            healthText.SetText(lethalText);
+            healthText.color = lethalTextColor;
+            return;
+        }
+
+        healthText.SetText("{0}>{1}", current, remaining);
+        healthText.color = healthTextColor;
+    }
+
+    public void HideExpectedDamage()
+    {
+        if (!isExpectingDamage)
+        {
+            return;
+        }
+
+        isExpectingDamage = false;
+        healthLoss.HideExpected();
+        healthText.color = healthTextColor;
+        healthText.SetText("{0}/{1}", shownHealth, shownMaxHealth);
+    }
+
     public void SetSelection(UnitSelectionMark mark)
     {
         Prepare();
@@ -128,6 +175,8 @@ public class UnitStatusView : MonoBehaviour
         {
             Refresh();
         }
+
+        healthLoss.Tick(Time.deltaTime);
     }
 
     private void MarkDirty()
@@ -151,13 +200,19 @@ public class UnitStatusView : MonoBehaviour
             return;
         }
 
+        int previousPixels = shownHealth == NotShown ? 0 : GetFilledPixels(shownHealth, shownMaxHealth);
+        int currentPixels = GetFilledPixels(current, max);
         shownHealth = current;
         shownMaxHealth = max;
         healthText.SetText("{0}/{1}", current, max);
 
         Vector3 scale = healthFill.transform.localScale;
-        scale.x = GetFilledPixels(current, max);
+        scale.x = currentPixels;
         healthFill.transform.localScale = scale;
+        if (previousPixels > currentPixels)
+        {
+            healthLoss.BeginTrail(previousPixels, currentPixels);
+        }
     }
 
     private void SetShield(int amount)

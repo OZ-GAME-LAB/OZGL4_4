@@ -1,0 +1,1316 @@
+fileFormatVersion: 2
+guid: 440baef09530a8741a5a405d65bfa4b7
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 40
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: DefeatCoins_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 432
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f45d50d71ce62e970800000000000000
+      internalID: 8782704000631166287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_1
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 432
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5c54eb286c9f5be0800000000000000
+      internalID: -1486297380782056353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_2
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 432
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55d3bd934bc743890800000000000000
+      internalID: -7479215967648924331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_3
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 432
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1f63199f5e820940800000000000000
+      internalID: 5260923855963385629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_4
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 432
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 268bfe90a97e021d0800000000000000
+      internalID: -3377445071750186910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_5
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 432
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec651b1482299ce40800000000000000
+      internalID: 5677229506875709134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_6
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 432
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c5bb457af4074640800000000000000
+      internalID: 5064021779757643203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_7
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 432
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5d14f0ad246dee20800000000000000
+      internalID: 3381469042361769311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 360
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd2b74f4f9a4ead60800000000000000
+      internalID: 7903336444172153564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_9
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 360
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f96ee910fe4896870800000000000000
+      internalID: 8676612319165212319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_10
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 360
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc29b8998835a0920800000000000000
+      internalID: 2957267951478870735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_11
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 360
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dcfdedd5f8cf093a0800000000000000
+      internalID: -6660546156195553331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_12
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 360
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8b8839683aa7aa40800000000000000
+      internalID: 5379455439177550733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_13
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 360
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77eacf5e98f456490800000000000000
+      internalID: -7753703729760784777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_14
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 360
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 237f54afab74b7940800000000000000
+      internalID: 5294904655292528434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_15
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 360
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 229e6b33355fa94b0800000000000000
+      internalID: -5432760262770366174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 288
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17d370b3ef9b53a10800000000000000
+      internalID: 1888620120314953073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_17
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 288
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8386fd092013bcb0800000000000000
+      internalID: -4849514605233929333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_18
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 288
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85452a9f6dfebbf30800000000000000
+      internalID: 4592527951624557656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_19
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 288
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf4c02914475c9be0800000000000000
+      internalID: -1469203428438653701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_20
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 288
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7ab8042efe0fac30800000000000000
+      internalID: 4372730247889074810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_21
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 288
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ae606a2be13fcd50800000000000000
+      internalID: 6759676451804442279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_22
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 288
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 330efe3e63fa484f0800000000000000
+      internalID: -827343781242085325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_23
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 288
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6457609e959aa7c0800000000000000
+      internalID: -4059267605861018513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 216
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e5524c968f75cc40800000000000000
+      internalID: 5531967933418460641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_25
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 216
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2cf654950c0ff9b0800000000000000
+      internalID: -5044299839528567762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_26
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 216
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba33a83248dbdbb40800000000000000
+      internalID: 5457726698672501675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_27
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 216
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30ff024468bab4070800000000000000
+      internalID: 8091749748658208515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_28
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 216
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9655573b531b040a0800000000000000
+      internalID: -6899319784929405591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_29
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 216
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4bbcf705810dbd10800000000000000
+      internalID: 2142870668574505802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_30
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 216
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3944da08900965b30800000000000000
+      internalID: 4275763266722808979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_31
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 216
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd5523c20b9689d10800000000000000
+      internalID: 2132570628936586715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_32
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 144
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab4337d8e4af9c130800000000000000
+      internalID: 3587673793464841402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_33
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 144
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 276c129dd369eace0800000000000000
+      internalID: -1392010042430863758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_34
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 144
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 799451f4996d15700800000000000000
+      internalID: 527438585324194199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_35
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 144
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5228524effe16ab60800000000000000
+      internalID: 7756921492585415205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_36
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 144
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6829fb59e0a33c0d0800000000000000
+      internalID: -3403813059045649786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_37
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 144
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d50758328cf221a0800000000000000
+      internalID: -6835623648173816362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_38
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 144
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08c6c74e353207680800000000000000
+      internalID: -8759462432012997504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_39
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 144
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ee84bd53cc6366d0800000000000000
+      internalID: -2998433340552081689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_40
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 72
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4716c47f8995691c0800000000000000
+      internalID: -4497308664363982476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_41
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 72
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e72184d8211a6b20800000000000000
+      internalID: 3128331758223828963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_42
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 72
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83b1a99b946d7b830800000000000000
+      internalID: 4086970798996855608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_43
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 72
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c327b2665576693e0800000000000000
+      internalID: -2047335364109307332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_44
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 72
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eec1e6de3fbd568d0800000000000000
+      internalID: -2853632948162388754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_45
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 72
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45c83b473494a7290800000000000000
+      internalID: -7891914842943812524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_46
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 72
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18ec20cae60912610800000000000000
+      internalID: 1594714548072533633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_47
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 72
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2db57d59eaa234b0800000000000000
+      internalID: -5462115478774891220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_48
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b827263c515d4e90800000000000000
+      internalID: -7039881186022840143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_49
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 0
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8de0d4c2b871cb160800000000000000
+      internalID: 7042529803811753688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatCoins_50
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 0
+        width: 66
+        height: 72
+      alignment: 9
+      pivot: {x: 0.49242425, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1665ebd3993ebfaf0800000000000000
+      internalID: -361445097767807391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      DefeatCoins_0: 8782704000631166287
+      DefeatCoins_1: -1486297380782056353
+      DefeatCoins_10: 2957267951478870735
+      DefeatCoins_11: -6660546156195553331
+      DefeatCoins_12: 5379455439177550733
+      DefeatCoins_13: -7753703729760784777
+      DefeatCoins_14: 5294904655292528434
+      DefeatCoins_15: -5432760262770366174
+      DefeatCoins_16: 1888620120314953073
+      DefeatCoins_17: -4849514605233929333
+      DefeatCoins_18: 4592527951624557656
+      DefeatCoins_19: -1469203428438653701
+      DefeatCoins_2: -7479215967648924331
+      DefeatCoins_20: 4372730247889074810
+      DefeatCoins_21: 6759676451804442279
+      DefeatCoins_22: -827343781242085325
+      DefeatCoins_23: -4059267605861018513
+      DefeatCoins_24: 5531967933418460641
+      DefeatCoins_25: -5044299839528567762
+      DefeatCoins_26: 5457726698672501675
+      DefeatCoins_27: 8091749748658208515
+      DefeatCoins_28: -6899319784929405591
+      DefeatCoins_29: 2142870668574505802
+      DefeatCoins_3: 5260923855963385629
+      DefeatCoins_30: 4275763266722808979
+      DefeatCoins_31: 2132570628936586715
+      DefeatCoins_32: 3587673793464841402
+      DefeatCoins_33: -1392010042430863758
+      DefeatCoins_34: 527438585324194199
+      DefeatCoins_35: 7756921492585415205
+      DefeatCoins_36: -3403813059045649786
+      DefeatCoins_37: -6835623648173816362
+      DefeatCoins_38: -8759462432012997504
+      DefeatCoins_39: -2998433340552081689
+      DefeatCoins_4: -3377445071750186910
+      DefeatCoins_40: -4497308664363982476
+      DefeatCoins_41: 3128331758223828963
+      DefeatCoins_42: 4086970798996855608
+      DefeatCoins_43: -2047335364109307332
+      DefeatCoins_44: -2853632948162388754
+      DefeatCoins_45: -7891914842943812524
+      DefeatCoins_46: 1594714548072533633
+      DefeatCoins_47: -5462115478774891220
+      DefeatCoins_48: -7039881186022840143
+      DefeatCoins_49: 7042529803811753688
+      DefeatCoins_5: 5677229506875709134
+      DefeatCoins_50: -361445097767807391
+      DefeatCoins_6: 5064021779757643203
+      DefeatCoins_7: 3381469042361769311
+      DefeatCoins_8: 7903336444172153564
+      DefeatCoins_9: 8676612319165212319
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

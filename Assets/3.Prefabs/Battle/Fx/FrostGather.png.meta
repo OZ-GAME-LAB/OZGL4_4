@@ -1,0 +1,1020 @@
+fileFormatVersion: 2
+guid: 0bfc6050e8e829349a2eb686610a5f94
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5218383088932651053
+    second: FrostGather_11
+  - first:
+      213: 8935759791097129827
+    second: FrostGather_12
+  - first:
+      213: -6338060638286952108
+    second: FrostGather_13
+  - first:
+      213: 6002149634808153693
+    second: FrostGather_14
+  - first:
+      213: -7028277254605530142
+    second: FrostGather_15
+  - first:
+      213: -7940245583893511960
+    second: FrostGather_16
+  - first:
+      213: 8730879764562961039
+    second: FrostGather_17
+  - first:
+      213: -2853869380606556374
+    second: FrostGather_18
+  - first:
+      213: 8195750491281857867
+    second: FrostGather_19
+  - first:
+      213: 1045943988110690523
+    second: FrostGather_20
+  - first:
+      213: -8346821289081380153
+    second: FrostGather_21
+  - first:
+      213: 7417714097168455932
+    second: FrostGather_22
+  - first:
+      213: -896321111257904025
+    second: FrostGather_23
+  - first:
+      213: -5834064581687023336
+    second: FrostGather_24
+  - first:
+      213: 3496516835166569097
+    second: FrostGather_25
+  - first:
+      213: -2016445293232224627
+    second: FrostGather_26
+  - first:
+      213: 9167834878858550292
+    second: FrostGather_27
+  - first:
+      213: 4189109056640382912
+    second: FrostGather_28
+  - first:
+      213: 3291722640888048155
+    second: FrostGather_29
+  - first:
+      213: -2410946249359158840
+    second: FrostGather_30
+  - first:
+      213: 2946635890394195182
+    second: FrostGather_31
+  - first:
+      213: -3983104716612459590
+    second: FrostGather_32
+  - first:
+      213: 6854357691757430650
+    second: FrostGather_33
+  - first:
+      213: -938035150905385405
+    second: FrostGather_34
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 40
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FrostGather_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 465
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81003faca40f94410800000000000000
+      internalID: 1461963758081605656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_1
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 465
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acd494a7099e1f0c0800000000000000
+      internalID: -4543593742303932982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_2
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 465
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f903d5bdb3182f720800000000000000
+      internalID: 2878505205926539423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_3
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 465
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 859d054a44b04d270800000000000000
+      internalID: 8274250804828887384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_4
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 465
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15acb9b00b7bfe1e0800000000000000
+      internalID: -2166310929005032879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_5
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 465
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82622a10ec140d290800000000000000
+      internalID: -7867716195969784280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 372
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e1f80e6c30fd6cf0800000000000000
+      internalID: -257285461355466267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_7
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 372
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af7308fc8de3b5c10800000000000000
+      internalID: 2043295956857796602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_8
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 372
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f6f63509339c7440800000000000000
+      internalID: 4934981164801128179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_9
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 372
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb414af5139336ff0800000000000000
+      internalID: -44128687122803522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_10
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 372
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53c8f92a80b352530800000000000000
+      internalID: 3829531966422617141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_11
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 372
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d208cbd65cb6b6840800000000000000
+      internalID: 5218383088932651053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 279
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36b2092bf22320c70800000000000000
+      internalID: 8935759791097129827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_13
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 279
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45945021e6faa08a0800000000000000
+      internalID: -6338060638286952108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_14
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 279
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d560b77ca4beb4350800000000000000
+      internalID: 6002149634808153693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_15
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 279
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2eb9748031b867e90800000000000000
+      internalID: -7028277254605530142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_16
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 279
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e0c9aee5b49ec190800000000000000
+      internalID: -7940245583893511960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_17
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 279
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f82eb6f33e05a2970800000000000000
+      internalID: 8730879764562961039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 186
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2705953be40568d0800000000000000
+      internalID: -2853869380606556374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_19
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 186
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4d969c16a72db170800000000000000
+      internalID: 8195750491281857867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_20
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 186
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd80b4af380f38e00800000000000000
+      internalID: 1045943988110690523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_21
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 186
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c2e2acc2422a2c80800000000000000
+      internalID: -8346821289081380153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_22
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 186
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf8122faba301f660800000000000000
+      internalID: 7417714097168455932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_23
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 186
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76c0aceb2b0af83f0800000000000000
+      internalID: -896321111257904025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 93
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8196bd35c2d390fa0800000000000000
+      internalID: -5834064581687023336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_25
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 93
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 982c647498f168030800000000000000
+      internalID: 3496516835166569097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_26
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 93
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8682eb70b52404e0800000000000000
+      internalID: -2016445293232224627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_27
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 93
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41cdcc1cf31ba3f70800000000000000
+      internalID: 9167834878858550292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_28
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 93
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c7fb6efd74b22a30800000000000000
+      internalID: 4189109056640382912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_29
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 93
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1a2e353d4c8ead20800000000000000
+      internalID: 3291722640888048155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_30
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c11362f8299a8ed0800000000000000
+      internalID: -2410946249359158840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_31
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 0
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee4ec59fabd84e820800000000000000
+      internalID: 2946635890394195182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_32
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 0
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab3a1271d5b29b8c0800000000000000
+      internalID: -3983104716612459590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_33
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 0
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a770ba431029f1f50800000000000000
+      internalID: 6854357691757430650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostGather_34
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 0
+        width: 101
+        height: 93
+      alignment: 9
+      pivot: {x: 0.490099, y: 0.14516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34e547b000e6bf2f0800000000000000
+      internalID: -938035150905385405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      FrostGather_0: 1461963758081605656
+      FrostGather_1: -4543593742303932982
+      FrostGather_10: 3829531966422617141
+      FrostGather_11: 5218383088932651053
+      FrostGather_12: 8935759791097129827
+      FrostGather_13: -6338060638286952108
+      FrostGather_14: 6002149634808153693
+      FrostGather_15: -7028277254605530142
+      FrostGather_16: -7940245583893511960
+      FrostGather_17: 8730879764562961039
+      FrostGather_18: -2853869380606556374
+      FrostGather_19: 8195750491281857867
+      FrostGather_2: 2878505205926539423
+      FrostGather_20: 1045943988110690523
+      FrostGather_21: -8346821289081380153
+      FrostGather_22: 7417714097168455932
+      FrostGather_23: -896321111257904025
+      FrostGather_24: -5834064581687023336
+      FrostGather_25: 3496516835166569097
+      FrostGather_26: -2016445293232224627
+      FrostGather_27: 9167834878858550292
+      FrostGather_28: 4189109056640382912
+      FrostGather_29: 3291722640888048155
+      FrostGather_3: 8274250804828887384
+      FrostGather_30: -2410946249359158840
+      FrostGather_31: 2946635890394195182
+      FrostGather_32: -3983104716612459590
+      FrostGather_33: 6854357691757430650
+      FrostGather_34: -938035150905385405
+      FrostGather_4: -2166310929005032879
+      FrostGather_5: -7867716195969784280
+      FrostGather_6: -257285461355466267
+      FrostGather_7: 2043295956857796602
+      FrostGather_8: 4934981164801128179
+      FrostGather_9: -44128687122803522
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

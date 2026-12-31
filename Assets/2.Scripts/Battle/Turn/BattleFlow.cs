@@ -23,6 +23,8 @@ public class BattleFlow : IBattleQuery
     public event Action RoundStarting;
     // 결과 목록은 다음 행동 때 다시 쓰이므로 들고 있지 않는다.
     public event Action<BattleUnit, IReadOnlyList<AttackResult>> Attacked;
+    // SkillUsed보다 먼저 부른다. 화면이 연출 전에 유닛을 만들어 둔다.
+    public event Action<BattleUnit> Summoned;
     public event Action<BattleUnit, BattleSkill, IReadOnlyList<AttackResult>> SkillUsed;
 
     public BattleFlow(BattleField field, BattleAttack attack, BattleSkillCaster skillCaster)
@@ -37,13 +39,17 @@ public class BattleFlow : IBattleQuery
     public int Round { get { return round; } }
     public BattleUnit CurrentUnit { get { return currentUnit; } }
     public bool HasMoved { get { return hasMoved; } }
+    public IReadOnlyList<BattleUnit> Allies { get { return field.Allies; } }
+    public IReadOnlyList<BattleUnit> Enemies { get { return field.Enemies; } }
     public IReadOnlyList<BattleUnit> Order { get { return turnOrder.Order; } }
     public BattleResult Result { get { return result; } }
     public bool IsFinished { get { return result != BattleResult.None; } }
 
+    private bool CanCurrentUnitAct { get { return currentUnit != null && !currentUnit.IsTurnBlocked; } }
+
     public bool CanMoveCurrentUnit(GridPosition destination)
     {
-        if (currentUnit == null || hasMoved)
+        if (!CanCurrentUnitAct || hasMoved)
         {
             return false;
         }
@@ -67,7 +73,7 @@ public class BattleFlow : IBattleQuery
 
     public bool TryGetAttackTarget(GridPosition targetPosition, out BattleUnit target)
     {
-        if (currentUnit == null)
+        if (!CanCurrentUnitAct)
         {
             target = null;
             return false;
@@ -78,7 +84,7 @@ public class BattleFlow : IBattleQuery
 
     public bool TryGetAttackTargetFrom(GridPosition from, GridPosition targetPosition, out BattleUnit target)
     {
-        if (currentUnit == null)
+        if (!CanCurrentUnitAct)
         {
             target = null;
             return false;
@@ -119,12 +125,12 @@ public class BattleFlow : IBattleQuery
 
     public bool CanUseSkillAt(int skillIndex, GridPosition center)
     {
-        return currentUnit != null && skillCaster.CanTarget(currentUnit, skillIndex, field, center);
+        return CanCurrentUnitAct && skillCaster.CanTarget(currentUnit, skillIndex, field, center);
     }
 
     public bool CanUseSkillAtFrom(int skillIndex, GridPosition from, GridPosition center)
     {
-        return currentUnit != null && skillCaster.CanTargetFrom(currentUnit, skillIndex, field, from, center);
+        return CanCurrentUnitAct && skillCaster.CanTargetFrom(currentUnit, skillIndex, field, from, center);
     }
 
     public int CountSkillTargets(int skillIndex, GridPosition center)
@@ -135,6 +141,17 @@ public class BattleFlow : IBattleQuery
         }
 
         return skillCaster.CountTargets(currentUnit, skillIndex, field, center);
+    }
+
+    // 지금 차례인 유닛이 때렸을 때의 피해. 치명타와 대상의 쉴드는 넣지 않는다.
+    public int GetExpectedAttackDamage(BattleUnit target)
+    {
+        return CanCurrentUnitAct && target != null ? attack.GetExpectedDamage(currentUnit, target) : 0;
+    }
+
+    public int GetExpectedSkillDamage(int skillIndex, BattleUnit target)
+    {
+        return CanCurrentUnitAct ? skillCaster.GetDamage(currentUnit, skillIndex, target) : 0;
     }
 
     public BattleUnit GetSkillTarget(int skillIndex, GridPosition center)
@@ -174,6 +191,7 @@ public class BattleFlow : IBattleQuery
         }
 
         skillCaster.Cast(currentUnit, skillIndex, field, center, results);
+        AddSummons(results);
         SkillUsed?.Invoke(currentUnit, currentUnit.Data.GetSkill(skillIndex), results);
         ResolveAfterAction();
         return true;
@@ -187,7 +205,24 @@ public class BattleFlow : IBattleQuery
             return;
         }
 
+        if (currentUnit != null && currentUnit.IsTurnBlocked)
+        {
+            currentUnit.EndBlockedTurn();
+        }
+
         StartNextTurn();
+    }
+
+    private void AddSummons(List<AttackResult> results)
+    {
+        for (int i = 0; i < results.Count; i++)
+        {
+            if (results[i].Kind == AttackResultKind.Summoned)
+            {
+                field.AddSummon(results[i].Target);
+                Summoned?.Invoke(results[i].Target);
+            }
+        }
     }
 
     // 공격·스킬 뒤 공통: 쓰러진 유닛을 빼고, 전투가 끝나지 않았으면 차례를 넘긴다.

@@ -65,7 +65,7 @@ public class TurnOrder
                 continue;
             }
 
-            if (!units[i].IsDead)
+            if (!units[i].IsDead && units[i].CanAct)
             {
                 order.Add(units[i]);
             }

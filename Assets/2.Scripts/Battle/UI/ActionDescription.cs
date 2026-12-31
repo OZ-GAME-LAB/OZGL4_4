@@ -2,6 +2,7 @@
 public static class ActionDescription
 {
     public const string Move = "Move to the next tile, once per turn.\nIf an ally is there, swap places.";
+    public const string SkillList = "Choose a skill to use.";
     public const string NoSkill = "This unit has no skill.";
 
     public static string GetAttack(BattleUnit unit, UnitTraits traits)

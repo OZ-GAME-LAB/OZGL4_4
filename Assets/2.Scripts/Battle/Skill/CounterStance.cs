@@ -24,13 +24,7 @@ public class CounterStance : BattleSkill
     // 자기 칸 하나
     public override int GetArea(GridPosition center, GridPosition[] cells)
     {
-        if (!BattleGrid.IsInside(center))
-        {
-            return 0;
-        }
-
-        cells[0] = center;
-        return 1;
+        return GetSingleCell(center, cells);
     }
 
     // 가운데가 자기 칸인지는 BattleSkillCaster가 본다. 적 AI는 옮겨 갈 칸을 미리 묻기도 해서(아직 비어 있음) 판 안인지만 본다.

@@ -5,6 +5,8 @@ public enum AttackResultKind
     Stance = 2,
     Counter = 3, // 반격으로 받은 피해 (Target = 먼저 공격했던 유닛)
     StatusApplied = 4,
+    Summoned = 5, // 전투 중에 새로 놓인 유닛
+    Dismissed = 6, // 다시 불러내느라 치운 유닛
 }
 
 // 공격·스킬로 유닛 하나에 일어난 일
@@ -43,6 +45,16 @@ public readonly struct AttackResult
     public static AttackResult StatusApplied(BattleUnit target, StatusEffect status)
     {
         return new AttackResult(target, AttackResultKind.StatusApplied, 0, false, status);
+    }
+
+    public static AttackResult Summoned(BattleUnit unit)
+    {
+        return new AttackResult(unit, AttackResultKind.Summoned, 0, false, null);
+    }
+
+    public static AttackResult Dismissed(BattleUnit unit)
+    {
+        return new AttackResult(unit, AttackResultKind.Dismissed, 0, false, null);
     }
 
     // attacker: 반격을 맞은 유닛(먼저 공격했던 쪽)

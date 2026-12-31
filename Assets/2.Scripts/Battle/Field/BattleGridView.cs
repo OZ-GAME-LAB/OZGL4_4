@@ -14,9 +14,16 @@ public class BattleGridView : MonoBehaviour
     [SerializeField] private Color selectableColor = new Color(0.45f, 0.85f, 0.5f);
     [SerializeField] private Color affectedColor = new Color(1f, 0.75f, 0.25f);
 
+    [Header("차례")]
+    [Tooltip("지금 차례인 유닛이 선 칸")]
+    [SerializeField] private Color turnColor = new Color(0.55f, 1f, 0.6f);
+
     private SpriteRenderer[] frontRenderers;
     private SpriteRenderer[] backRenderers;
     private Color normalColor;
+    private readonly BattleCellMark[] marks = new BattleCellMark[BattleGrid.LineCount * BattleGrid.LaneCount];
+    private bool hasTurnCell;
+    private GridPosition turnCell;
 
     public BattleTeam Team { get { return team; } }
 
@@ -45,9 +52,46 @@ public class BattleGridView : MonoBehaviour
             return;
         }
 
+        marks[GetIndex(position)] = mark;
+        Paint(position);
+    }
+
+    public void ShowTurn(GridPosition position)
+    {
+        if (!BattleGrid.IsInside(position))
+        {
+            Debug.LogError($"판 밖의 칸: {team} {position}", this);
+            return;
+        }
+
+        HideTurn();
+        hasTurnCell = true;
+        turnCell = position;
+        Paint(position);
+    }
+
+    public void HideTurn()
+    {
+        if (hasTurnCell)
+        {
+            hasTurnCell = false;
+            Paint(turnCell);
+        }
+    }
+
+    // 고르는 표시가 차례 표시보다 먼저 보인다.
+    private void Paint(GridPosition position)
+    {
         CacheRenderers();
+        BattleCellMark mark = marks[GetIndex(position)];
+        bool isTurn = hasTurnCell && position == turnCell;
         SpriteRenderer[] renderers = position.Line == GridLine.Front ? frontRenderers : backRenderers;
-        renderers[position.Lane].color = GetColor(mark);
+        renderers[position.Lane].color = mark == BattleCellMark.None && isTurn ? turnColor : GetColor(mark);
+    }
+
+    private static int GetIndex(GridPosition position)
+    {
+        return (int)position.Line * BattleGrid.LaneCount + position.Lane;
     }
 
     private bool TryGetCell(GridLine line, Vector2 worldPoint, out GridPosition position)

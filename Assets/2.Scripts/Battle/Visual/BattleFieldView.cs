@@ -142,6 +142,14 @@ public class BattleFieldView : MonoBehaviour
         return false;
     }
 
+    public void HideExpectedDamage()
+    {
+        for (int i = 0; i < views.Count; i++)
+        {
+            views[i].HideExpectedDamage();
+        }
+    }
+
     // 그 자리의 칸에 서 있는 유닛
     public bool TryGetViewAt(Vector2 worldPoint, out BattleUnitView view)
     {
@@ -181,9 +189,10 @@ public class BattleFieldView : MonoBehaviour
         flow.RoundStarting += KeepRoundEnd;
         flow.Moved += WalkToCells;
         flow.Attacked += director.PlayAttack;
+        flow.Summoned += AddHiddenUnit;
         flow.SkillUsed += director.PlaySkill;
-        AddUnits(battle.Deployment.DeployedUnits);
-        AddUnits(battle.Enemies.Units);
+        AddUnits(flow.Allies);
+        AddUnits(flow.Enemies);
     }
 
     private void OnBattleStarted()
@@ -202,12 +211,14 @@ public class BattleFieldView : MonoBehaviour
             flow.RoundStarting -= KeepRoundEnd;
             flow.Moved -= WalkToCells;
             flow.Attacked -= director.PlayAttack;
+            flow.Summoned -= AddHiddenUnit;
             flow.SkillUsed -= director.PlaySkill;
             director.Clear();
             flow = null;
         }
 
         celebratingResult = BattleResult.None;
+        HideTurnCells();
         markedUnit = null;
         shownRound = 0;
         introducedRound = 0;
@@ -227,20 +238,35 @@ public class BattleFieldView : MonoBehaviour
     {
         for (int i = 0; i < units.Count; i++)
         {
-            BattleUnit unit = units[i];
-            if (!flow.TryGetPosition(unit, out GridPosition cell))
+            if (flow.TryGetPosition(units[i], out GridPosition cell))
             {
-                continue;
+                AddUnit(units[i], cell);
             }
-
-            battle.TryGetBody(unit, out UnitMotionAnimator body);
-            BattleUnitView view = BattleUnitView.Create(transform, Vector3.zero, statusPrefab);
-            view.transform.position = GetFootPosition(unit.Team, cell);
-            view.transform.localScale = Vector3.one * unitScale;
-            view.Bind(unit, body);
-            director.Register(view);
-            views.Add(view);
         }
+    }
+
+    private BattleUnitView AddUnit(BattleUnit unit, GridPosition cell)
+    {
+        battle.TryGetBody(unit, out UnitMotionAnimator body);
+        BattleUnitView view = BattleUnitView.Create(transform, Vector3.zero, statusPrefab);
+        view.transform.position = GetFootPosition(unit.Team, cell);
+        view.transform.localScale = Vector3.one * unitScale;
+        view.Bind(unit, body);
+        director.Register(view);
+        views.Add(view);
+        return view;
+    }
+
+    // 시전 동작 중에는 숨겨 두고, 연출 지휘가 때맞춰 보여 준다.
+    private void AddHiddenUnit(BattleUnit unit)
+    {
+        if (!flow.TryGetPosition(unit, out GridPosition cell))
+        {
+            Debug.LogError($"판에 없는 유닛이라 화면에 못 세움: {unit.Team} ID {unit.Id}", this);
+            return;
+        }
+
+        AddUnit(unit, cell).gameObject.SetActive(false);
     }
 
     private void WalkToCells()
@@ -253,6 +279,8 @@ public class BattleFieldView : MonoBehaviour
                 views[i].WalkTo(GetFootPosition(unit.Team, cell));
             }
         }
+
+        ShowTurnCell();
     }
 
     private void KeepRoundEnd()
@@ -290,10 +318,31 @@ public class BattleFieldView : MonoBehaviour
         {
             view.SetSelection(markedUnit.Team == BattleTeam.Ally ? UnitSelectionMark.Ally : UnitSelectionMark.Enemy);
         }
+
+        ShowTurnCell();
+    }
+
+    private void ShowTurnCell()
+    {
+        if (markedUnit != null && flow.TryGetPosition(markedUnit, out GridPosition cell))
+        {
+            GetGrid(markedUnit.Team).ShowTurn(cell);
+        }
+    }
+
+    // 씬이 닫힐 때는 판이 먼저 사라질 수 있다.
+    private void HideTurnCells()
+    {
+        if (allyGrid != null && enemyGrid != null)
+        {
+            allyGrid.HideTurn();
+            enemyGrid.HideTurn();
+        }
     }
 
     private void ClearMark()
     {
+        HideTurnCells();
         if (markedUnit != null && TryGetView(markedUnit, out BattleUnitView view))
         {
             view.SetSelection(UnitSelectionMark.None);
@@ -343,8 +392,12 @@ public class BattleFieldView : MonoBehaviour
 
     private Vector3 GetFootPosition(BattleTeam team, GridPosition cell)
     {
-        BattleGridView grid = team == BattleTeam.Ally ? allyGrid : enemyGrid;
-        return grid.GetCellPosition(cell) + (Vector3)footOffset;
+        return GetGrid(team).GetCellPosition(cell) + (Vector3)footOffset;
+    }
+
+    private BattleGridView GetGrid(BattleTeam team)
+    {
+        return team == BattleTeam.Ally ? allyGrid : enemyGrid;
     }
 
     private bool HasAllReferences()

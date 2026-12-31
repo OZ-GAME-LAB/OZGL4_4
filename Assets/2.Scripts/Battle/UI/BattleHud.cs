@@ -10,9 +10,14 @@ public class BattleHud : MonoBehaviour
     [SerializeField] private BattleHudButton[] actionButtons;
     [SerializeField] private BattleHudButton endTurnButton;
     [SerializeField] private ActionTooltip tooltip;
+    [SerializeField] private SkillListPanel skillList;
+    [Tooltip("켜면 스킬이 하나인 유닛도 목록을 연다. 끄면 바로 겨눈다")]
+    [SerializeField] private bool listsSingleSkill;
 
     private bool isSubscribed;
+    private bool isHidingPanel; // 승패가 정해져서 마지막 연출이 끝나기를 기다리는 중
     private BattleHudButton hoveredButton;
+    private int hoveredSkillIndex = -1; // 목록에서 마우스가 올라간 줄. 없으면 -1
 
     private void OnEnable()
     {
@@ -27,7 +32,11 @@ public class BattleHud : MonoBehaviour
         battle.BattleStarted += ShowPanel;
         battle.BattleFinished += OnBattleFinished;
         battle.BattleCleared += HidePanel;
-        controller.Changed += Refresh;
+        controller.Changed += OnControllerChanged;
+        skillList.Picked += OnSkillPicked;
+        skillList.PointerEntered += OnSkillEntered;
+        skillList.PointerExited += OnSkillExited;
+        skillList.Closed += OnSkillListClosed;
         for (int i = 0; i < actionButtons.Length; i++)
         {
             actionButtons[i].Clicked += OnActionClicked;
@@ -53,7 +62,11 @@ public class BattleHud : MonoBehaviour
         battle.BattleStarted -= ShowPanel;
         battle.BattleFinished -= OnBattleFinished;
         battle.BattleCleared -= HidePanel;
-        controller.Changed -= Refresh;
+        controller.Changed -= OnControllerChanged;
+        skillList.Picked -= OnSkillPicked;
+        skillList.PointerEntered -= OnSkillEntered;
+        skillList.PointerExited -= OnSkillExited;
+        skillList.Closed -= OnSkillListClosed;
         for (int i = 0; i < actionButtons.Length; i++)
         {
             actionButtons[i].Clicked -= OnActionClicked;
@@ -64,26 +77,109 @@ public class BattleHud : MonoBehaviour
         endTurnButton.Clicked -= OnEndTurnClicked;
     }
 
+    private void Update()
+    {
+        if (isHidingPanel && !controller.IsShowingAction)
+        {
+            HidePanel();
+        }
+    }
+
     private void ShowPanel()
     {
+        isHidingPanel = false;
         panel.SetActive(true);
         Refresh();
     }
 
     private void HidePanel()
     {
+        isHidingPanel = false;
+        skillList.Close();
         hoveredButton = null; // 버튼이 꺼지면 마우스가 나갔다는 알림이 안 올 수 있다.
         panel.SetActive(false);
     }
 
+    // 버튼 묶음이 꺼지면 배속도 풀리므로, 마지막 공격까지 같은 빠르기로 보이게 연출이 끝난 뒤에 끈다.
     private void OnBattleFinished(BattleResult result)
     {
-        HidePanel();
+        isHidingPanel = true;
     }
 
     private void OnActionClicked(BattleHudButton button)
     {
-        controller.ToggleAction(button.Action, button.SkillIndex);
+        if (button.Action == PlayerAction.Skill && UsesSkillList(controller.Actor))
+        {
+            ToggleSkillList();
+            return;
+        }
+
+        controller.ToggleAction(button.Action, 0);
+    }
+
+    private bool UsesSkillList(BattleUnit actor)
+    {
+        return actor != null && (actor.Data.SkillCount > 1 || listsSingleSkill);
+    }
+
+    private void ToggleSkillList()
+    {
+        if (skillList.IsOpen)
+        {
+            skillList.Close();
+            return;
+        }
+
+        controller.CancelAction(); // 겨누던 중이면 다시 고른다.
+        skillList.Open(controller.Actor, controller);
+        SetHotkeysPaused(true);
+        Refresh();
+    }
+
+    private void OnSkillPicked(int skillIndex)
+    {
+        controller.ToggleAction(PlayerAction.Skill, skillIndex);
+    }
+
+    private void OnSkillListClosed()
+    {
+        hoveredSkillIndex = -1;
+        SetHotkeysPaused(false);
+        Refresh();
+    }
+
+    // 다른 행동을 고르거나 차례가 바뀌면 목록을 닫는다.
+    private void OnControllerChanged()
+    {
+        skillList.Close();
+        Refresh();
+    }
+
+    private void OnSkillEntered(int skillIndex)
+    {
+        hoveredSkillIndex = skillIndex;
+        RefreshTooltip();
+    }
+
+    private void OnSkillExited(int skillIndex)
+    {
+        if (hoveredSkillIndex == skillIndex)
+        {
+            hoveredSkillIndex = -1;
+            RefreshTooltip();
+        }
+    }
+
+    // 스킬 버튼의 단축키는 목록을 접는 데 쓰므로 멈추지 않는다.
+    private void SetHotkeysPaused(bool isPaused)
+    {
+        for (int i = 0; i < actionButtons.Length; i++)
+        {
+            if (actionButtons[i].Action != PlayerAction.Skill)
+            {
+                actionButtons[i].SetHotkeyPaused(isPaused);
+            }
+        }
     }
 
     private void OnEndTurnClicked(BattleHudButton button)
@@ -111,7 +207,17 @@ public class BattleHud : MonoBehaviour
         for (int i = 0; i < actionButtons.Length; i++)
         {
             BattleHudButton button = actionButtons[i];
-            button.Show(controller.CanSelect(button.Action, button.SkillIndex), controller.IsSelected(button.Action, button.SkillIndex));
+            if (button.Action == PlayerAction.Skill)
+            {
+                // 모두 쿨타임이어도 목록은 열어 볼 수 있다.
+                bool isUsable = CanSelectAnySkill();
+                bool isSelected = skillList.IsOpen || controller.SelectedSkillIndex >= 0;
+                button.Show(isUsable || UsesSkillList(controller.Actor), isSelected, !isUsable);
+            }
+            else
+            {
+                button.Show(controller.CanSelect(button.Action, 0), controller.IsSelected(button.Action, 0));
+            }
         }
 
         endTurnButton.Show(controller.Actor != null, false);
@@ -121,6 +227,20 @@ public class BattleHud : MonoBehaviour
         }
 
         RefreshTooltip();
+    }
+
+    private bool CanSelectAnySkill()
+    {
+        int count = controller.Actor != null ? controller.Actor.Data.SkillCount : 0;
+        for (int i = 0; i < count; i++)
+        {
+            if (controller.CanSelect(PlayerAction.Skill, i))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void RefreshIcons(BattleUnit actor)
@@ -141,10 +261,10 @@ public class BattleHud : MonoBehaviour
 
     private void RefreshSkill(BattleHudButton button, BattleUnit actor)
     {
-        bool hasSkill = button.SkillIndex < actor.Data.SkillCount;
-        button.SetIcon(hasSkill ? actor.Data.GetSkill(button.SkillIndex).Icon : null);
+        int shownIndex = Mathf.Max(controller.SelectedSkillIndex, 0);
+        button.SetIcon(shownIndex < actor.Data.SkillCount ? actor.Data.GetSkill(shownIndex).Icon : null);
 
-        int cooldown = hasSkill ? actor.GetSkillCooldown(button.SkillIndex) : 0;
+        int cooldown = GetShortestCooldown(actor);
         if (cooldown > 0)
         {
             button.SetLabel("{0}", cooldown);
@@ -155,9 +275,28 @@ public class BattleHud : MonoBehaviour
         }
     }
 
+    // 하나라도 쓸 수 있으면 0
+    private static int GetShortestCooldown(BattleUnit actor)
+    {
+        int shortest = 0;
+        for (int i = 0; i < actor.Data.SkillCount; i++)
+        {
+            int cooldown = actor.GetSkillCooldown(i);
+            shortest = i == 0 ? cooldown : Mathf.Min(shortest, cooldown);
+        }
+
+        return shortest;
+    }
+
     private void RefreshTooltip()
     {
         BattleUnit actor = controller.Actor;
+        if (actor != null && hoveredSkillIndex >= 0)
+        {
+            ShowSkillTooltip(actor, hoveredSkillIndex);
+            return;
+        }
+
         if (hoveredButton == null || actor == null)
         {
             tooltip.Hide();
@@ -174,9 +313,21 @@ public class BattleHud : MonoBehaviour
                 tooltip.Show("ATTACK", ActionDescription.GetAttack(actor, traits));
                 break;
             case PlayerAction.Skill:
-                ShowSkillTooltip(actor, hoveredButton.SkillIndex);
+                ShowSkillButtonTooltip(actor);
                 break;
         }
+    }
+
+    private void ShowSkillButtonTooltip(BattleUnit actor)
+    {
+        int selected = controller.SelectedSkillIndex;
+        if (selected < 0 && UsesSkillList(actor))
+        {
+            tooltip.Show("SKILL", ActionDescription.SkillList);
+            return;
+        }
+
+        ShowSkillTooltip(actor, Mathf.Max(selected, 0));
     }
 
     private void ShowSkillTooltip(BattleUnit actor, int skillIndex)

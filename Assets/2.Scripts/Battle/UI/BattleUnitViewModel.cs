@@ -84,6 +84,24 @@ public class BattleUnitViewModel : IDisposable
         }
     }
 
+    // 몸에 효과를 띄우는 상태. 여러 개면 먼저 걸린 것. 없으면 null
+    public StatusEffect BodyEffect
+    {
+        get
+        {
+            for (int i = 0; i < StatusCount; i++)
+            {
+                StatusEffect effect = GetStatus(i).Effect;
+                if (effect.HoldFx != null)
+                {
+                    return effect;
+                }
+            }
+
+            return null;
+        }
+    }
+
     private int StatusCount { get { return isKept ? keptStatuses.Count : unit.StatusCount; } }
 
     // 규칙에서는 라운드가 바로 바뀌지만, 앞 연출이 끝날 때까지 지금 값을 보여 준다. 체력은 붙잡지 않는다.
@@ -146,7 +164,7 @@ public class BattleUnitViewModel : IDisposable
                 continue;
             }
 
-            statuses[count] = new UnitStatusEntry(status.Effect, status.Power, status.Rounds);
+            statuses[count] = new UnitStatusEntry(status.Effect, status.Power, status.Effect.GetShownRounds(status));
             count++;
         }
 
